@@ -1,0 +1,50 @@
+---
+title: Platform
+description: The Glossarist vocabulary service — one register engine, every surface, your data
+---
+
+import LogoMerge from '@components/LogoMerge.astro'
+
+<section class="about-hero">
+  <div class="hero-grain"></div>
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="hero-greek-meta">The Glossarist platform — serving vocabularies as living registers</span>
+    </div>
+  </div>
+</section>
+
+Glossarist is not just editing software: behind every Glossarist dataset sits a complete vocabulary service. The reference deployment — the OIML International Vocabulary of Metrology (VIM and VIML, all editions) — runs at <a href="https://vocab.oimlsmart.org">vocab.oimlsmart.org</a>.
+
+## One service, every surface
+
+| Surface | Route | What it serves |
+|---|---|---|
+| Human browser | `/vocab/` | per-concept pages, multi-language, search, relation graphs, curation worklists |
+| FAIR identifiers | `/id/{register}/concept/{uuid}` | dereferenceable IRIs, content-negotiated (303) |
+| REST API | `/v1/*` | registers, editions, concepts, relations, lineage, citations, exports — [OpenAPI 3.1](https://vocab.oimlsmart.org/openapi.json) |
+| SPARQL | `/sparql` | SPARQL 1.1 subset, read-only, cost-limited |
+| Agents | `/mcp` | Model Context Protocol — assistants query the authoritative register |
+| Catalog & provenance | `/dcat` · `/prov` | DCAT 3 catalogue, PROV-O build provenance |
+| Ontology & shapes | `/ontologies/gloss` | GLOSS OWL + SHACL validation shapes |
+| Conformance | `/conformance` | machine-readable self-check, ISO 19135-style classes |
+
+Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON), cache-validated (ETag/304), CORS-open, and errors are RFC 9457 Problem Details.
+
+## Registers already served
+
+The reference deployment serves **15 registers across 5 tenant families in one queryable store**:
+
+- **OIML** — VIM 1984–2012, VIML 1968–2022, the consolidated edition (production)
+- **CIE** — the International Lighting Vocabulary (cie-2011, cie-2020)
+- **SI** — units (QUDT-typed) and quantities from the UnitsML corpus
+
+One SPARQL query joins concepts across all of them — the "how are vocabularies linked?" question, answered live.
+
+## Your data stays yours
+
+The dataset repository (git) is the single source of truth. The service is a read-only projection: proposals and edits round-trip through your repository as pull requests, publication runs through an ISO 19135/FERIN-conformant register procedure, and rights statements travel with every artifact — your copyright is never asserted away.
+
+## Run it yourself, or let us host it
+
+The whole service deploys to your own Cloudflare account from the [deploy template](https://github.com/glossarist/deploy-template) — or Ribose operates it for you on the shared platform, as we do for OIML. Either way the software is open source: [glossarist-server](https://github.com/glossarist/glossarist-server), [glossarist-sparql](https://github.com/glossarist/glossarist-sparql), [glossarist-mcp](https://github.com/glossarist/glossarist-mcp), [concept-browser](https://github.com/glossarist/concept-browser).

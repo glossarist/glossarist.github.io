@@ -1,0 +1,59 @@
+---
+title: Host with us
+description: Ribose operates the Glossarist vocabulary service for standards bodies — your data, your governance, our platform
+---
+
+import LogoMerge from '@components/LogoMerge.astro'
+
+<section class="about-hero">
+  <div class="hero-grain"></div>
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="hero-greek-meta">The Glossarist platform — serving vocabularies as living registers</span>
+    </div>
+  </div>
+</section>
+
+## Ribose operates vocabulary services for standards bodies
+
+The reference deployment — the OIML International Vocabulary of Metrology (VIM and VIML, all editions) — runs at <a href="https://vocab.oimlsmart.org">vocab.oimlsmart.org</a>. The same platform already serves ISO/TC 12 & IEC/TC 25 (the ISQ browser). We operate it for you; you keep the register.
+
+## One service, every surface
+
+| Surface | Route | What it serves |
+|---|---|---|
+| Human browser | `/vocab/` | per-concept pages, multi-language, search, relation graphs, curation worklists |
+| FAIR identifiers | `/id/{register}/concept/{uuid}` | dereferenceable IRIs, content-negotiated (303) |
+| REST API | `/v1/*` | registers, editions, concepts, relations, lineage, citations, exports — [OpenAPI 3.1](https://vocab.oimlsmart.org/openapi.json) |
+| SPARQL | `/sparql` | SPARQL 1.1 subset, read-only, cost-limited |
+| Agents | `/mcp` | Model Context Protocol — assistants query the authoritative register |
+| Catalog & provenance | `/dcat` · `/prov` | DCAT 3 catalogue, PROV-O build provenance |
+| Ontology & shapes | `/ontologies/gloss` | GLOSS OWL + SHACL validation shapes |
+| Conformance | `/conformance` | machine-readable self-check, ISO 19135-style classes |
+
+Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON), cache-validated (ETag/304), CORS-open, and errors are RFC 9457 Problem Details.
+
+## Registers already served
+
+The reference deployment serves **15 registers across 5 tenant families in one queryable store**:
+
+- **OIML** — VIM 1984–2012, VIML 1968–2022, the consolidated edition (production)
+- **CIE** — the International Lighting Vocabulary (cie-2011, cie-2020)
+- **SI** — units (QUDT-typed) and quantities from the UnitsML corpus
+
+One SPARQL query joins concepts across all of them — the "how are vocabularies linked?" question, answered live.
+
+## Your data stays yours
+
+The dataset repository (git) is the single source of truth. The service is a read-only projection: proposals and edits round-trip through your repository as pull requests, publication runs through an ISO 19135/FERIN-conformant register procedure, and rights statements travel with every artifact — your copyright is never asserted away.
+
+## The hosting model
+
+1. **Your repository is the source of truth.** Concept content lives in a git repository under your organization's control. Nothing is locked in.
+2. **We operate the service.** Global edge deployment (Cloudflare Workers), the register procedure, editorial workflow, and every machine surface — at a hosting cost orders of magnitude below JVM-cluster terminology servers.
+3. **You keep governance.** Publication runs through an ISO 19135/FERIN-conformant procedure with your control body; rights statements (© your organization) travel on every artifact.
+4. **Your identifiers never break.** Dereferenceable IRIs plus a w3id.org permalink outlive any hosting decision.
+
+## Get started
+
+Write to us for an onboarding session: we ingest one of your published vocabularies as a live tenant (typically days, not months), you review it hands-on, and the service flips to your own domain when you are satisfied. The software is open source throughout: [glossarist-server](https://github.com/glossarist/glossarist-server), [glossarist-sparql](https://github.com/glossarist/glossarist-sparql), [glossarist-mcp](https://github.com/glossarist/glossarist-mcp), [concept-browser](https://github.com/glossarist/concept-browser).
