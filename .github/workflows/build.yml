@@ -52,6 +52,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify NewsML-G2 feed
+        run: test -f dist/news-data/newsml.xml
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:

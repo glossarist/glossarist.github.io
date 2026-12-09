@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run build:data && npm run build:versions && astro build",
+    "build": "npm run build:data && npm run build:versions && astro build && node scripts/emit-newsml.mjs",
     "build:data": "node scripts/generate-ontology-data.mjs && node scripts/generate-ontology-schema.mjs && node scripts/copy-schemas.mjs && node scripts/bundle-schemas.mjs",
     "build:versions": "node scripts/generate-project-versions.mjs",
     "preview": "astro preview",
@@ -41,6 +41,8 @@
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.3.0",
+    "marked": "^18.4.1",
+    "newsmlg2": "^0.2.1",
     "tailwindcss": "^4.3.2",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.65.0",

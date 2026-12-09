@@ -1,0 +1,5 @@
+id: glossarist
+name: Glossarist
+base: https://www.glossarist.org
+contentDir: src/content/blog
+outDir: dist/news-data
