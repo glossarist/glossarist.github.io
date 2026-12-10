@@ -24,10 +24,10 @@
     "@astrojs/rss": "^4.0.0",
     "@astrojs/sitemap": "^3.7.0",
     "@astrojs/vue": "^7.0.0",
-    "astro": "^7.0.0",
+    "astro": "^7.4.14",
     "astro-pagefind": "^2.0.0",
     "glossarist": "^0.4.53",
-    "vue": "^3.5.13",
+    "vue": "^3.5.47",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
@@ -43,7 +43,7 @@
     "lint-staged": "^17.3.0",
     "marked": "^18.4.1",
     "newsmlg2": "^0.2.1",
-    "tailwindcss": "^4.3.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.65.0",
     "vitest": "^4.1.10"
