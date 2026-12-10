@@ -20,6 +20,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/mdx": "^7.0.0",
     "@astrojs/rss": "^4.0.0",
     "@astrojs/sitemap": "^3.7.0",
