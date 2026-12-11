@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro'
 import Sidebar from '@components/Sidebar.astro'
 import Outline from '@components/Outline.astro'
+import { pagerFor } from '@data/sidebars'
 import { deriveBreadcrumbs } from './seo'
 
 interface Heading {
@@ -29,6 +30,8 @@ const {
 } = Astro.props
 
 const showChrome = !fullscreen
+const pager = pagerFor(pathname)
+const hasPager = Boolean(pager.prev || pager.next)
 ---
 
 <BaseLayout title={title} description={description} fullscreen={fullscreen} breadcrumbs={deriveBreadcrumbs(pathname)}>
@@ -41,6 +44,26 @@ const showChrome = !fullscreen
       <article class="prose">
         <slot />
       </article>
+      {showChrome && hasPager && (
+        <nav class="doc-pager" aria-label="Previous and next pages">
+          {pager.prev ? (
+            <a href={pager.prev.link} class="doc-pager-link doc-pager-prev" rel="prev">
+              <span class="doc-pager-label">Previous</span>
+              <span class="doc-pager-title">{pager.prev.text}</span>
+            </a>
+          ) : (
+            <span class="doc-pager-spacer" />
+          )}
+          {pager.next ? (
+            <a href={pager.next.link} class="doc-pager-link doc-pager-next" rel="next">
+              <span class="doc-pager-label">Next</span>
+              <span class="doc-pager-title">{pager.next.text}</span>
+            </a>
+          ) : (
+            <span class="doc-pager-spacer" />
+          )}
+        </nav>
+      )}
       {showChrome && (
         <div class="doc-footer">
           {lastUpdated && (
@@ -99,6 +122,50 @@ const showChrome = !fullscreen
   font-size: 0.8125rem;
   color: var(--g-text-3);
 }
+.doc-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--g-divider);
+}
+.doc-pager + .doc-footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--g-divider);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.doc-pager-link:hover {
+  border-color: var(--g-brand);
+  background: var(--g-bg-soft);
+  text-decoration: none;
+}
+.doc-pager-next {
+  text-align: right;
+  align-items: flex-end;
+}
+.doc-pager-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--g-text-3);
+}
+.doc-pager-title {
+  font-family: var(--g-font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--g-brand);
+}
 .doc-updated {
   display: flex;
   align-items: center;
@@ -126,5 +193,11 @@ const showChrome = !fullscreen
     grid-template-columns: minmax(0, 1fr);
   }
   .doc-container { padding: 0 1.25rem; }
+  .doc-pager { grid-template-columns: 1fr; gap: 0.75rem; }
+  .doc-pager-next {
+    text-align: left;
+    align-items: flex-start;
+  }
+  .doc-pager-spacer { display: none; }
 }
 </style>

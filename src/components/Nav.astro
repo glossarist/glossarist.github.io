@@ -84,22 +84,22 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
 }
 ---
 
-<header class="flex items-center gap-6 px-6 py-3 border-b border-[var(--g-divider)] bg-[var(--g-bg)] sticky top-0 z-50">
-  <a href="/" class="flex items-center gap-2 no-underline" style="font-family: var(--g-font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; color: var(--g-text-1);">
+<header class="flex items-center gap-4 px-6 py-3 border-b border-[var(--g-divider)] bg-[var(--g-bg)] sticky top-0 z-50">
+  <a href="/" class="flex items-center gap-2 no-underline shrink-0" style="font-family: var(--g-font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; color: var(--g-text-1);">
     <img src="/logo-glossarist.svg" alt="Glossarist" width="32" height="32" />
     <span>Glossarist</span>
   </a>
 
-  <nav class="flex items-center gap-1 ml-auto">
+  <nav class="hidden lg:flex items-center gap-1 ml-auto min-w-0 overflow-x-auto" aria-label="Main">
     {nav.map((item) => {
       const parentOn = parentActive(item)
       return (
-      <div class="group relative">
+      <div class="group relative shrink-0">
         {item.items ? (
           <>
             <button
               class:list={[
-                'nav-dropdown-btn flex items-center gap-1 bg-transparent border-none px-3 py-1.5 cursor-pointer rounded-md text-sm transition-colors',
+                'nav-dropdown-btn flex items-center gap-1 bg-transparent border-none px-3 py-1.5 cursor-pointer rounded-md text-sm transition-colors whitespace-nowrap',
                 parentOn
                   ? 'nav-active text-brand font-semibold'
                   : 'text-[var(--g-text-1)] font-medium hover:text-brand',
@@ -138,7 +138,7 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
           <a
             href={item.link}
             class:list={[
-              'nav-plain-link px-3 py-1.5 text-sm rounded-md no-underline transition-colors',
+              'nav-plain-link px-3 py-1.5 text-sm rounded-md no-underline transition-colors whitespace-nowrap',
               parentOn
                 ? 'nav-active text-brand font-medium'
                 : 'text-[var(--g-text-2)] hover:text-[var(--g-text-1)]',
@@ -150,7 +150,7 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
     })}
   </nav>
 
-  <div class="flex items-center gap-2 ml-1">
+  <div class="flex items-center gap-2 ml-auto lg:ml-1 shrink-0">
     <LanguageSwitcher client:idle />
     <button
       type="button"
@@ -188,8 +188,60 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
       </svg>
     </button>
+
+    <button
+      type="button"
+      class="mobile-nav-toggle lg:hidden flex items-center justify-center bg-transparent border border-transparent px-1.5 py-1.5 rounded-md text-[var(--g-text-2)] cursor-pointer hover:bg-[var(--g-bg-soft)] hover:text-[var(--g-text-1)]"
+      id="mobile-nav-toggle"
+      aria-label="Open navigation menu"
+      aria-haspopup="dialog"
+      aria-controls="mobile-nav-dialog"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
   </div>
 </header>
+
+<dialog id="mobile-nav-dialog" class="mobile-nav-dialog" aria-label="Site navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">Glossarist</span>
+    <button type="button" id="mobile-nav-close" class="mobile-nav-close" aria-label="Close navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="5" y1="5" x2="19" y2="19"/>
+        <line x1="19" y1="5" x2="5" y2="19"/>
+      </svg>
+    </button>
+  </div>
+  <nav class="mobile-nav-body" aria-label="Mobile">
+    <button type="button" id="mobile-nav-search" class="mobile-nav-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Search the docs…
+    </button>
+    {nav.map((item) => item.items ? (
+      <section class="mobile-nav-group">
+        <p class="mobile-nav-heading">{item.text}</p>
+        {item.items.map((sub) => (
+          <a
+            href={sub.link}
+            class:list={['mobile-nav-link', linkExact(sub.link) && 'nav-active']}
+          >{sub.text}</a>
+        ))}
+      </section>
+    ) : (
+      <a
+        href={item.link}
+        class:list={['mobile-nav-link mobile-nav-top', parentActive(item) && 'nav-active']}
+      >{item.text}</a>
+    ))}
+  </nav>
+</dialog>
 
 <dialog
   id="search-dialog"
@@ -258,6 +310,116 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
   color: var(--g-text-3);
   font-size: 0.875rem;
 }
+
+/* ─── Mobile navigation drawer ─── */
+.mobile-nav-dialog {
+  margin: 0 0 0 auto;
+  padding: 0;
+  width: min(21rem, 88vw);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: none;
+  border-left: 1px solid var(--g-divider);
+  background: var(--g-bg);
+  color: var(--g-text-1);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+}
+.mobile-nav-dialog::backdrop {
+  background: rgba(10, 15, 25, 0.45);
+}
+.mobile-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--g-divider);
+}
+.mobile-nav-brand {
+  font-family: var(--g-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.mobile-nav-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--g-text-2);
+  cursor: pointer;
+}
+.mobile-nav-close:hover {
+  background: var(--g-bg-soft);
+  color: var(--g-text-1);
+}
+.mobile-nav-body {
+  height: calc(100dvh - 3.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.25rem 2rem;
+}
+.mobile-nav-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--g-bg-soft);
+  border: 1px solid var(--g-divider);
+  border-radius: 8px;
+  color: var(--g-text-2);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.mobile-nav-search:hover {
+  border-color: var(--g-brand);
+  color: var(--g-brand);
+}
+.mobile-nav-group {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--g-divider);
+}
+.mobile-nav-heading {
+  margin: 0 0 0.35rem;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--g-font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--g-text-3);
+}
+.mobile-nav-link {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  color: var(--g-text-1);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.mobile-nav-link:hover {
+  background: var(--g-bg-soft);
+  color: var(--g-brand);
+  text-decoration: none;
+}
+.mobile-nav-top {
+  font-weight: 600;
+  border-bottom: 1px solid var(--g-divider);
+  border-radius: 0;
+  margin-bottom: 0.5rem;
+}
+.mobile-nav-link.nav-active {
+  color: var(--g-brand);
+  font-weight: 600;
+}
 </style>
 
 <script>
@@ -266,6 +428,31 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
   themeToggle?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark')
     localStorage.setItem('glossarist-theme', isDark ? 'dark' : 'light')
+  })
+
+  // ----- Mobile navigation drawer -----
+  const mobileNavToggle = document.getElementById('mobile-nav-toggle')
+  const mobileNavDialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null
+  const mobileNavClose = document.getElementById('mobile-nav-close')
+
+  mobileNavToggle?.addEventListener('click', () => {
+    if (!mobileNavDialog) return
+    mobileNavDialog.showModal()
+    document.documentElement.style.overflow = 'hidden'
+  })
+  mobileNavClose?.addEventListener('click', () => mobileNavDialog?.close())
+  mobileNavDialog?.addEventListener('close', () => {
+    document.documentElement.style.overflow = ''
+  })
+  mobileNavDialog?.addEventListener('click', (event) => {
+    if (event.target === mobileNavDialog) mobileNavDialog?.close()
+  })
+  mobileNavDialog?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => mobileNavDialog?.close())
+  })
+  document.getElementById('mobile-nav-search')?.addEventListener('click', () => {
+    mobileNavDialog?.close()
+    document.getElementById('search-trigger')?.click()
   })
 
   // ----- Search dialog -----
