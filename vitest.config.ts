@@ -14,6 +14,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Run test files serially: newsml.test.ts's beforeAll does a full
+    // `astro build`, which clears dist/ while other files are reading the
+    // previous build's output when files run in parallel.
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
