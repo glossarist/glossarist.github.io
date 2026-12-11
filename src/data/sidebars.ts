@@ -139,3 +139,40 @@ export function sidebarFor(pathname: string): SidebarGroup[] {
     .sort((a, b) => b.length - a.length)[0]
   return match ? sidebars[match] : []
 }
+
+export interface PagerLink {
+  text: string
+  link: string
+}
+
+export interface Pager {
+  prev: PagerLink | null
+  next: PagerLink | null
+}
+
+function normalizePath(p: string): string {
+  let n = p
+  if (n.endsWith('.html')) n = n.slice(0, -5)
+  if (n === '') return '/'
+  if (n !== '/' && n.endsWith('/')) n = n.slice(0, -1)
+  return n
+}
+
+/**
+ * Previous/next links for a page, derived from the sidebar order (the same
+ * source the sidebar renders, and the VitePress predecessor's `prev`/`next`
+ * behaviour). Groups are flattened in display order; the current page is
+ * located by normalized pathname. Returns `{ prev: null, next: null }` when
+ * the page is not part of a documented section.
+ */
+export function pagerFor(pathname: string): Pager {
+  const sidebar = sidebarFor(pathname)
+  const items = sidebar.flatMap(group => group.items)
+  const current = normalizePath(pathname)
+  const index = items.findIndex(item => normalizePath(item.link) === current)
+  if (index === -1) return { prev: null, next: null }
+  return {
+    prev: index > 0 ? items[index - 1] : null,
+    next: index < items.length - 1 ? items[index + 1] : null,
+  }
+}
