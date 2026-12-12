@@ -46,14 +46,32 @@ reference is [docs/configuration.md](https://github.com/glossarist/glossarist-se
 
 ## Deployment
 
-`scripts/new-deployment.mjs` provisions a client end to end: the D1
-database and schema, object storage, the serving-switch namespace, the
-vector index with its register metadata index, a wrangler config, and the
-secrets checklist. Loading datasets is one ingest command, which uploads the
-build and refuses to switch until every declared mount and the ontology
-artifacts are present in the new build. The operator flow, including
-verification and rollback, is
-[docs/deploy-new-client.md](https://github.com/glossarist/glossarist-server/blob/main/docs/deploy-new-client.md).
+The complete journey — a dataset project from zero, provision and deploy,
+one ingest, one verify:
+
+```sh
+# 1. A dataset project that builds (a valid register and a sample concept included)
+npx @glossarist/concept-browser init --id my-vocab --title "My Vocabulary" my-vocab
+
+# 2. Provision the Cloudflare resources, write the manifest, deploy
+node scripts/new-deployment.mjs --name my-vocab --mounts vocab \
+     --canonical-origin https://vocab.example.org --route vocab.example.org --deploy
+
+# 3. Load the datasets; the switch refuses a half-built release
+node scripts/ingest.mjs --data my-vocab/dist/data --site my-vocab/dist \
+     --ontologies <dir> --build-id <id> --push --config wrangler.my-vocab.jsonc
+
+# 4. Verify: the golden suite and the real-browser smoke, one verdict
+node scripts/verify-deployment.mjs https://vocab.example.org --mount vocab
+```
+
+The provisioner creates the D1 database and schema, object storage, the
+serving-switch namespace and the vector index with its register metadata
+index, writes a wrangler config with the deployment manifest, and deploys.
+The ingest uploads the build and refuses to switch until every declared
+mount and the ontology artifacts are present in the new build. Every
+command is walked through, with verification and rollback, in
+[docs/end-to-end.md](https://github.com/glossarist/glossarist-server/blob/main/docs/end-to-end.md).
 
 ## Governance
 
