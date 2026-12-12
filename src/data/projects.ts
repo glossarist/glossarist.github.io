@@ -43,6 +43,15 @@ export const projects: Project[] = [
     category: 'Core'
   },
   {
+    name: 'glossarist-server',
+    slug: 'glossarist-server',
+    version: 'v0.1.0',
+    description: 'The dynamic serving tier of the Glossarist suite, deployed to Cloudflare Workers. Serves concept registers over a REST API with JSON-LD-first content negotiation, a read-only SPARQL endpoint with per-register named graphs, the Model Context Protocol for agents, cited natural-language answers, verifiable credentials, DCAT and PROV catalogs, and the static concept-browser build. The deployment manifest and the client site-config carry every deployment value; the source carries none.',
+    github: 'https://github.com/glossarist/glossarist-server',
+    featured: true,
+    category: 'Core'
+  },
+  {
     name: 'concept-browser',
     slug: 'concept-browser',
     version: 'v0.7.141',
@@ -60,6 +69,7 @@ const displayNames: Record<string, string> = {
   'glossarist-js': 'Glossarist JS',
   'glossarist-desktop': 'Desktop App',
   'concept-browser': 'Concept Browser',
+  'glossarist-server': 'Glossarist Server',
 }
 
 export const softwareNavItems = [...projects]

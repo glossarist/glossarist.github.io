@@ -73,6 +73,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
         { text: 'Glossarist Ruby', link: '/docs/software/glossarist-ruby' },
         { text: 'Glossarist JS', link: '/docs/software/glossarist-js' },
         { text: 'Concept Browser', link: '/docs/software/concept-browser' },
+        { text: 'Glossarist Server', link: '/docs/software/glossarist-server' },
         { text: 'Desktop App', link: '/docs/software/desktop' },
       ],
     },

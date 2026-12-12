@@ -1,0 +1,63 @@
+---
+title: glossarist-server
+description: The dynamic serving tier of the Glossarist suite — REST, SPARQL, MCP, cited answers, verifiable credentials, and the served concept-browser build, deployed to Cloudflare Workers
+---
+
+# glossarist-server
+
+The dynamic serving tier of the Glossarist suite. A single Cloudflare Worker
+serves concept registers over a REST API, a read-only SPARQL endpoint, the
+Model Context Protocol for agents, and the static concept-browser build, and
+renders the origin root page from the deployment's own configuration. The
+serving build is immutable per release: the ingest uploads it to object
+storage, writes the search index, and a key-value switch makes it live.
+
+**Current version:** v0.1.0. The first production deployment serves the OIML
+vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
+
+## What it serves
+
+- **REST API** — `/v1/*`: registers, concepts, diacritic-insensitive and
+  semantic search, relations, lineage, editions, sources, and per-register
+  exports (JSON-LD, Turtle, CSV, GCR), described by OpenAPI 3.1.
+- **SPARQL** — a read-only SPARQL 1.1 subset over the whole corpus, with
+  named graphs per register and cost limits instead of timeouts.
+- **Agents** — `/mcp` speaks the Model Context Protocol and exposes the
+  register tools; `/llms.txt` and `/llms-full.txt` index the surface.
+- **Ask** — `/v1/ask` answers a natural-language question from the registers
+  themselves, cites the entries it used, and refuses what the registers do
+  not answer.
+- **Trust** — `/conformance` publishes self-checked claims with evidence,
+  entry and entity credentials verify anonymously, and `/prov` records build
+  provenance. A DCAT 3 catalog lists every register as a dataset.
+- **Identifiers** — `/id/{register}/concept/{uuid}` resolves a concept IRI by
+  content negotiation; `/ontologies` publishes the GLOSS ontology and the
+  SHACL shapes each release is validated against.
+
+## Configuration
+
+A deployment is configuration, not source. One wrangler config per
+deployment carries the bindings and the manifest variables — the static-site
+mounts, the primary browser mount, and the canonical origin for stable
+identifiers. The client's `site-config.yml` carries the service name,
+description, marks, palette, type, footer and dataset-group labels; the
+server renders all of it at request time and ships none of it. The full
+reference is [docs/configuration.md](https://github.com/glossarist/glossarist-server/blob/main/docs/configuration.md).
+
+## Deployment
+
+`scripts/new-deployment.mjs` provisions a client end to end: the D1
+database and schema, object storage, the serving-switch namespace, the
+vector index with its register metadata index, a wrangler config, and the
+secrets checklist. Loading datasets is one ingest command, which uploads the
+build and refuses to switch until every declared mount and the ontology
+artifacts are present in the new build. The operator flow, including
+verification and rollback, is
+[docs/deploy-new-client.md](https://github.com/glossarist/glossarist-server/blob/main/docs/deploy-new-client.md).
+
+## Governance
+
+Proposals to change a register follow an ISO 19135-style workflow: propose,
+review, accept — every step recorded, acceptance merged into the dataset
+repository by a reviewed configuration change, and every build
+provenance-recorded.
