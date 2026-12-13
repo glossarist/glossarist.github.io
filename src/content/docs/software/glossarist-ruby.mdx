@@ -62,19 +62,33 @@ collection.save_grouped_concepts_to_files("path/to/glossarist-dataset")
 
 ### GCR packages
 
-A **GCR** (Glossarist Concept Resource) package is a portable ZIP archive of a dataset — concepts, register, bibliography, images, and any pre-compiled machine formats (TBX, JSON-LD, Turtle, JSONL).
+A **GCR** (Glossarist Concept Resource) package is a portable ZIP archive of a dataset — concepts, register, bibliography, images, and any pre-compiled machine formats (TBX, JSON-LD, Turtle, JSONL). The `glossarist` CLI creates, validates, and exports them:
+
+```bash
+# Create a GCR package from a dataset directory
+glossarist package path/to/dataset -o my-dataset.gcr \
+  --shortname my-dataset --version 1.0.0 --register_yaml path/to/register.yaml
+
+# Validate a dataset or a .gcr package (schema, references, SHACL)
+glossarist validate my-dataset.gcr
+
+# Export machine-readable aggregates (jsonld, turtle, tbx, jsonl, yaml)
+glossarist export path/to/dataset --format jsonld,turtle,tbx -o dist/ --validate
+```
+
+In code, the same exports run through the transforms:
 
 ```ruby
-collection = Glossarist::ManagedConceptCollection.new
-collection.load_from_files("path/to/dataset")
+require "glossarist"
+concept = Glossarist::ManagedConceptCollection.new
+  .tap { |c| c.load_from_files("path/to/dataset") }
+  .fetch_or_initialize("3.1.1.1")
 
-# Write a GCR package
-collection.save_to_gcr("my-dataset.gcr")
-
-# Read a GCR package
-collection2 = Glossarist::ManagedConceptCollection.new
-collection2.load_from_gcr("my-dataset.gcr")
+# GLOSS/SKOS Turtle (concept-model-aligned RDF)
+turtle = Glossarist::Transforms::ConceptToGlossTransform.transform(concept)
 ```
+
+The gem also ships importers (`glossarist import` for STS XML, `glossarist import-unitsdb` for units/quantities/prefixes) and a dataset differ (`glossarist compare`).
 
 ### ManagedConcept
 
