@@ -74,9 +74,10 @@ export const sidebars: Record<string, SidebarGroup[]> = {
         { text: 'Glossarist Server', link: '/docs/software/glossarist-server' },
         { text: 'Glossarist SPARQL', link: '/docs/software/glossarist-sparql' },
         { text: 'Glossarist MCP', link: '/docs/software/glossarist-mcp' },
+        { text: 'Glossarist Term', link: '/docs/software/glossarist-term' },
+        { text: 'Desktop App', link: '/docs/software/desktop' },
         { text: 'Glossarist Ruby', link: '/docs/software/glossarist-ruby' },
         { text: 'Glossarist JS', link: '/docs/software/glossarist-js' },
-        { text: 'Desktop App', link: '/docs/software/desktop' },
       ],
     },
     {

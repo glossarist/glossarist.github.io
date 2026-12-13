@@ -62,17 +62,18 @@ This site covers authoring concerns:
 
 ## Deploying your own reader surface
 
-Once you've authored a Glossarist dataset, deploy your own concept-browser instance for your readers:
+Scaffold and build your own [Concept Browser](/docs/software/concept-browser) in one command:
 
 ```bash
-npm install --ignore-scripts @glossarist/concept-browser
-npx concept-browser build
+npx @glossarist/concept-browser init --id my-vocab --title "My Vocabulary" --base-path /vocab my-vocab
+cd my-vocab && npm install && npx concept-browser build
 ```
 
-See [Concept Browser](/docs/software/concept-browser) for the full deployment guide.
+Upload `dist/` to any static host, or serve it dynamically with REST, `/docs`, SPARQL, MCP, and cited Ask via [Glossarist Server](/docs/software/glossarist-server) (`npm run try-local -- my-vocab/dist` locally with zero Cloudflare account).
 
 ## See also
 
+- [5-Minute Quickstart](/docs/adopt/quickstart) — scaffold, preview, and deploy
 - [Adopting Glossarist](/docs/adopt/) — the author-side getting started
+- [Concept Browser docs](/docs/software/concept-browser) · [Glossarist Server docs](/docs/software/glossarist-server)
 - [Use cases](/use-cases/) — real-world deployments
-- [Concept Browser docs](/docs/software/concept-browser) — deployment reference

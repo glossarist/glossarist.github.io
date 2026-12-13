@@ -5,7 +5,7 @@ description: The complete Glossarist software suite — SDKs, desktop authoring,
 
 # The Glossarist Software Suite
 
-Glossarist is a modular, open-source suite covering the entire terminology lifecycle: modeling, authoring, validation, static publishing, dynamic edge serving, SPARQL querying, and AI agent access. Every tool reads the same [Glossarist Concept Model](/model/) and is driven by configuration rather than custom forks.
+Glossarist is a modular, open-source suite covering the entire terminology lifecycle: modeling, authoring, validation, static publishing, dynamic edge serving, SPARQL querying, AI agent access, and embeddable terminology cards. Every tool reads the same [Glossarist Concept Model](/model/) and is driven by configuration rather than custom forks.
 
 ## Suite at a Glance
 
@@ -15,6 +15,7 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 | [Glossarist Server](/docs/software/glossarist-server) | Dynamic Cloudflare Workers serving tier | Serves any concept-browser build + REST API (`/v1/*`), zero-CDN `/docs` explorer, SPARQL, MCP, cited `/v1/ask`, verifiable credentials, DCAT/PROV, bundled GLOSS ontologies, ISO 19135 proposals, 60-second zero-account `try-local` sandbox | [Deploy Guide](/docs/software/glossarist-server) |
 | [Glossarist SPARQL](/docs/software/glossarist-sparql) | Embedded SPARQL 1.1 engine | Zero-dependency TypeScript quadstore + `SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`, property paths, aggregates, per-register named graphs (`GRAPH`/`FROM NAMED`), cost limits | `npm i glossarist-sparql` |
 | [Glossarist MCP](/docs/software/glossarist-mcp) | AI agent interface | Model Context Protocol server over local `stdio` or live Streamable HTTP (`/mcp`) — search, semantic search, concept lookup, lineage, citations, grounded answers | `npx glossarist-mcp ./dist/data` |
+| [Glossarist Term](/docs/software/glossarist-term) | Embeddable web component | Framework-free `<glossarist-term>` Shadow-DOM concept card backed by any Glossarist Server API, with light/dark mode and session caching | [Component Docs](/docs/software/glossarist-term) |
 | [Desktop App](/docs/software/desktop) | Native GUI editor | Cross-platform Windows/macOS/Linux authoring app for managing concept registries, drafting change requests, and reviewing proposals without touching YAML | [Installation](/docs/software/desktop/getting-started/installation) |
 | [Glossarist JS](/docs/software/glossarist-js) | JavaScript / TypeScript SDK | Read, write, validate GCR packages and YAML concepts; bidirectional serialization; canonical RDF/Turtle/JSON-LD emitters and SHACL validation | `npm i glossarist` |
 | [Glossarist Ruby](/docs/software/glossarist-ruby) | Ruby SDK | Full CRUD concept collection management, YAML/GCR serialization, TBX (ISO 30042) & SKOS/Turtle export, SHACL validation, Metanorma integration | `gem install glossarist` |
@@ -27,6 +28,7 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 | A live API, `/docs` explorer, SPARQL, MCP, and Ask over the same build | [Glossarist Server](/docs/software/glossarist-server) |
 | SPARQL queries embedded in your own app or edge worker | [Glossarist SPARQL](/docs/software/glossarist-sparql) |
 | AI assistants (Claude, Cursor, VS Code) reading your registers | [Glossarist MCP](/docs/software/glossarist-mcp) |
+| Live terminology cards embedded in any external webpage | [Glossarist Term](/docs/software/glossarist-term) |
 | GUI authoring with change-request review | [Desktop App](/docs/software/desktop) |
 | Build pipelines and Node.js tooling | [Glossarist JS](/docs/software/glossarist-js) |
 | Ruby/Metanorma toolchains | [Glossarist Ruby](/docs/software/glossarist-ruby) |

@@ -104,6 +104,13 @@ Your project (CWD)                    Package (read-only)
 
 The package is **read-only after installation**. All generated output goes to the consumer's working directory (`.cb-content/` and `dist/`). The package directory (`node_modules/`) is never modified — this is a core principle of library packages.
 
+### Static host or live Glossarist Server
+
+The exact same `dist/` directory serves two peer deployment modes with zero code changes:
+
+- **Static host** — upload `dist/` to GitHub Pages, Cloudflare Pages, Netlify, or S3.
+- **[Glossarist Server](/docs/software/glossarist-server)** — ingest `dist/` into Cloudflare Workers (D1 + R2 + KV + Vectorize) to serve the static browser at `/<mount>/` alongside a deployment-branded front door at `/`, REST API (`/v1/*`), `/docs` interactive explorer, `/sparql`, `/mcp`, `/v1/ask`, `/id/*`, `/dcat`, `/prov`, and bundled GLOSS `/ontologies`.
+
 ## Further reading
 
 - [Inline Mentions](/model/inline-mentions) — the `{{kind:target}}` syntax

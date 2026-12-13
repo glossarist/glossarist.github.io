@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { projects, premierProjects, softwareNavItems } from '../src/data/projects'
 
 describe('projects', () => {
-  it('contains all seven canonical Glossarist suite projects', () => {
+  it('contains all eight canonical Glossarist suite projects', () => {
     const names = projects.map(p => p.name)
     expect(names).toContain('glossarist-ruby')
     expect(names).toContain('glossarist-js')
@@ -11,6 +11,7 @@ describe('projects', () => {
     expect(names).toContain('glossarist-server')
     expect(names).toContain('glossarist-sparql')
     expect(names).toContain('glossarist-mcp')
+    expect(names).toContain('glossarist-term')
   })
 
   it('every project has the required Project fields', () => {
