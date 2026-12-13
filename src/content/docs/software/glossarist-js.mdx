@@ -44,9 +44,10 @@ const register = readRegister('./geolexica-v2/');
 ### Write a GCR package
 
 ```js
-import { createGcr, ManagedConceptCollection, conceptParser } from 'glossarist';
+import fs from 'node:fs';
+import { createGcr, parseConceptYaml } from 'glossarist';
 
-const concept = conceptParser.parse(`
+const concept = parseConceptYaml(`
   termid: "3.1.1.1"
   eng:
     terms:

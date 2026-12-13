@@ -69,14 +69,14 @@ const codePanels = {
     code: `<span class="c-key">require</span> <span class="c-str">'glossarist'</span>
 
 collection = Glossarist::ManagedConceptCollection.new
-collection.from_yaml(<span class="c-str">'./concepts/'</span>)
+collection.load_from_files(<span class="c-str">'./my-dataset/'</span>)
 
-concept = collection[<span class="c-str">'3.1.1.1'</span>]
+concept = collection.fetch_or_initialize(<span class="c-str">'3.1.1.1'</span>)
 puts concept.localizations[<span class="c-str">'eng'</span>].definition
 
-<span class="c-comment"># Export to multiple formats</span>
-collection.to_tbx(<span class="c-str">'output.tbx'</span>)
-collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
+<span class="c-comment"># Export: GLOSS/SKOS Turtle via the transform, or the CLI</span>
+turtle = Glossarist::Transforms::ConceptToGlossTransform.transform(concept)
+<span class="c-comment"># glossarist export ./my-dataset --format tbx,jsonld -o dist/</span>`,
   },
   server: {
     title: 'glossarist-server — Deploy in Minutes',
