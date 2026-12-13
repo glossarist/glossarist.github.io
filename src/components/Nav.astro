@@ -47,9 +47,12 @@ const nav = [
   ] },
   { text: 'Blog', link: '/blog/' },
   { text: 'About', link: '/about' },
-  { text: "Reader's Guide", link: '/readers-guide' },
-  { text: 'Platform', link: '/platform' },
-  { text: 'Host with us', link: '/host-with-us' },
+  // Secondary pages grouped so the desktop nav never clips at laptop widths.
+  { text: 'Resources', items: [
+    { text: "Reader's Guide", link: '/readers-guide' },
+    { text: 'Platform', link: '/platform' },
+    { text: 'Host with us', link: '/host-with-us' },
+  ] },
 ]
 
 // Normalize a path for comparison: strip trailing slash unless it's the root,
@@ -91,7 +94,7 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
     <span>Glossarist</span>
   </a>
 
-  <nav class="hidden lg:flex items-center gap-1 ml-auto min-w-0 overflow-x-auto" aria-label="Main">
+  <nav class="hidden xl:flex items-center gap-1 ml-auto min-w-0 shrink-0" aria-label="Main">
     {nav.map((item) => {
       const parentOn = parentActive(item)
       return (
@@ -164,7 +167,7 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
       <span class="hidden sm:inline">Search</span>
-      <kbd class="font-mono text-[11px] px-1 py-0.5 border border-[var(--g-divider)] rounded bg-[var(--g-bg)] text-[var(--g-text-3)]">⌘K</kbd>
+      <kbd class="hidden sm:inline font-mono text-[11px] px-1 py-0.5 border border-[var(--g-divider)] rounded bg-[var(--g-bg)] text-[var(--g-text-3)]">⌘K</kbd>
     </button>
 
     <button
@@ -192,7 +195,7 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
 
     <button
       type="button"
-      class="mobile-nav-toggle lg:hidden flex items-center justify-center bg-transparent border border-transparent px-1.5 py-1.5 rounded-md text-[var(--g-text-2)] cursor-pointer hover:bg-[var(--g-bg-soft)] hover:text-[var(--g-text-1)]"
+      class="mobile-nav-toggle xl:hidden flex items-center justify-center bg-transparent border border-transparent px-1.5 py-1.5 rounded-md text-[var(--g-text-2)] cursor-pointer hover:bg-[var(--g-bg-soft)] hover:text-[var(--g-text-1)]"
       id="mobile-nav-toggle"
       aria-label="Open navigation menu"
       aria-haspopup="dialog"
@@ -593,9 +596,9 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
 <script is:inline>
   (function() {
     const NAV_TRANSLATIONS = {
-      fra: { 'Model': 'Modèle', 'Reference': 'Référence', 'Software': 'Logiciel', 'Docs': 'Documentation', 'Playground': 'Terrain de jeu', 'Use Cases': "Cas d'usage", 'Blog': 'Blog', 'About': 'À propos', "Reader's Guide": 'Guide du lecteur' },
-      'zho-Hans': { 'Model': '概念模型', 'Reference': '参考', 'Software': '软件', 'Docs': '文档', 'Playground': '练习场', 'Use Cases': '使用案例', 'Blog': '博客', 'About': '关于', "Reader's Guide": '读者指南' },
-      'zho-Hant': { 'Model': '概念模型', 'Reference': '參考', 'Software': '軟件', 'Docs': '文件', 'Playground': '練習場', 'Use Cases': '使用案例', 'Blog': '部落格', 'About': '關於', "Reader's Guide": '讀者指南' },
+      fra: { 'Model': 'Modèle', 'Reference': 'Référence', 'Software': 'Logiciel', 'Docs': 'Documentation', 'Playground': 'Terrain de jeu', 'Use Cases': "Cas d'usage", 'Blog': 'Blog', 'About': 'À propos', 'Resources': 'Ressources', "Reader's Guide": 'Guide du lecteur' },
+      'zho-Hans': { 'Model': '概念模型', 'Reference': '参考', 'Software': '软件', 'Docs': '文档', 'Playground': '练习场', 'Use Cases': '使用案例', 'Blog': '博客', 'About': '关于', 'Resources': '资源', "Reader's Guide": '读者指南' },
+      'zho-Hant': { 'Model': '概念模型', 'Reference': '參考', 'Software': '軟件', 'Docs': '文件', 'Playground': '練習場', 'Use Cases': '使用案例', 'Blog': '部落格', 'About': '關於', 'Resources': '資源', "Reader's Guide": '讀者指南' },
     }
     const locale = localStorage.getItem('glossarist-locale')
     if (locale && locale !== 'eng' && NAV_TRANSLATIONS[locale]) {

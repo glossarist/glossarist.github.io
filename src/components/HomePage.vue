@@ -702,6 +702,7 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
 }
 .hp-code-tabs {
   display: flex;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--g-divider);
   background: var(--g-bg);
 }
@@ -873,5 +874,6 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   .hp-hero-logo-row { flex-wrap: wrap; }
   .hp-stats-inner { grid-template-columns: repeat(2, 1fr); }
   .hp-format-grid { grid-template-columns: repeat(2, 1fr); }
+  .hp-code-tab { padding: 0.625rem 0.875rem; font-size: 0.75rem; }
 }
 </style>
