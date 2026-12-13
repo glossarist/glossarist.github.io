@@ -37,9 +37,9 @@ Since the latest update of that script, Glossarist data format has somewhat evol
 
 If you can make your original terminology database public, you can file a ticket against the [Convertors](https://github.com/paneron/convertors) repository on GitHub (the migration-adapters project — importers and exporters for terminological data).
 
-### Glossarist import format specification
+### Built-in importers
 
-We are bringing import specification details here.
+The `glossarist` gem ships working importers you can run today: `glossarist import` converts STS XML sources, and `glossarist import-unitsdb` imports units, quantities, and prefixes. `glossarist compare` diffs a converted dataset against its source so you can review the migration before accepting it. See the [Glossarist Ruby docs](/docs/software/glossarist-ruby) for the full CLI reference and the target layout in [Datasets &amp; Sections](/model/datasets).
 
 ### Getting in touch with Ribose
 
@@ -51,4 +51,5 @@ If it's not possible to convert your existing terminology data automatically, or
 
 ## Next
 
-- You and/or concept system change submitters might want to read [Getting started with the desktop app](/docs/software/desktop/getting-started/installation)
+- Enter or review the migrated concepts with the [Desktop app](/docs/software/desktop/getting-started/installation)
+- Then publish and serve: build a static terminology site with [Concept Browser](/docs/software/concept-browser), or deploy REST, `/docs`, SPARQL, MCP, and Ask with [Glossarist Server](/docs/software/glossarist-server)
