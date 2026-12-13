@@ -1,0 +1,77 @@
+---
+title: Glossarist MCP
+description: Model Context Protocol server exposing authoritative Glossarist terminology registers to AI assistants over stdio or Streamable HTTP
+---
+
+# Glossarist MCP
+
+`glossarist-mcp` is a Model Context Protocol (MCP) server built on the official `@modelcontextprotocol/sdk`. It lets AI assistants and coding agents query authoritative Glossarist terminology registers directly — returning structured concept entries, clause numbers, edition lineage, and dereferenceable IRIs instead of guessing from training data.
+
+**Current version:** v0.3.1 (`npx glossarist-mcp`).
+
+## Available Tools
+
+| Tool | Local (`stdio`) | Live (`glossarist-server`) | What it does |
+|------|-----------------|----------------------------|--------------|
+| `list_registers` | Yes | Yes | Lists served registers with concept counts and languages |
+| `search_concepts` | Yes | Yes | Keyword designation search across all or one register/language |
+| `search_concepts_semantic` | — | Yes | Multilingual semantic vector search by meaning |
+| `get_concept` | Yes | Yes | Full concept entry: designations per language, definitions, sources, relations |
+| `get_lineage` | Yes | Yes | Cross-edition supersession chain (returns empty honestly when unmodeled) |
+| `list_editions` | Yes | Yes | Groups registers into edition series |
+| `resolve_citation` | Yes | Yes | Resolves a bibliographic citation URN to its record |
+| `resolve_entity` | — | Yes | Resolves a recognized organization/control-body entity and its attestation status |
+| `ask_register` | — | Yes | Answers a natural-language question strictly from retrieved register entries with citations |
+
+## Use Locally Over `stdio`
+
+Point `glossarist-mcp` at any `dist/data` directory produced by [Concept Browser](/docs/software/concept-browser):
+
+```sh
+npx glossarist-mcp ./my-vocab/dist/data
+```
+
+Add it to an MCP-compatible client (Claude Desktop, Claude Code, Cursor, VS Code):
+
+```json
+{
+  "mcpServers": {
+    "my-vocabulary": {
+      "command": "npx",
+      "args": ["-y", "glossarist-mcp", "/absolute/path/to/my-vocab/dist/data"]
+    }
+  }
+}
+```
+
+## Connect to a Live `glossarist-server` Over Streamable HTTP
+
+Every [Glossarist Server](/docs/software/glossarist-server) deployment embeds `glossarist-mcp` at `POST /mcp` (Streamable HTTP) and publishes a machine-readable server card at `/mcp-server-card.json`.
+
+Point any remote MCP client at your deployment's `/mcp` endpoint — for example the OIML reference deployment:
+
+```json
+{
+  "mcpServers": {
+    "oiml-vocab": {
+      "type": "http",
+      "url": "https://vocab.oimlsmart.org/mcp"
+    }
+  }
+}
+```
+
+Verify a live `/mcp` endpoint with `curl`:
+
+```sh
+curl -s -X POST https://vocab.oimlsmart.org/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
+## Links
+
+- [GitHub repository](https://github.com/glossarist/glossarist-mcp)
+- [npm package (`glossarist-mcp`)](https://www.npmjs.com/package/glossarist-mcp)
+- [Glossarist Server](/docs/software/glossarist-server) — deploy your own Streamable HTTP `/mcp` service
+- [Concept Browser](/docs/software/concept-browser) — build the `dist/data` directory for local stdio mode

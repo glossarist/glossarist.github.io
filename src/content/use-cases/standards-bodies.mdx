@@ -18,7 +18,7 @@ Glossarist powers the public terminology registries of multiple international st
 | **ISO/TC 211** (Geographic information) | [GeoLexica](https://isotc211.geolexica.org/) | 1,507 | 15 | Edition series, sphere, sections tree |
 | **ISO/TC 204** (Intelligent transport systems) | [ISO/TC 204 Geolexica](https://isotc204.geolexica.org/) | 100+ | varies | Cross-references to ISO/TC 211 |
 | **OSGeo** (Open Source Geospatial Foundation) | [OSGeo Geolexica](https://osgeo.geolexica.org/) | 444 | 6 | Curated subset of GIS terminology |
-| **OIML** (Legal metrology) | [OIML VIML](https://www.oimlsmart.org/vocab/) | 600+ | 4 | Edition series (1968 / 2000 / 2013 / 2022), lineage group |
+| **OIML** (Legal metrology) | [OIML Vocabularies](https://vocab.oimlsmart.org/) | 600+ | 4 | Edition series (1968 / 2000 / 2013 / 2022), lineage group, REST/SPARQL/MCP/Ask |
 | **OIML** (G 18 alphabetical glossary) | [OIML Terms](https://metanorma.github.io/oiml-terms/) | 2,132 | 2 | Cross-vocabulary `see` links back to VIM/VIML |
 | **IALA** (Marine aids to navigation) | [IALA Vocabulary](https://www.glossarist.org/iala-vocab/) | varies | varies | Domain-specific term types |
 
@@ -32,22 +32,15 @@ What makes this a *movement* rather than six independent projects: every deploym
 └─────────────────────────────────────────────────────────┘
                           ↑
 ┌─────────────────────────────────────────────────────────┐
-│  glossarist-ruby / glossarist-js (libraries)            │
+│  glossarist-ruby / glossarist-js (SDKs & RDF emitters)  │
 └─────────────────────────────────────────────────────────┘
                           ↑
-       ┌────────────────────┴──────────────────┐
-       │                                         │
-┌──────────────┐                       ┌──────────────────┐
-│ Each body's  │                       │ concept-browser  │
-│ dataset repo │                       │ (SPA renderer)   │
-└──────────────┘                       └──────────────────┘
-       │                                         │
-       └────────────────────┬──────────────────┘
-                            ↓
-              ┌──────────────────────────┐
-              │  Per-body deployment     │
-              │  (site-config.yml + data)│
-              └──────────────────────────┘
+       ┌──────────────────┼──────────────────┐
+       │                  │                  │
+┌──────────────┐  ┌──────────────────┐  ┌─────────────────────┐
+│ Each body's  │  │ concept-browser  │  │ glossarist-server   │
+│ dataset repo │→ │ (static SPA)     │→ │ (REST/SPARQL/MCP)   │
+└──────────────┘  └──────────────────┘  └─────────────────────┘
 ```
 
 A fix to `concept-model` SHACL shapes propagates to every deployment on the next rebuild. A new `concept-browser` feature (e.g. the 3D relation sphere) lands once and lights up across all sites.

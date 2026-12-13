@@ -91,6 +91,9 @@ describe('Docs catch-all /docs/[...path]', () => {
     expect(exists('dist/docs/software/glossarist-ruby.html')).toBe(true)
     expect(exists('dist/docs/software/glossarist-js.html')).toBe(true)
     expect(exists('dist/docs/software/concept-browser.html')).toBe(true)
+    expect(exists('dist/docs/software/glossarist-server.html')).toBe(true)
+    expect(exists('dist/docs/software/glossarist-sparql.html')).toBe(true)
+    expect(exists('dist/docs/software/glossarist-mcp.html')).toBe(true)
     expect(exists('dist/docs/software/desktop.html')).toBe(true)
   })
 

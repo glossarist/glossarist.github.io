@@ -1,61 +1,52 @@
 ---
 title: Concept Browser
-description: Statically deployable SPA for browsing terminology datasets with multi-dataset, multilingual concept browsing, 3D relation sphere, edition series, and per-concept RDF outputs
+description: Statically deployable SPA for browsing terminology datasets with one-command init scaffolding, 3D relation sphere, edition series, RDF/SHACL outputs, and optional live server panels
 ---
 
 # Concept Browser
 
-A statically deployable single-page application for browsing terminology datasets. Built with Vue 3, TypeScript, and Tailwind CSS. Add new datasets with **zero code changes** — just configure `site-config.yml`.
+A statically deployable single-page application for browsing terminology datasets. Built with Vue 3, TypeScript, and Tailwind CSS. Add new datasets with **zero code changes** — configure `site-config.yml`, build, and deploy to any static host or feed directly into [Glossarist Server](/docs/software/glossarist-server).
 
-**Current version:** v0.7.101 — TypeScript migration underway (CLI converted, composables converting), `/learn` teaching section added, relation-types page with clickable legend labels.
+**Current version:** v0.8.19 (`@glossarist/concept-browser`).
 
 **Live sites:**
 
+- [OIML SMART Vocabulary](https://vocab.oimlsmart.org) — OIML VIM & VIML across all editions (the browser at [vocab.oimlsmart.org/vocab/](https://vocab.oimlsmart.org/vocab/))
 - [GeoLexica](https://www.geolexica.org) — IEC Electropedia + ISO/TC 211 + more
-- [OIML SMART Vocabulary](https://vocab.oimlsmart.org) — OIML International Vocabulary of Legal Metrology (the browser at [vocab.oimlsmart.org/vocab](https://vocab.oimlsmart.org/vocab/))
 - [OIML Terms](https://metanorma.github.io/oiml-terms/) — OIML G 18 terminology
 
 ## Features
 
-- **Multi-dataset browsing** — Concepts from multiple terminology registers in one place
-- **Full multilingual support** — Definitions, notes, and examples in all available languages with i18n UI
-- **Concept history timeline** — Review dates, decisions, and change notes per language
-- **3D relation sphere** — Interactive sphere visualization of a concept's neighborhood using d3 force simulation, with per-relationship-type colors and degree filtering
-- **Edition series** — Sidebar timeline for vocabulary edition groups (e.g. VIML 1968/2000/2013/2022) with current-edition markers and supersession chain navigation
-- **Cross-reference graph** — D3 force-directed graph showing concept relationships with dataset filtering
-- **Dataset groups** — Organize datasets into lineage series, topic bundles, publication families, or curated collections; each group kind has distinct sidebar rendering
-- **Per-dataset color theming** — `{ light, dark }` color pairs per dataset, plus per-relationship-type colors configurable via `site-config.yml`
-- **RDF / SHACL outputs** — Every concept emits SHACL-conformant Turtle + JSON-LD; dataset-level `dcat:Dataset`, group-level `dcat:DatasetSeries`/`dcat:Catalog`, vocabulary SKOS ConceptSchemes, bibliography `dcterms:BibliographicResource`, build provenance `prov:Activity`
-- **Rich sidebar provenance** — Publication reference, owner, status, concept/language counts, and a sections tree derived from the manifest
-- **Sections tree** — Hierarchical navigation mirroring the dataset's `register.yaml` sections, with transitive membership
-- **Math rendering** — KaTeX rendering for AsciiMath notation in definitions (`stem:[...]`)
-- **Responsive design** — Mobile-first layout with light/dark mode
-- **Static deployment** — No server required. Deploy to any static host
+- **One-command project scaffolding (`init`)** — generates `package.json`, `site-config.yml`, a valid Glossarist v3 `register.yaml`, and a sample concept that builds immediately
+- **Multi-dataset & multilingual browsing** — concepts from multiple terminology registers with full i18n UI, definitions, notes, and examples across languages
+- **Edition series & supersession chains** — sidebar timeline for multi-edition vocabularies (e.g. VIML 1968/2000/2013/2022) with current-edition markers and forward/inverse supersession navigation
+- **3D relation sphere & cross-reference graph** — interactive force-directed visualizations with per-relationship-type colors, degree filtering, and ghost nodes for unresolved references
+- **Dataset groups & sections tree** — organize datasets into `lineage`, `topic`, `publisher`, or `curated` groups; navigate hierarchical `register.yaml` sections
+- **RDF / SHACL & bulk exports** — emits SHACL-validated Turtle + JSON-LD per concept, dataset `dcat:Dataset` + `skos:ConceptScheme`, bibliography `bib.ttl`, provenance `prov:Activity`, and single-file CSV/JSON-LD/Turtle downloads
+- **Math rendering & responsive dark/light theme** — KaTeX for AsciiMath (`stem:[...]`), WCAG AA theming with light/dark logo pairs and self-hosted fonts
+- **Optional live server panels** — when backed by [Glossarist Server](/docs/software/glossarist-server), enables live **Ask**, **SPARQL Playground**, **Agents/MCP**, **Conformance**, **Recognized Entities**, and **Proposals** views directly inside the browser
 
-## Quick Start (deployment repo)
+## Quick Start (from zero)
 
-A deployment repo provides a `site-config.yml`, dataset source files, and content pages. The concept-browser is installed as an npm package.
+Scaffold a complete, buildable project in one command:
 
 ```bash
-# In your deployment repo:
-npm install --ignore-scripts @glossarist/concept-browser
-npm install --prefix node_modules/@glossarist/concept-browser sharp 2>/dev/null || true
-npx concept-browser build
-```
+# 1. Scaffold a working project (use --base-path /vocab when serving under a mount)
+npx @glossarist/concept-browser init --id my-vocab --title "My Vocabulary" --base-path /vocab my-vocab
+cd my-vocab
 
-The CLI reads `site-config.yml` from the working directory, fetches/generates data, and builds the SPA into `dist/`.
-
-## Quick Start (development)
-
-```bash
-git clone https://github.com/glossarist/concept-browser.git
-cd concept-browser
+# 2. Install and build — works immediately with the included sample concept
 npm install
-npm run dev
-# Open http://localhost:5173
+npx concept-browser build
+
+# 3. Preview locally
+npx concept-browser serve --dir dist --port 4321
 ```
 
-The dev server serves pre-built data from `public/data/`. If no data is present yet, run the data pipeline first.
+Replace `datasets/my-vocab/concepts/*.yaml` with your own concepts and run `npx concept-browser build` again.
+
+- **Static hosting:** upload `dist/` to GitHub Pages, Cloudflare Pages, Netlify, or S3.
+- **Dynamic serving (REST, `/docs`, SPARQL, MCP, Ask):** feed the exact same `dist/` into [Glossarist Server](/docs/software/glossarist-server) (`npm run try-local -- my-vocab/dist` locally, or deploy to Cloudflare Workers).
 
 ## CLI Reference
 
@@ -63,12 +54,14 @@ The dev server serves pre-built data from `public/data/`. If no data is present 
 concept-browser <command> [options]
 
 Commands:
+  init       Scaffold a working project (--id, --title, --base-path, --uri-base, --force)
   fetch      Fetch/update datasets (from GCR packages, local paths, or source repos)
   generate   Convert harmonized YAML concepts to JSON-LD static files + RDF artifacts
   edges      Build cross-reference edges from generated concept data
   about      Compile per-dataset and per-group about pages
   build      Full pipeline: fetch + generate + edges + about + vite build
   site       Same as build (alias)
+  serve      Preview a built site locally (--dir dist --port 4321 --api <register origin>)
   doctor     Run diagnostic checks (node version, deps, shapes, data integrity)
   normalize  NFC-normalize YAML concept files in-place
 
@@ -78,161 +71,80 @@ Options:
 Environment:
   SITE_CONFIG    Site config file path (highest priority)
   SITE_ID        Site config ID (same as --site)
+  SITE_URL       Deployment origin (default: site-config.yml domain)
   GITHUB_TOKEN   GitHub token for private repos
-```
-
-## Data Pipeline
-
-```
-site-config.yml
-  └─> scripts/fetch-datasets.mjs       (fetch from GCR, localPath, or sourceRepo)
-      └─> .datasets/{id}/concepts/*.yaml
-          └─> scripts/generate-data.mjs (YAML → JSON-LD + RDF artifacts)
-              └─> public/data/{id}/
-                  ├── manifest.json      Dataset metadata (ref, owner, stats)
-                  ├── index.json         Concept listing (chunked for large sets)
-                  ├── edges.json         Pre-computed cross-reference + domain edges
-                  ├── domain-nodes.json  Domain classification nodes
-                  ├── {register}.ttl     Dataset-level RDF (dcat:Dataset + skos:ConceptScheme + sections)
-                  ├── bib.ttl            Bibliography graph (dcterms:BibliographicResource)
-                  └── concepts/*.json    Individual concept documents
-              └─> public/data/_vocab.ttl    Vocabulary graph (SKOS ConceptSchemes)
-              └─> public/data/activity/    Build provenance (prov:Activity per build)
-              └─> public/data/agents.ttl   Contributor records (foaf:Person)
-              └─> public/data/versions.ttl Version chain (prov:Entity)
-          └─> scripts/build-edges.js    (extract graph + domain edges)
 ```
 
 ## Configuration: `site-config.yml`
 
-All configuration lives in a single file. The CLI reads it from the current working directory.
+All configuration lives in a single YAML file using canonical `snake_case` keys. When built, `dist/site-config.json` carries your title, branding, `basePath`, and features for both the SPA and [Glossarist Server](/docs/software/glossarist-server)'s front door.
 
 ```yaml
-id: viml                                # Site identifier
-domain: viml.oiml.info                  # Primary domain
-basePath: /oiml-viml/                   # URL subpath for GitHub Pages deployment
-title: VIML                             # Site title
-subtitle: International Vocabulary...   # Short description
-description: Terminology from...        # Longer description
+id: my-vocab
+title: My Vocabulary
+subtitle: Authoritative terminology for my domain
+uri_base: https://vocab.example.org/vocab
+base_path: /vocab/
 
-uiLanguages:                            # Available UI languages
-  - eng
-  - fra
+ui_languages:
+  - code: eng
+    label: English
+  - code: fra
+    label: Français
 
 datasets:
-  - id: vim-2022
-    sourceRepo: https://github.com/...
-    ref: "OIML V 1:2022"
-    owner: OIML
-    color: { light: "#6366f1", dark: "#818cf8" }
-    languageOrder: [eng, fra, rus]
-    tags: [metrology]
+  - id: my-vocab-2026
+    title: My Vocabulary 2026
+    local_path: datasets/my-vocab-2026
+    color: { light: "#004996", dark: "#61b4ff" }
 
-groups:
-  - id: vim-editions
-    kind: lineage                       # lineage | topic | publisher | curated
-    members: [vim-1993, vim-2007, vim-2012, vim-2022]
-    title: "VIM Edition Series"
+dataset_groups:
+  - id: my-vocab
+    kind: lineage
+    label: My Vocabulary Editions
 
-relationTypeColors:
-  broader:        { light: "#3b82f6", dark: "#60a5fa" }
-  narrower:       { light: "#ef4444", dark: "#f87171" }
-  equivalent:     { light: "#10b981", dark: "#34d399" }
-
-bulk_exports:                           # Restrict the dataset page's Downloads
-  - csv                                # card (v0.7.135+). Absent/empty = all.
+bulk_exports:
+  - csv
+  - jsonld
   - ttl
 ```
 
-Adding a new dataset requires **zero code changes** — just add an entry and rebuild.
+Adding a new dataset requires **zero code changes** — add an entry under `datasets:` and rebuild.
 
 ## Dataset groups
 
-Four group kinds cover the common organizational patterns:
-
 | Kind | Description | Example |
 |------|-------------|---------|
-| `lineage` | Edition series — same vocabulary across publication years | VIM 1968/2000/2013/2022 |
+| `lineage` | Edition series — same vocabulary across publication years | VIML 1968/2000/2013/2022 |
 | `topic` | Topical bundles — different vocabularies covering one domain | All metrology datasets |
 | `publisher` | Publication families — everything by one owner | All OIML publications |
 | `curated` | Curated collections — hand-picked concepts from many sources | "Foundational concepts" |
 
-Each kind has distinct sidebar rendering: lineage shows a timeline with current-edition markers; topic bundles render as colored cards; publisher families show counts and badges; curated collections show curator attribution.
+## RDF, SHACL & Bulk Exports
 
-## Relation sphere
+Every build emits SHACL-conformant RDF graphs alongside single-file distributions in `dist/data/`:
 
-The 3D **relation sphere** visualizes a concept's neighborhood as an interactive force-directed sphere. Each surrounding node is a directly related concept, color-coded by relationship type. A degree filter lets users collapse the sphere to specific relationship categories (e.g. show only broader/narrower, or only cross-vocabulary matches); whole legend rows toggle their category on and off, and an info icon links to the relationship type's description. References that point outside the dataset (or are partially elided in source data) render as ghost nodes, so unresolved links are visible rather than silently dropped.
+| Artifact | Format / RDF type | Contents |
+|----------|-------------------|----------|
+| `{id}.csv` | CSV (UTF-8 BOM + CRLF, RFC 4180) | One row per concept × language — opens directly in Excel |
+| `{id}.jsonld` | SKOS / GLOSS JSON-LD | All concepts in one `@graph` document |
+| `{id}.ttl` | Turtle (`dcat:Dataset` + `skos:ConceptScheme`) | Dataset metadata and sections tree |
+| `bib.ttl` | Turtle (`dcterms:BibliographicResource`) | Bibliography graph |
+| `_vocab.ttl` | Turtle | Cross-dataset vocabulary graph |
+| `activity/*.ttl` · `versions.ttl` | Turtle (`prov:Activity` / `prov:Entity`) | Build provenance and version chain |
 
-This is built on d3-force-3d and is fully static — no WebGL backend or server required.
-
-## Edition series & cross-dataset navigation
-
-For vocabularies with multiple editions (VIM, VIML, ISO/IEC directories), concepts declare `supersedes` relationships to their predecessors using `ref.source` URNs. The concept-browser resolves these at build time into a supersession chain, surfacing both forward ("supersedes") and derived inverse ("superseded by") links in the UI.
-
-See [Relationships → Cross-dataset navigation](/model/relationships#cross-dataset-navigation) for the data side.
-
-## RDF & SHACL outputs
-
-Every concept emits SHACL-conformant Turtle + JSON-LD. Dataset-level artifacts include:
-
-| Artifact | RDF type | Content |
-|---|---|---|
-| `{register}.ttl` | `dcat:Dataset` + `skos:ConceptScheme` | Dataset metadata + sections tree |
-| `bib.ttl` | `dcterms:BibliographicResource` | Bibliography graph |
-| `_vocab.ttl` | `skos:ConceptScheme` collection | Cross-dataset vocabulary graph |
-| `activity/*.ttl` | `prov:Activity` | Build provenance per build |
-| `agents.ttl` | `foaf:Person` / `prov:SoftwareAgent` | Contributor records |
-| `versions.ttl` | `prov:Entity` | Version chain |
-
-The build pipeline runs the canonical SHACL shapes from the [concept-model](https://github.com/glossarist/concept-model) against every concept before serialization.
-
-## Bulk exports (v0.7.135+)
-
-Every build also emits single-file aggregate distributions per dataset into `public/data/{id}/`:
-
-| File | Format | Contents |
-|------|--------|----------|
-| `{id}.csv` | CSV (UTF-8 BOM + CRLF, RFC 4180) | One row per concept × language — termid, uri, status, section, language, term, alt terms, definition, notes, examples, sources, source links. Opens directly in Excel. |
-| `{id}.jsonld` | SKOS JSON-LD | All concepts in one `@graph` document |
-| `{id}.ttl` | Turtle | `dcat:Dataset` + `skos:ConceptScheme` metadata |
-
-Files from the dataset's GCR `compiled/` directory (TBX, JSON-LD, YAML…) are copied alongside and listed too. The dataset page's **Downloads** card offers everything found, unless you restrict it with `bulk_exports` in `site-config.yml`:
-
-```yaml
-bulk_exports:
-  - csv
-  - ttl
-```
-
-Values: `ttl`, `jsonld`, `csv`, `tbx`, `jsonl`, `yaml`. Absent or empty = offer all available.
-
-## Architecture
-
-The codebase is organized around an Open-Closed Principle (OCP) **group registry** and **renderer registry**:
-
-- Adding a new dataset group kind = registering a renderer, not editing a switch statement
-- Adding a new RDF emitter = registering a serializer, not modifying the build pipeline
-- Adding a new relationship-type color = editing `site-config.yml`, not touching code
-
-This keeps the build pipeline stable as new dataset shapes and group kinds are added. See [`CLAUDE.md`](https://github.com/glossarist/concept-browser/blob/main/CLAUDE.md) for the full architectural overview.
-
-### RDF layer lives in glossarist-js (v0.7.67+)
-
-As of v0.7.67 the in-repo `src/components/concept-rdf/` layer is gone — ~2,300 LOC of duplicate emitters, writers, and graph abstractions deleted. The Vue UI now consumes [glossarist-js](/docs/software/glossarist-js) v0.4.51+ directly: `conceptToQuads` and `provenanceToQuads` for the graph, `writeTurtleSync` + canonical prefixes for CURIE-form Turtle, and `formatJsonLd` for JSON-LD. This makes glossarist-js the single source of truth for RDF emission across the ecosystem — fixes land once and propagate to every consumer.
-
-### TypeScript migration (v0.7.101+) — COMPLETE
-
-The CLI (`cli/index.ts`), composables (`src/composables/*.ts`), and all Vue components are now fully typed TypeScript. The glossarist-js upgrade to v0.4.51 achieved zero TypeScript errors across the codebase. A `/learn` teaching section provides reader-focused guides to the site's terminology concepts.
+The RDF serialization layer lives in [Glossarist JS](/docs/software/glossarist-js) so fixes propagate across every consumer.
 
 ## Links
 
 - [GitHub](https://github.com/glossarist/concept-browser)
+- [npm package (`@glossarist/concept-browser`)](https://www.npmjs.com/package/@glossarist/concept-browser)
+- [Live: OIML SMART Vocabulary](https://vocab.oimlsmart.org/vocab/)
 - [Live: GeoLexica](https://www.geolexica.org)
-- [Live: VIML](https://www.oimlsmart.org/vocab/)
 
 ## See Also
 
+- [Glossarist Server](/docs/software/glossarist-server) — serve your built site with REST, `/docs`, SPARQL, MCP, and Ask
 - [Concept Model docs](/model/) — the data model the browser renders
 - [Datasets & sections](/model/datasets) — `register.yaml` and section trees
-- [Non-verbal entities](/model/non-verbal) — figures, tables, formulas in the browser
 - [Relationships](/model/relationships) — cross-dataset navigation

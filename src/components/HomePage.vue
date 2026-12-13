@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { premierProjects } from '@data/projects'
+import { premierProjects, displayNames } from '@data/projects'
 import projectVersions from '@data/project-versions.json'
 import { useI18n } from '@/i18n'
 import HomeHeroSection from './home/HomeHeroSection.vue'
@@ -78,6 +78,21 @@ puts concept.localizations[<span class="c-str">'eng'</span>].definition
 collection.to_tbx(<span class="c-str">'output.tbx'</span>)
 collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
   },
+  server: {
+    title: 'glossarist-server — Deploy in Minutes',
+    desc: 'Scaffold a vocabulary project, preview locally with zero Cloudflare account, or deploy REST, /docs, SPARQL, MCP, and Ask to Cloudflare Workers.',
+    link: '/docs/software/glossarist-server',
+    linkText: 'Server Deploy Guide',
+    code: `<span class="c-comment"># 1. Scaffold &amp; build a concept-browser project</span>
+npx @glossarist/concept-browser init --id my-vocab --base-path /vocab my-vocab
+cd my-vocab &amp;&amp; npm install &amp;&amp; npx concept-browser build
+
+<span class="c-comment"># 2. Try the full server locally (zero account)</span>
+npm run try-local -- my-vocab/dist
+
+<span class="c-comment"># 3. Or deploy live to Cloudflare Workers</span>
+npm run provision -- --name my-vocab --mounts vocab --deploy`,
+  },
 }
 </script>
 
@@ -122,9 +137,12 @@ collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
           <div class="hp-pipe-arrow">→</div>
           <div class="hp-pipe-step">
             <span class="hp-pipe-num">04</span>
-            <h4>Publish</h4>
-            <p>Deploy as an interactive concept browser, SKOS thesaurus, or TBX exchange format.</p>
-            <a href="https://isotc211.geolexica.org/" target="_blank" rel="noopener" class="hp-pipe-link">See Geolexica →</a>
+            <h4>Publish &amp; Serve</h4>
+            <p>Publish statically with Concept Browser or serve dynamically with Glossarist Server (REST, /docs, SPARQL, MCP, Ask).</p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <a href="/docs/software/concept-browser" class="hp-pipe-link">Browser →</a>
+              <a href="/docs/software/glossarist-server" class="hp-pipe-link">Server →</a>
+            </div>
           </div>
         </div>
       </div>
@@ -139,20 +157,20 @@ collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
           <span class="g-label-num">02</span>
           <span class="g-label-text">Software Ecosystem</span>
         </div>
-        <h2 class="hp-section-title">Four tools, one <em>mission</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">From Ruby gems to desktop apps — the complete toolchain for terminology management.</p>
+        <h2 class="hp-section-title">One suite, every <em>surface</em>.</h2>
+        <p class="g-lede" style="margin-bottom: 3rem;">From Ruby and JavaScript SDKs and a native desktop editor to an interactive browser, edge API server, SPARQL engine, and MCP tools.</p>
 
         <div class="g-card-grid g-card-grid-2">
           <a v-for="p in premierProjects" :key="p.slug" :href="'/docs/software/' + p.slug" class="g-card hp-sw-card">
               <div class="g-card-accent"></div>
               <div class="hp-sw-header">
-                <h3>{{ p.name.startsWith('glossarist-') ? 'Glossarist ' + p.name.replace('glossarist-', '') : p.name === 'concept-browser' ? 'Concept Browser' : p.name }}</h3>
+                <h3>{{ displayNames[p.name] || p.name }}</h3>
                 <span class="hp-sw-version">{{ versionFor(p.slug) }}</span>
               </div>
               <p>{{ p.description }}</p>
               <div class="hp-sw-footer">
                 <span class="g-tag">{{ p.category }}</span>
-                <span class="hp-sw-github">View on GitHub →</span>
+                <span class="hp-sw-github">Read Docs →</span>
               </div>
             </a>
         </div>
@@ -205,6 +223,14 @@ collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
               <a :href="codePanels.ruby.link" class="g-cta">{{ codePanels.ruby.linkText }} →</a>
             </div>
             <pre class="hp-code-block" v-html="codePanels.ruby.code"></pre>
+          </div>
+          <div class="hp-code-panel" v-else-if="activeCodeTab === 'server'">
+            <div class="hp-code-desc">
+              <h4>{{ codePanels.server.title }}</h4>
+              <p>{{ codePanels.server.desc }}</p>
+              <a :href="codePanels.server.link" class="g-cta">{{ codePanels.server.linkText }} →</a>
+            </div>
+            <pre class="hp-code-block" v-html="codePanels.server.code"></pre>
           </div>
           <div class="hp-code-panel" v-else>
             <div class="hp-code-desc">
@@ -303,15 +329,15 @@ collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
               <p>444 concepts — Open Source Geospatial Foundation terminology</p>
             </div>
           </a>
-          <a href="https://www.oimlsmart.org/vocab/" target="_blank" rel="noopener" class="g-card hp-user-card">
+          <a href="https://vocab.oimlsmart.org/" target="_blank" rel="noopener" class="g-card hp-user-card">
             <div class="g-card-accent"></div>
             <div class="hp-user-logo">
               <img src="/images/oiml-logo-light.svg" alt="OIML" class="block dark:hidden" />
               <img src="/images/oiml-logo-dark.svg" alt="OIML" class="hidden dark:block" />
             </div>
             <div>
-              <strong>OIML VIML</strong>
-              <p>International Vocabulary of Legal Metrology — VIM editions 1968–2022</p>
+              <strong>OIML Vocabularies</strong>
+              <p>VIM &amp; VIML across all editions (1968–2022) — browser, REST, SPARQL, MCP, and Ask</p>
             </div>
           </a>
           <a href="https://www.glossarist.org/iala-vocab/" target="_blank" rel="noopener" class="g-card hp-user-card">
@@ -336,10 +362,10 @@ collection.to_skos(<span class="c-str">'output.ttl'</span>)`,
       <div class="hp-cta-inner">
         <h2 class="hp-cta-title">Start building your<br /><em>concept system</em>.</h2>
         <div class="hp-cta-actions">
-          <a href="/docs/adopt/" class="g-cta">Adoption Guide →</a>
-          <a href="/use-cases/" class="g-cta g-cta-light">Read Use Cases</a>
-          <a href="/docs/software/desktop" class="g-cta g-cta-light">Download Desktop App</a>
-          <a href="https://github.com/glossarist" class="g-cta g-cta-light" target="_blank" rel="noopener">Browse Source</a>
+          <a href="/docs/adopt/quickstart" class="g-cta">5-Minute Quickstart →</a>
+          <a href="/docs/software/glossarist-server" class="g-cta g-cta-light">Deploy a Server</a>
+          <a href="/docs/software/" class="g-cta g-cta-light">Explore All Tools</a>
+          <a href="/docs/software/desktop" class="g-cta g-cta-light">Desktop App</a>
         </div>
       </div>
     </section>
