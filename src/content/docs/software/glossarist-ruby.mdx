@@ -7,7 +7,7 @@ description: Ruby gem implementing the Glossarist concept model with multi-langu
 
 Ruby gem implementing the [Glossarist concept model](https://github.com/glossarist/concept-model/tree/main) in Ruby. All the entities in the [concept model](/model/) are available as classes and all the attributes are available as methods of those classes. The gem reads and writes Glossarist V2 and V3 datasets, packages them as portable GCR archives, and exports to TBX, SKOS, and Turtle with SHACL validation.
 
-**Current version:** v2.10.4 — synced to [concept-model v3.1.0](/blog/2026-07-05-concept-model-v3.1).
+**Current version:** v2.14.19 — synced to [concept-model v3](https://github.com/glossarist/concept-model) on lutaml 0.12.
 
 ## Install
 
@@ -131,9 +131,21 @@ concept = Glossarist::ManagedConcept.new({
 | `review_type` | `editorial` or `substantive` |
 | `lineage_similarity` | Lineage similarity score |
 
+## What's new in 2.11–2.14
+
+Recent releases modernize the gem's serialization stack and its documentation:
+
+| Version | Highlights |
+|---------|------------|
+| **2.14.19** | Restore the 0.8 default-tracking contract under lutaml 0.12 |
+| **2.14.18** | lutaml 0.12.x replaces lutaml-model 0.8.x as the serialization engine |
+| **2.14.16** | ManagedConceptCollection phased out of all internal callers (collection APIs stay stable) |
+| **2.14.15** | Customizable default language + default-language presence rule; new usage guide, dataset format spec, and rich-text spec |
+| **2.14.9** | Citation exposes document identity and item path |
+
 ## What's new in 2.8–2.10
 
-Recent releases sync `glossarist-ruby` to [concept-model v3.1.0](/blog/2026-07-05-concept-model-v3.1):
+These releases synced `glossarist-ruby` to [concept-model v3.1.0](/blog/2026-07-05-concept-model-v3.1):
 
 | Version | Highlights |
 |---------|------------|

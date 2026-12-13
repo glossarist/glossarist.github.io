@@ -590,8 +590,13 @@ function main() {
     relationships,
     designations,
   };
+  // The homepage stats bar imports `@data/stats.json` (src/data), while this
+  // generator naturally writes build output to public/. Write BOTH so the
+  // shipped file is a build artifact of the concept-model SSOT, never
+  // hand-maintained (test/stats-sync.test.ts guards the two stay in lockstep).
   writeFileSync(STATS_OUTPUT, JSON.stringify(stats, null, 2) + '\n');
-  console.log(`Wrote ${STATS_OUTPUT}`);
+  writeFileSync(resolve(ROOT, 'src', 'data', 'stats.json'), JSON.stringify(stats, null, 2) + '\n');
+  console.log(`Wrote ${STATS_OUTPUT} + src/data/stats.json`);
 
   // Also write to src/data/ for static imports (Vite warns on importing from public/)
   const STATS_SRC = resolve(ROOT, 'src', 'data', 'stats.json');

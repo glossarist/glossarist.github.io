@@ -93,6 +93,36 @@ npm run try-local -- my-vocab/dist
 <span class="c-comment"># 3. Or deploy live to Cloudflare Workers</span>
 npm run provision -- --name my-vocab --mounts vocab --deploy`,
   },
+  sparql: {
+    title: 'glossarist-sparql — Embedded Query Engine',
+    desc: 'Query the concept graph with a zero-dependency SPARQL 1.1 engine — in Node, Cloudflare Workers, or the browser.',
+    link: '/docs/software/glossarist-sparql',
+    linkText: 'SPARQL Engine Docs',
+    code: `<span class="c-key">import</span> { QuadStore, readJsonldIntoStore, parseQuery, evaluate, iri } <span class="c-key">from</span> <span class="c-str">'glossarist-sparql'</span>;
+
+<span class="c-key">const</span> store = <span class="c-key">new</span> QuadStore();
+readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://example.org/reg/vim-2012'</span>));
+
+<span class="c-key">const</span> result = evaluate(store, parseQuery(<span class="c-str">'SELECT ?c ?l WHERE { ?c &lt;http://www.w3.org/2004/02/skos/core#prefLabel&gt; ?l FILTER(lang(?l) = "eng") } LIMIT 10'</span>), { deadlineMs: 4000 });`,
+  },
+  mcp: {
+    title: 'glossarist-mcp — AI Agent Tools',
+    desc: 'Give AI assistants authoritative answers: MCP over stdio for local datasets, or Streamable HTTP against a live server.',
+    link: '/docs/software/glossarist-mcp',
+    linkText: 'MCP Server Docs',
+    code: `<span class="c-comment">// Any MCP client config (Claude Desktop, Claude Code, Cursor…)</span>
+{
+  <span class="c-str">"mcpServers"</span>: {
+    <span class="c-str">"my-vocabulary"</span>: {
+      <span class="c-str">"command"</span>: <span class="c-str">"npx"</span>,
+      <span class="c-str">"args"</span>: [<span class="c-str">"-y"</span>, <span class="c-str">"glossarist-mcp"</span>, <span class="c-str">"./my-vocab/dist/data"</span>]
+    }
+    <span class="c-comment">// …or point at a live glossarist-server:</span>
+    <span class="c-comment">// "oiml-vocab": { "type": "http",</span>
+    <span class="c-comment">//   "url": "https://vocab.oimlsmart.org/mcp" }</span>
+  }
+}`,
+  },
 }
 </script>
 
@@ -231,6 +261,22 @@ npm run provision -- --name my-vocab --mounts vocab --deploy`,
               <a :href="codePanels.server.link" class="g-cta">{{ codePanels.server.linkText }} →</a>
             </div>
             <pre class="hp-code-block" v-html="codePanels.server.code"></pre>
+          </div>
+          <div class="hp-code-panel" v-else-if="activeCodeTab === 'sparql'">
+            <div class="hp-code-desc">
+              <h4>{{ codePanels.sparql.title }}</h4>
+              <p>{{ codePanels.sparql.desc }}</p>
+              <a :href="codePanels.sparql.link" class="g-cta">{{ codePanels.sparql.linkText }} →</a>
+            </div>
+            <pre class="hp-code-block" v-html="codePanels.sparql.code"></pre>
+          </div>
+          <div class="hp-code-panel" v-else-if="activeCodeTab === 'mcp'">
+            <div class="hp-code-desc">
+              <h4>{{ codePanels.mcp.title }}</h4>
+              <p>{{ codePanels.mcp.desc }}</p>
+              <a :href="codePanels.mcp.link" class="g-cta">{{ codePanels.mcp.linkText }} →</a>
+            </div>
+            <pre class="hp-code-block" v-html="codePanels.mcp.code"></pre>
           </div>
           <div class="hp-code-panel" v-else>
             <div class="hp-code-desc">
