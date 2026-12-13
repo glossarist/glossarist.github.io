@@ -348,7 +348,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.15em;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
   font-variant-numeric: tabular-nums;
 }
 .about-page .section-label .section-label-text {
@@ -433,7 +433,7 @@
 }
 .hero-greek-meta {
   font-size: 0.8125rem;
-  color: rgba(232, 238, 245, 0.55);
+  color: rgba(232, 238, 245, 0.78);
   letter-spacing: 0.04em;
 }
 
@@ -473,7 +473,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(232, 238, 245, 0.4);
+  color: rgba(232, 238, 245, 0.78);
   animation: hero-cue-pulse 2.4s ease-in-out infinite;
 }
 @keyframes hero-cue-pulse {
@@ -512,7 +512,7 @@
   font-family: 'EB Garamond', Georgia, serif;
   font-size: 1.5rem;
   font-style: italic;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
   font-weight: 500;
 }
 .name-translation {
@@ -619,7 +619,7 @@
 }
 .root-glyph-greek {
   font-size: clamp(4.5rem, 9vw, 7rem);
-  color: var(--g-teal);
+  color: var(--g-teal-text);
   letter-spacing: -0.02em;
 }
 .root-meta {
@@ -695,7 +695,7 @@
   margin: 0;
 }
 .roots-synthesis strong {
-  color: var(--g-teal);
+  color: var(--g-teal-text);
   font-weight: 600;
 }
 
@@ -881,7 +881,7 @@
   font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
 }
 .standard-title {
   font-size: 0.9375rem;
@@ -1072,7 +1072,7 @@
 .step-body p {
   font-size: 0.875rem;
   line-height: 1.55;
-  color: rgba(232, 238, 245, 0.6);
+  color: rgba(232, 238, 245, 0.8);
   margin: 0;
 }
 
@@ -1156,7 +1156,7 @@
   font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
 }
 .standards-index-card .card-arrow {
   font-size: 1.125rem;
@@ -1223,8 +1223,11 @@
 }
 .dark .name-greek { color: #b8f5ec; }
 .dark .name-body strong { color: var(--g-text-1); }
+.dark .colors-intro strong { color: var(--g-text-1); }
 .dark .root-glyph-han { color: #7b9cc4; }
 .dark .root-glyph-greek { color: #5cc5be; }
+.dark .root-panel-han .root-tag { color: #93c5fd; border-color: rgba(147, 197, 253, 0.3); }
+.dark .root-panel-greek .root-tag { color: #5eead4; border-color: rgba(94, 234, 212, 0.3); }
 .dark .colors-philosophy h3 { color: var(--g-sea); }
 .dark .what-lede p { color: var(--g-sea); }
 .dark .usecase-icon { background: rgba(63, 182, 176, 0.12); color: var(--g-teal); }

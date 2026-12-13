@@ -7,7 +7,7 @@ const description = 'Paste concept YAML, get categorized validation results agai
 ---
 
 <BaseLayout title={title} description={description} fullscreen={true}>
-  <main class="playground-page">
+  <div class="playground-page">
     <header class="playground-header">
       <div class="playground-header-inner">
         <p class="playback-breadcrumb"><a href="/model/concepts">Concepts</a> · Playground</p>
@@ -71,7 +71,7 @@ const description = 'Paste concept YAML, get categorized validation results agai
         </ul>
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>
 
 <style>
@@ -159,7 +159,7 @@ const description = 'Paste concept YAML, get categorized validation results agai
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.875em;
   padding: 0.1rem 0.3rem;
-  background: var(--g-code-bg);
+  background: var(--g-code-block-bg);
   border-radius: 3px;
 }
 .playground-docs-inner a {

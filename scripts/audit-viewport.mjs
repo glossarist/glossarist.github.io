@@ -51,18 +51,26 @@ let checked = 0, bad = 0;
 for (const [width, height] of viewports) {
   const page = await browser.newPage({ viewport: { width, height } });
   for (const path of pages) {
-    await page.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
-    const { overflow, navClip } = await page.evaluate(() => {
+    await page.goto(base + path, { waitUntil: 'load', timeout: 45000 });
+    const { overflow, navClip, flushProse } = await page.evaluate((vw) => {
       const sw = document.documentElement.scrollWidth;
       const cw = document.documentElement.clientWidth;
       const nav = document.querySelector('header nav[aria-label="Main"]');
       const clip = nav && getComputedStyle(nav).display !== 'none' ? nav.scrollWidth - nav.clientWidth : 0;
-      return { overflow: sw - cw, navClip: clip };
-    });
+      let flush = false;
+      if (vw >= 1280) {
+        for (const p of document.querySelectorAll('main p')) {
+          if (p.offsetParent === null || !p.textContent.trim()) continue;
+          const r = p.getBoundingClientRect();
+          if (r.left < 8 && r.width > vw - 16) { flush = true; break; }
+        }
+      }
+      return { overflow: sw - cw, navClip: clip, flushProse: flush };
+    }, width);
     checked++;
-    if (overflow > 1 || navClip > 1) {
+    if (overflow > 1 || navClip > 1 || flushProse) {
       bad++;
-      console.log(`FAIL ${width}px ${path} — overflow ${overflow}px, nav clip ${navClip}px`);
+      console.log(`FAIL ${width}px ${path} — overflow ${overflow}px, nav clip ${navClip}px${flushProse ? ', edge-to-edge unpadded prose' : ''}`);
       if (shotDir) await page.screenshot({ path: resolve(shotDir, `fail-${width}-${path.replace(/\W+/g, '_')}.png`) });
     }
   }
@@ -94,6 +102,8 @@ const SWEEP_PAGES = [
   '/', '/docs/software/', '/docs/software/glossarist-server/',
   '/docs/software/concept-browser/', '/docs/adopt/quickstart/',
   '/use-cases/metrology/', '/model/', '/reference/',
+  '/platform/', '/host-with-us/', '/readers-guide/',
+  '/about', '/blog/', '/playground/validators/', '/playground/hyperedges/',
 ];
 const SWEEP_ALLOW = [
   /pre\.astro-code/, // Shiki syntax-theme token colors (github-light/dark palettes)
@@ -101,10 +111,14 @@ const SWEEP_ALLOW = [
 
 const home = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 for (const theme of ['light', 'dark']) {
-  await home.goto(base + '/', { waitUntil: 'networkidle', timeout: 45000 });
+  await home.goto(base + '/', { waitUntil: 'load', timeout: 45000 });
   if (theme === 'dark') {
-    await home.evaluate(() => document.documentElement.classList.add('dark'));
-    await home.waitForTimeout(450); // let 250ms CSS theme transitions settle
+    await home.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      document.documentElement.getBoundingClientRect();
+      for (const a of document.getAnimations()) { if (a instanceof CSSTransition) a.finish(); }
+    });
+    await home.waitForTimeout(150);
   }
   const results = await home.evaluate((cases) => {
     const parseRgb = (s) => {
@@ -160,9 +174,13 @@ for (const theme of ['light', 'dark']) {
 // token spans are allow-listed to their shipped theme palettes.
 for (const path of SWEEP_PAGES) {
   for (const theme of ['light', 'dark']) {
-    await home.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
-    await home.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme);
-    await home.waitForTimeout(450);
+    await home.goto(base + path, { waitUntil: 'load', timeout: 45000 });
+    await home.evaluate((t) => {
+      document.documentElement.classList.toggle('dark', t === 'dark');
+      document.documentElement.getBoundingClientRect();
+      for (const a of document.getAnimations()) { if (a instanceof CSSTransition) a.finish(); }
+    }, theme);
+    await home.waitForTimeout(150);
     const fails = await home.evaluate(() => {
       const parseRgb = (s) => {
         const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
@@ -209,7 +227,7 @@ for (const path of SWEEP_PAGES) {
       };
       const fails = [];
       const seen = new Set();
-      const tags = new Set(['P','SPAN','H1','H2','H3','H4','H5','H6','LI','TD','TH','A','STRONG','EM','CODE','BUTTON','LABEL','DT','DD','FIGCAPTION','SUMMARY','KBD','SMALL','BLOCKQUOTE']);
+      const tags = new Set(['P','SPAN','H1','H2','H3','H4','H5','H6','LI','TD','TH','A','STRONG','EM','CODE','BUTTON','LABEL','DT','DD','FIGCAPTION','SUMMARY','KBD','SMALL','BLOCKQUOTE','TEXTAREA']);
       for (const el of document.querySelectorAll('body *')) {
         if (!tags.has(el.tagName)) continue;
         if (el.offsetParent === null) continue; // display-none subtrees (closed dialogs), fixed elements
@@ -219,9 +237,11 @@ for (const path of SWEEP_PAGES) {
         const cs = getComputedStyle(el);
         const fg = parseRgb(cs.color);
         if (!fg || fg[3] === 0) continue;
-        let hasText = false;
-        for (const n of el.childNodes) {
-          if (n.nodeType === 3 && n.textContent.trim()) { hasText = true; break; }
+        let hasText = el.tagName === 'TEXTAREA' && typeof el.value === 'string' && el.value.trim().length > 0;
+        if (!hasText) {
+          for (const n of el.childNodes) {
+            if (n.nodeType === 3 && n.textContent.trim()) { hasText = true; break; }
+          }
         }
         if (!hasText) continue;
         let bg = opaqueBg(el);

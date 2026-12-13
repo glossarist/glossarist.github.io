@@ -438,8 +438,8 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
           <p class="vp-clean-disclaimer">
             Note: these are the structural checks hand-rolled for this playground.
             For full SHACL validation, dataset-level coherence, and cross-reference
-            resolution, use <a href="https://github.com/glossarist/glossarist-js" target="_blank" rel="noopener">glossarist-js</a>
-            or <a href="https://github.com/glossarist/glossarist" target="_blank" rel="noopener">glossarist-ruby</a>
+            resolution, use <a href="/docs/software/glossarist-js">glossarist-js</a>
+            or <a href="/docs/software/glossarist-ruby">glossarist-ruby</a>
             in your build pipeline.
           </p>
         </div>
@@ -523,7 +523,7 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   padding: 1rem;
   border: 1px solid var(--g-divider, #dee2e6);
   border-radius: 8px;
-  background: var(--g-code-bg, #f8f9fa);
+  background: var(--g-bg-soft, #f8f9fa);
   color: var(--g-text-1, #212529);
   resize: vertical;
   outline: none;
@@ -552,7 +552,7 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
 }
 .vp-rules-list code {
   font-family: ui-monospace, SFMono-Regular, monospace;
-  background: var(--g-code-bg, #e9ecef);
+  background: var(--g-code-block-bg, #e9ecef);
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
 }
@@ -681,5 +681,36 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   font-size: 0.8125rem;
   color: var(--g-text-1, #212529);
   line-height: 1.4;
+}
+</style>
+
+<style>
+html.dark .vp-summary-error { border-color: #f87171; }
+html.dark .vp-summary-clean { border-color: #4ade80; }
+html.dark .vp-num-error { color: #f87171; }
+html.dark .vp-num-warn { color: #fbbf24; }
+html.dark .vp-num-ok { color: #4ade80; }
+html.dark .vp-parse-error {
+  background: #3b1219;
+  color: #fecaca;
+}
+html.dark .vp-clean {
+  background: #132a1e;
+  color: #bbf7d0;
+}
+html.dark .vp-clean-disclaimer {
+  color: #86efac;
+  opacity: 1;
+}
+html.dark .vp-issue-error {
+  background: #2d161a;
+  border-color: #f87171;
+}
+html.dark .vp-issue-warning {
+  background: #2b2312;
+  border-color: #fbbf24;
+}
+html.dark .vp-issue-rule code {
+  background: rgba(255, 255, 255, 0.1);
 }
 </style>
