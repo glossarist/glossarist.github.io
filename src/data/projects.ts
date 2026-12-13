@@ -64,7 +64,7 @@ export const projects: Project[] = [
     name: 'glossarist-js',
     slug: 'glossarist-js',
     version: 'v0.4.66',
-    description: 'JavaScript SDK for Glossarist GCR packages. Read, write, validate, and manage terminology concepts with bidirectional YAML serialization, cross-reference resolution, RDF emitters for concepts/datasets/groups/vocabularies/bibliographies/provenance, and SHACL validation.',
+    description: 'JavaScript SDK for Glossarist GCR packages. Read, write, validate, and manage terminology concepts with bidirectional YAML serialization, cross-reference resolution, RDF emitters for concepts, datasets, groups, vocabularies, bibliographies, and provenance, and SHACL validation.',
     github: 'https://github.com/glossarist/glossarist-js',
     featured: true,
     category: 'Core'

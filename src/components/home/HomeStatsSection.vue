@@ -65,7 +65,7 @@ const st = stats
 .hp-stat-label {
   display: block;
   font-size: 0.75rem;
-  color: var(--g-text-3);
+  color: var(--g-text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 0.25rem;

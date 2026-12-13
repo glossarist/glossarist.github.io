@@ -91,8 +91,13 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--g-brand-1), var(--g-brand-2));
-  color: #fff;
+  /* The suite hero's navy gradient (logo-derived palette). Keep the exact
+     layers here — this component owns its own background. */
+  background:
+    radial-gradient(ellipse at 75% 25%, rgba(63, 182, 176, 0.18), transparent 55%),
+    radial-gradient(ellipse at 15% 80%, rgba(69, 99, 153, 0.22), transparent 50%),
+    linear-gradient(135deg, #1a2640 0%, #2d4164 35%, #1f3a4f 70%, #1a2f3e 100%);
+  color: #e8eef5;
 }
 .hp-hero-grain {
   position: absolute;
@@ -143,6 +148,7 @@ onUnmounted(() => {
   letter-spacing: -0.03em;
   line-height: 1.05;
   margin: 0 0 1.5rem;
+  color: #f0f5f8;
 }
 .hp-ticker {
   display: inline-block;
@@ -176,6 +182,16 @@ onUnmounted(() => {
   gap: 1rem;
   justify-content: center;
   flex-wrap: wrap;
+}
+/* The primary CTA defaults to a navy pill — invisible against this navy
+   hero. Solid white with navy text reads everywhere (10.2:1). */
+.hp-hero-actions .g-cta:not(.g-cta-light) {
+  background: #ffffff;
+  color: var(--g-navy) !important;
+}
+.hp-hero-actions .g-cta:not(.g-cta-light):hover {
+  background: var(--g-mint);
+  color: var(--g-navy) !important;
 }
 
 @media (max-width: 640px) {
