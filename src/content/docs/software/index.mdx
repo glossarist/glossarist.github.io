@@ -1,16 +1,33 @@
 ---
 title: Software
-description: The Glossarist software ecosystem
+description: The complete Glossarist software suite — SDKs, desktop authoring, static concept browser, edge API server, SPARQL engine, and MCP server
 ---
 
-# Software
+# The Glossarist Software Suite
 
-The Glossarist ecosystem provides tools for every stage of terminology management.
+Glossarist is a modular, open-source suite covering the entire terminology lifecycle: modeling, authoring, validation, static publishing, dynamic edge serving, SPARQL querying, and AI agent access. Every tool reads the same [Glossarist Concept Model](/model/) and is driven by configuration rather than custom forks.
 
-| Project | Description |
-|---------|-------------|
-| [glossarist-ruby](/docs/software/glossarist-ruby) | Ruby gem implementing the Glossarist concept model |
-| [glossarist-js](/docs/software/glossarist-js) | JavaScript SDK for GCR packages |
-| [Concept Browser](/docs/software/concept-browser) | Interactive browser for terminology datasets |
-| [Desktop App](/docs/software/desktop) | Native desktop viewer and editor for concept registries |
-| [glossarist-server](/docs/software/glossarist-server) | The dynamic serving tier: REST, SPARQL, MCP, cited answers, credentials, and the served concept-browser build |
+## Suite at a Glance
+
+| Product | Role | Key Features | Start Here |
+|---------|------|--------------|------------|
+| [Concept Browser](/docs/software/concept-browser) | Static web publishing | `init` scaffold, multi-dataset multilingual UI, 3D relation sphere, edition lineage timelines, KaTeX math, RDF/SHACL & CSV/JSON-LD/Turtle bulk exports, optional live server panels | `npx @glossarist/concept-browser init` |
+| [Glossarist Server](/docs/software/glossarist-server) | Dynamic Cloudflare Workers serving tier | Serves any concept-browser build + REST API (`/v1/*`), zero-CDN `/docs` explorer, SPARQL, MCP, cited `/v1/ask`, verifiable credentials, DCAT/PROV, bundled GLOSS ontologies, ISO 19135 proposals, 60-second zero-account `try-local` sandbox | [Deploy Guide](/docs/software/glossarist-server) |
+| [Glossarist SPARQL](/docs/software/glossarist-sparql) | Embedded SPARQL 1.1 engine | Zero-dependency TypeScript quadstore + `SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`, property paths, aggregates, per-register named graphs (`GRAPH`/`FROM NAMED`), cost limits | `npm i glossarist-sparql` |
+| [Glossarist MCP](/docs/software/glossarist-mcp) | AI agent interface | Model Context Protocol server over local `stdio` or live Streamable HTTP (`/mcp`) — search, semantic search, concept lookup, lineage, citations, grounded answers | `npx glossarist-mcp ./dist/data` |
+| [Desktop App](/docs/software/desktop) | Native GUI editor | Cross-platform Windows/macOS/Linux authoring app for managing concept registries, drafting change requests, and reviewing proposals without touching YAML | [Installation](/docs/software/desktop/getting-started/installation) |
+| [Glossarist JS](/docs/software/glossarist-js) | JavaScript / TypeScript SDK | Read, write, validate GCR packages and YAML concepts; bidirectional serialization; canonical RDF/Turtle/JSON-LD emitters and SHACL validation | `npm i glossarist` |
+| [Glossarist Ruby](/docs/software/glossarist-ruby) | Ruby SDK | Full CRUD concept collection management, YAML/GCR serialization, TBX (ISO 30042) & SKOS/Turtle export, SHACL validation, Metanorma integration | `gem install glossarist` |
+
+## How the Pieces Fit Together
+
+1. **Author & govern** your concepts in git as Glossarist YAML — by hand, with [Glossarist Desktop](/docs/software/desktop), or programmatically via [Glossarist Ruby](/docs/software/glossarist-ruby) / [Glossarist JS](/docs/software/glossarist-js).
+2. **Build a human-readable site & RDF artifacts** with [Concept Browser](/docs/software/concept-browser) (`npx @glossarist/concept-browser init` → `npx concept-browser build`). Host `dist/` on any static host — or feed the exact same `dist/` into the server.
+3. **Serve dynamically at the edge** with [Glossarist Server](/docs/software/glossarist-server): preview locally in 60 seconds with zero Cloudflare account (`npm run try-local`), or provision and deploy to Cloudflare Workers with bundled GLOSS ontologies, [Glossarist SPARQL](/docs/software/glossarist-sparql), [Glossarist MCP](/docs/software/glossarist-mcp), an interactive `/docs` API explorer, cited `/v1/ask`, and verifiable credentials.
+
+## Where to Go Next
+
+- **Try it in 5 minutes:** [Quickstart Guide](/docs/adopt/quickstart)
+- **Deploy a live vocabulary service:** [Glossarist Server](/docs/software/glossarist-server) or [Platform Overview](/platform)
+- **Have Ribose operate it for your standards body:** [Host with us](/host-with-us)
+- **Learn the underlying data model:** [Concept Model](/model/) and [Reference](/reference/)

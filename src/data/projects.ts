@@ -16,6 +16,42 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    name: 'concept-browser',
+    slug: 'concept-browser',
+    version: 'v0.8.19',
+    description: 'Statically deployable SPA for browsing terminology datasets. One-command init scaffold, multi-dataset multilingual browsing, 3D relation sphere, edition series, dataset groups, sections tree, math rendering, per-concept RDF/SHACL outputs, and optional live server panels (Ask, SPARQL, Agents, Conformance).',
+    github: 'https://github.com/glossarist/concept-browser',
+    featured: true,
+    category: 'Core'
+  },
+  {
+    name: 'glossarist-server',
+    slug: 'glossarist-server',
+    version: 'v0.1.0',
+    description: 'Dynamic serving tier on Cloudflare Workers (plus a 60-second zero-account local sandbox). Serves any concept-browser build alongside REST API + interactive /docs explorer, SPARQL with named graphs, MCP for AI agents, cited Ask answers, verifiable credentials, DCAT/PROV catalogs, and bundled GLOSS ontologies.',
+    github: 'https://github.com/glossarist/glossarist-server',
+    featured: true,
+    category: 'Core'
+  },
+  {
+    name: 'glossarist-sparql',
+    slug: 'glossarist-sparql',
+    version: 'v0.2.0',
+    description: 'Zero-dependency TypeScript SPARQL 1.1 read engine and dictionary-encoded quadstore for Glossarist RDF graphs. Supports SELECT/ASK/CONSTRUCT/DESCRIBE, property paths, aggregates, GRAPH and FROM NAMED named graphs, and explicit cost limits across Workers, Node.js, and browsers.',
+    github: 'https://github.com/glossarist/glossarist-sparql',
+    featured: true,
+    category: 'Core'
+  },
+  {
+    name: 'glossarist-mcp',
+    slug: 'glossarist-mcp',
+    version: 'v0.3.1',
+    description: 'Model Context Protocol (MCP) server exposing authoritative terminology registers to AI agents. Runs locally over stdio against any built dataset or over Streamable HTTP inside glossarist-server with keyword/semantic search, lineage, citations, entity resolution, and grounded answers.',
+    github: 'https://github.com/glossarist/glossarist-mcp',
+    featured: true,
+    category: 'Core'
+  },
+  {
     name: 'glossarist-ruby',
     slug: 'glossarist-ruby',
     version: 'v2.14.16',
@@ -27,7 +63,7 @@ export const projects: Project[] = [
   {
     name: 'glossarist-js',
     slug: 'glossarist-js',
-    version: 'v0.4.65',
+    version: 'v0.4.66',
     description: 'JavaScript SDK for Glossarist GCR packages. Read, write, validate, and manage terminology concepts with bidirectional YAML serialization, cross-reference resolution, RDF emitters for concepts/datasets/groups/vocabularies/bibliographies/provenance, and SHACL validation.',
     github: 'https://github.com/glossarist/glossarist-js',
     featured: true,
@@ -42,39 +78,23 @@ export const projects: Project[] = [
     featured: true,
     category: 'Core'
   },
-  {
-    name: 'glossarist-server',
-    slug: 'glossarist-server',
-    version: 'v0.1.0',
-    description: 'The dynamic serving tier of the Glossarist suite, deployed to Cloudflare Workers. Serves concept registers over a REST API with JSON-LD-first content negotiation, a read-only SPARQL endpoint with per-register named graphs, the Model Context Protocol for agents, cited natural-language answers, verifiable credentials, DCAT and PROV catalogs, and the static concept-browser build. The deployment manifest and the client site-config carry every deployment value; the source carries none.',
-    github: 'https://github.com/glossarist/glossarist-server',
-    featured: true,
-    category: 'Core'
-  },
-  {
-    name: 'concept-browser',
-    slug: 'concept-browser',
-    version: 'v0.7.141',
-    description: 'Interactive browser for terminology datasets. Multi-dataset, multilingual concept browsing with 3D relation sphere, edition series, dataset groups, sections tree, math rendering, and per-concept RDF/SHACL outputs.',
-    github: 'https://github.com/glossarist/concept-browser',
-    featured: true,
-    category: 'Core'
-  },
 ]
 
 export const premierProjects = projects.filter(p => p.featured)
 
-const displayNames: Record<string, string> = {
+export const displayNames: Record<string, string> = {
   'glossarist-ruby': 'Glossarist Ruby',
   'glossarist-js': 'Glossarist JS',
   'glossarist-desktop': 'Desktop App',
   'concept-browser': 'Concept Browser',
   'glossarist-server': 'Glossarist Server',
+  'glossarist-sparql': 'Glossarist SPARQL',
+  'glossarist-mcp': 'Glossarist MCP',
 }
 
 export const softwareNavItems = [...projects]
-  .sort((a, b) => a.name.localeCompare(b.name))
   .map(p => ({
     text: displayNames[p.name] || p.name,
     link: p.docs || `/docs/software/${p.slug}`
   }))
+  .sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : 0))

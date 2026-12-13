@@ -1,0 +1,90 @@
+---
+title: Glossarist SPARQL
+description: Zero-dependency TypeScript SPARQL 1.1 read engine and dictionary-encoded quadstore for Glossarist RDF graphs — runs in Cloudflare Workers, Node.js, and browsers
+---
+
+# Glossarist SPARQL
+
+`glossarist-sparql` is a zero-dependency TypeScript SPARQL 1.1 read engine and dictionary-encoded RDF quadstore built for Glossarist vocabulary graphs. It runs identically in Cloudflare Workers, Node.js, and browsers — powering the live `/sparql` endpoint in [Glossarist Server](/docs/software/glossarist-server) without a JVM triplestore.
+
+**Current version:** v0.2.0 (`npm install glossarist-sparql`).
+
+## Features
+
+- **Zero dependencies** — pure TypeScript, runs anywhere JavaScript runs (edge Workers, Node.js, browser tabs)
+- **Dictionary-encoded quadstore** — compact `SPO`, `POS`, and `OSP` indexes over quads with multi-graph support
+- **Lossless JSON-LD & Turtle I/O** — `readJsonld` / `readJsonldIntoStore` parse Glossarist's deterministic JSON-LD output directly into quads; `toJsonld` and Turtle writers serialize `CONSTRUCT` / `DESCRIBE` results
+- **Read-only SPARQL 1.1 subset**:
+  - Query forms: `SELECT`, `ASK`, `CONSTRUCT`, `DESCRIBE` (symmetric closure over the queried scope)
+  - Patterns: BGPs, `OPTIONAL`, `UNION`, `FILTER`, `VALUES`, `BIND`, `MINUS`, sub-`SELECT`
+  - Property paths: sequence (`/`), alternative (`|`), inverse (`^`), zero-or-more (`*`), one-or-more (`+`), optional (`?`)
+  - Modifiers & aggregates: `ORDER BY`, `LIMIT`, `OFFSET`, `DISTINCT`, `GROUP BY`, `HAVING` (`COUNT`, `SUM`, `MIN`, `MAX`, `AVG`, `SAMPLE`, `GROUP_CONCAT`)
+  - **Named graphs** (v0.2.0+): `GRAPH ?g { ... }`, `FROM`, and `FROM NAMED` over per-register named graphs (without a dataset clause, the default graph is the union of all named graphs)
+- **Explicit cost limits instead of runaway queries** — `deadlineMs` and `maxSolutions` abort expensive queries cleanly with `SparqlTimeoutError` or `SparqlCostError`
+
+## Install
+
+```sh
+npm install glossarist-sparql
+```
+
+## Programmatic Usage
+
+```ts
+import {
+  QuadStore,
+  readJsonldIntoStore,
+  parseQuery,
+  evaluate,
+  iri,
+} from 'glossarist-sparql'
+
+const store = new QuadStore()
+
+// Hydrate one or more registers into their own named graphs
+readJsonldIntoStore(viml2022JsonLd, store, iri('https://vocab.example.org/registers/viml-2022'))
+readJsonldIntoStore(vim2012JsonLd, store, iri('https://vocab.example.org/registers/vim-2012'))
+
+const query = parseQuery(`
+  PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+  SELECT ?g ?concept ?label
+  WHERE {
+    GRAPH ?g {
+      ?concept a skos:Concept ;
+               skos:prefLabel ?label .
+      FILTER(lang(?label) = "eng")
+    }
+  }
+  ORDER BY ?label
+  LIMIT 10
+`)
+
+const result = evaluate(store, query, {
+  deadlineMs: 4000,
+  maxSolutions: 200_000,
+})
+```
+
+## Using Over HTTP (`glossarist-server`)
+
+Every [Glossarist Server](/docs/software/glossarist-server) deployment hydrates all served registers into `glossarist-sparql` and exposes read-only `GET /sparql` and `POST /sparql` endpoints:
+
+```sh
+# SELECT -> application/sparql-results+json
+curl -sG 'https://vocab.oimlsmart.org/sparql' \
+  --data-urlencode 'query=PREFIX skos: <http://www.w3.org/2004/02/skos/core#> SELECT ?c ?l WHERE { ?c skos:prefLabel ?l } LIMIT 5'
+
+# CONSTRUCT -> text/turtle
+curl -sG 'https://vocab.oimlsmart.org/sparql' \
+  -H 'Accept: text/turtle' \
+  --data-urlencode 'query=PREFIX skos: <http://www.w3.org/2004/02/skos/core#> CONSTRUCT { ?c skos:prefLabel ?l } WHERE { ?c skos:prefLabel ?l } LIMIT 5'
+```
+
+Write operations (`INSERT`, `DELETE`, `DROP`) are refused with HTTP 400 Problem Details — registers are edited via git pull requests or the ISO 19135 proposal workflow.
+
+## Links
+
+- [GitHub repository](https://github.com/glossarist/glossarist-sparql)
+- [npm package (`glossarist-sparql`)](https://www.npmjs.com/package/glossarist-sparql)
+- [Glossarist Server](/docs/software/glossarist-server) — live `/sparql` endpoint and deployment guide
+- [Concept Model](/model/) — the RDF/SKOS/GLOSS data model queried by SPARQL

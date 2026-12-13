@@ -1,6 +1,6 @@
 ---
 title: Platform
-description: The Glossarist vocabulary service — one register engine, every surface, your data
+description: The Glossarist vocabulary service — Concept Browser and Glossarist Server working together over your data
 ---
 
 import LogoMerge from '@components/LogoMerge.astro'
@@ -14,26 +14,29 @@ import LogoMerge from '@components/LogoMerge.astro'
   </div>
 </section>
 
-Glossarist is not just editing software: behind every Glossarist dataset sits a complete vocabulary service. The reference deployment — the OIML International Vocabulary of Metrology (VIM and VIML, all editions) — runs at <a href="https://vocab.oimlsmart.org">vocab.oimlsmart.org</a>.
+Glossarist is a complete vocabulary publishing and serving stack. [Concept Browser](/docs/software/concept-browser) builds the static human-readable site and RDF/SHACL artifacts; [Glossarist Server](/docs/software/glossarist-server) serves that exact build alongside REST, SPARQL, MCP, cited answers, and verifiable credentials on Cloudflare Workers. The reference deployment — the OIML International Vocabulary of Metrology (VIM and VIML, all editions) — runs at <a href="https://vocab.oimlsmart.org">vocab.oimlsmart.org</a>.
 
 ## One service, every surface
 
 | Surface | Route | What it serves |
 |---|---|---|
-| Human browser | `/vocab/` | per-concept pages, multi-language, search, relation graphs, curation worklists |
+| Origin front door | `/` | deployment-branded landing page rendered live from D1 + `site-config.json` |
+| Human browser | `/vocab/` | [Concept Browser](/docs/software/concept-browser): per-concept pages, multi-language, search, 3D relation sphere, edition series |
+| Interactive API docs | `/docs` | zero-CDN API explorer generated live from `/openapi.json` |
 | FAIR identifiers | `/id/{register}/concept/{uuid}` | dereferenceable IRIs, content-negotiated (303) |
 | REST API | `/v1/*` | registers, editions, concepts, relations, lineage, citations, exports — [OpenAPI 3.1](https://vocab.oimlsmart.org/openapi.json) |
-| SPARQL | `/sparql` | SPARQL 1.1 subset, read-only, cost-limited |
-| Agents | `/mcp` | Model Context Protocol — assistants query the authoritative register |
+| Ask | `/v1/ask` | natural-language answers grounded in register entries with citations (refuses off-register questions) |
+| SPARQL | `/sparql` | [Glossarist SPARQL](/docs/software/glossarist-sparql): read-only SPARQL 1.1 subset with named graphs and cost limits |
+| Agents | `/mcp` · `/llms.txt` | [Glossarist MCP](/docs/software/glossarist-mcp): Model Context Protocol over Streamable HTTP + AI discovery indexes |
+| Trust & credentials | `/v1/keys` · `/v1/entities` · `/conformance` | verifiable entry/entity credentials, self-checked ISO 19135 conformance classes |
 | Catalog & provenance | `/dcat` · `/prov` | DCAT 3 catalogue, PROV-O build provenance |
-| Ontology & shapes | `/ontologies/gloss` | GLOSS OWL + SHACL validation shapes |
-| Conformance | `/conformance` | machine-readable self-check, ISO 19135-style classes |
+| Ontology & shapes | `/ontologies/gloss` | bundled GLOSS OWL + SHACL validation shapes |
 
 Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON), cache-validated (ETag/304), CORS-open, and errors are RFC 9457 Problem Details.
 
 ## Registers already served
 
-The reference deployment serves **15 registers across 5 tenant families in one queryable store**:
+The reference deployment serves **16 registers across 5 tenant families in one queryable store**:
 
 - **OIML** — VIM 1984–2012, VIML 1968–2022, the consolidated edition (production)
 - **CIE** — the International Lighting Vocabulary (cie-2011, cie-2020)
@@ -47,4 +50,4 @@ The dataset repository (git) is the single source of truth. The service is a rea
 
 ## Run it yourself, or let us host it
 
-The whole service deploys to your own Cloudflare account from the [deploy template](https://github.com/glossarist/deploy-template) — or Ribose operates it for you on the shared platform, as we do for OIML. Either way the software is open source: [glossarist-server](https://github.com/glossarist/glossarist-server), [glossarist-sparql](https://github.com/glossarist/glossarist-sparql), [glossarist-mcp](https://github.com/glossarist/glossarist-mcp), [concept-browser](https://github.com/glossarist/concept-browser).
+Try the entire server locally in 60 seconds with **zero Cloudflare account** (`npm run try-local`), or provision and deploy directly to your own Cloudflare account following the [Glossarist Server guide](/docs/software/glossarist-server) — or let Ribose operate it for you ([Host with us](/host-with-us)). Every layer is open source: [Concept Browser](/docs/software/concept-browser), [Glossarist Server](/docs/software/glossarist-server), [Glossarist SPARQL](/docs/software/glossarist-sparql), [Glossarist MCP](/docs/software/glossarist-mcp), [Glossarist JS](/docs/software/glossarist-js), [Glossarist Ruby](/docs/software/glossarist-ruby), and [Desktop App](/docs/software/desktop).
