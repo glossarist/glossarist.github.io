@@ -437,7 +437,7 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   font-family: 'EB Garamond', Georgia, serif;
   font-style: italic;
   font-weight: 500;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
 }
 .home p { margin: 0; }
 
@@ -548,9 +548,11 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   overflow-x: auto;
   background: var(--g-bg);
 }
-.hp-code-block :deep(.c-key) { color: var(--g-blue); font-weight: 600; }
-.hp-code-block :deep(.c-str) { color: var(--g-teal); }
-.hp-code-block :deep(.c-val) { color: var(--g-steel-mid); }
+/* Syntax palette sized for AA in both themes: the old teal/blue values
+     measured 2.46-3.54:1 on their code-block backgrounds. */
+.hp-code-block :deep(.c-key) { color: var(--g-code-key); font-weight: 600; }
+.hp-code-block :deep(.c-str) { color: var(--g-code-str); }
+.hp-code-block :deep(.c-val) { color: var(--g-code-val); }
 .hp-code-block :deep(.c-comment) { color: var(--g-text-3); font-style: italic; }
 
 .hp-format-grid {
@@ -584,7 +586,7 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   font-family: var(--g-font-display);
   font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
   margin-bottom: 0.4rem;
   display: block;
 }
@@ -644,6 +646,9 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   color: #f0f5f8;
   margin: 0 0 2.5rem !important;
 }
+/* This section sits on its own dark gradient — the accent `em` keeps the
+   bright teal here (4.9:1 on navy) instead of the light-mode deep variant. */
+.hp-cta-title em { color: var(--g-teal); }
 .hp-cta-actions {
   display: flex;
   flex-wrap: wrap;

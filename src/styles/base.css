@@ -23,7 +23,9 @@
 
   --g-text-1: rgba(60, 60, 67, 1);
   --g-text-2: rgba(60, 60, 67, 0.78);
-  --g-text-3: rgba(60, 60, 67, 0.56);
+  /* Meta text must still clear WCAG AA (4.5:1) at its small sizes —
+     0.56 alpha measured 3.1:1 on white. */
+  --g-text-3: rgba(60, 60, 67, 0.72);
 
   --g-divider: #e2e2e3;
   --g-divider-light: rgba(82, 82, 91, 0.16);
@@ -59,7 +61,8 @@
 
   --g-text-1: rgba(255, 255, 245, 0.86);
   --g-text-2: rgba(235, 235, 245, 0.6);
-  --g-text-3: rgba(235, 235, 245, 0.38);
+  /* 0.38 alpha measured 3.18:1 on the dark surface — below AA. */
+  --g-text-3: rgba(235, 235, 245, 0.62);
 
   --g-divider: rgba(82, 82, 91, 0.32);
   --g-divider-light: rgba(82, 82, 91, 0.32);
