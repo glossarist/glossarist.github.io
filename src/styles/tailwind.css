@@ -55,4 +55,9 @@
   --color-shape: #fbbf24;
   --color-taxonomy: #a78bfa;
   --color-individual: #fb7185;
+  /* The steel brand alias is a light-mode value: steel text on the dark
+     surface measured 2.4:1. Flip the Tailwind alias the same way the raw
+     --g-brand token flips (custom.css), so `text-brand` utilities — active
+     nav items, current-page links — follow the theme. */
+  --color-brand: var(--color-teal);
 }

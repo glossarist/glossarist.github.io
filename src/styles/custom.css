@@ -46,14 +46,27 @@
   --g-taxonomy: #7c3aed;
   --g-individual: #be123c;
 
+  /* Accent color for accent TEXT on light surfaces: raw --g-teal measured
+     2.46:1 on white. --g-deep (teal-blue family) clears AA; dark keeps teal. */
+  --g-teal-text: var(--g-deep);
+
   /* Brand aliases (consumed by Tailwind utilities + plain CSS) */
   --g-brand: var(--g-steel);
   --g-brand-2: var(--g-teal);
   --g-brand-3: var(--g-navy);
   --g-brand-soft: rgba(58, 92, 128, 0.14);
+
+  /* Homepage code-block syntax palette (light): AA on the soft block bg */
+  --g-code-key: #1d4ed8;
+  --g-code-str: #047857;
+  --g-code-val: #b45309;
 }
 
 .dark {
+  --g-teal-text: var(--g-teal);
+  --g-code-key: #7dd3fc;
+  --g-code-str: #86efac;
+  --g-code-val: #fbbf24;
   --g-brand: var(--g-teal);
   --g-brand-2: var(--g-sea);
   --g-brand-3: var(--g-steel);
@@ -84,7 +97,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.15em;
-  color: var(--g-teal);
+  color: var(--g-teal-text);
   font-variant-numeric: tabular-nums;
 }
 .g-section-label .g-label-text {
