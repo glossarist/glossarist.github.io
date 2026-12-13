@@ -70,6 +70,15 @@ export const projects: Project[] = [
     category: 'Core'
   },
   {
+    name: 'glossarist-term',
+    slug: 'glossarist-term',
+    version: 'v0.0.0',
+    description: 'Embeddable <glossarist-term> terminology card web component. Drop one script tag on any webpage — no framework required — to render Shadow-DOM concept cards directly from any Glossarist Server API with light/dark theme support.',
+    github: 'https://github.com/glossarist/glossarist-term',
+    featured: true,
+    category: 'Core'
+  },
+  {
     name: 'glossarist-desktop',
     slug: 'desktop',
     version: 'v1.6.40',
@@ -90,6 +99,7 @@ export const displayNames: Record<string, string> = {
   'glossarist-server': 'Glossarist Server',
   'glossarist-sparql': 'Glossarist SPARQL',
   'glossarist-mcp': 'Glossarist MCP',
+  'glossarist-term': 'Glossarist Term',
 }
 
 export const softwareNavItems = [...projects]

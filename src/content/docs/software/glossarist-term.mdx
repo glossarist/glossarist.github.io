@@ -1,0 +1,47 @@
+---
+title: Glossarist Term
+description: Embeddable <glossarist-term> terminology card web component — drop a script tag on any webpage to render live, Shadow-DOM concept cards from any Glossarist Server
+---
+
+# Glossarist Term (`<glossarist-term>`)
+
+`<glossarist-term>` is an embeddable terminology card web component for Glossarist registers. Drop one script tag and one HTML element on any page — no framework and no build step required — and it fetches the concept from a [Glossarist Server](/docs/software/glossarist-server) API and renders a self-contained, Shadow-DOM card with light/dark `prefers-color-scheme` support.
+
+## Features
+
+- **Framework-free standard Web Component** — works in plain HTML, Astro, Vue, React, Metanorma outputs, or documentation sites
+- **Shadow-DOM isolated styling** — adopts light and dark mode cleanly without colliding with host page CSS
+- **Explicit API origin, zero guessing** — `base` is required; missing attributes, 404 concepts, and API errors render honest inline messages
+- **Session caching** — fetched concepts cache in `sessionStorage` for the browser session
+- **Reactive attributes** — changing `base`, `register`, `uuid`, or `lang` automatically re-fetches and re-renders
+- **Two builds** — drop-in IIFE bundle (`dist/glossarist-term.iife.js`) that auto-registers `<glossarist-term>`, and typed ESM (`dist/glossarist-term.esm.js`) exporting `GlossaristTerm`
+
+## Usage
+
+```html
+<script src="/assets/glossarist-term.iife.js"></script>
+
+<glossarist-term
+  base="https://vocab.oimlsmart.org"
+  register="vim-2012"
+  uuid="1.6"
+  lang="eng">
+</glossarist-term>
+```
+
+> **Note on distribution:** `@glossarist/glossarist-term` is built from source today (first npm release pending). Clone [`glossarist/glossarist-term`](https://github.com/glossarist/glossarist-term), run `npm install && npm run build`, and serve `dist/glossarist-term.iife.js` from your own origin or bundle the ESM build.
+
+## Attributes
+
+| Attribute | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `base` | yes | — | API origin of the [Glossarist Server](/docs/software/glossarist-server) deployment (e.g. `https://vocab.oimlsmart.org`) |
+| `register` | yes | — | Register identifier (e.g. `vim-2012`) |
+| `uuid` | yes | — | Concept identifier / UUID within that register (e.g. `1.6`) |
+| `lang` | no | `eng` | Preferred language code shown first (other languages appear underneath) |
+
+## Links
+
+- [GitHub repository](https://github.com/glossarist/glossarist-term)
+- [Glossarist Server](/docs/software/glossarist-server) — the API backend that feeds `<glossarist-term>` cards
+- [Concept Browser](/docs/software/concept-browser) — full standalone terminology site
