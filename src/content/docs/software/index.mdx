@@ -19,6 +19,18 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 | [Glossarist JS](/docs/software/glossarist-js) | JavaScript / TypeScript SDK | Read, write, validate GCR packages and YAML concepts; bidirectional serialization; canonical RDF/Turtle/JSON-LD emitters and SHACL validation | `npm i glossarist` |
 | [Glossarist Ruby](/docs/software/glossarist-ruby) | Ruby SDK | Full CRUD concept collection management, YAML/GCR serialization, TBX (ISO 30042) & SKOS/Turtle export, SHACL validation, Metanorma integration | `gem install glossarist` |
 
+## Which tool when
+
+| You need… | Use |
+|-----------|-----|
+| A public, human-readable terminology site (static hosting) | [Concept Browser](/docs/software/concept-browser) |
+| A live API, `/docs` explorer, SPARQL, MCP, and Ask over the same build | [Glossarist Server](/docs/software/glossarist-server) |
+| SPARQL queries embedded in your own app or edge worker | [Glossarist SPARQL](/docs/software/glossarist-sparql) |
+| AI assistants (Claude, Cursor, VS Code) reading your registers | [Glossarist MCP](/docs/software/glossarist-mcp) |
+| GUI authoring with change-request review | [Desktop App](/docs/software/desktop) |
+| Build pipelines and Node.js tooling | [Glossarist JS](/docs/software/glossarist-js) |
+| Ruby/Metanorma toolchains | [Glossarist Ruby](/docs/software/glossarist-ruby) |
+
 ## How the Pieces Fit Together
 
 1. **Author & govern** your concepts in git as Glossarist YAML — by hand, with [Glossarist Desktop](/docs/software/desktop), or programmatically via [Glossarist Ruby](/docs/software/glossarist-ruby) / [Glossarist JS](/docs/software/glossarist-js).

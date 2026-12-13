@@ -7,7 +7,7 @@ description: JavaScript SDK for Glossarist GCR packages — read, write, validat
 
 JavaScript SDK for reading and writing [Glossarist](https://github.com/glossarist) GCR packages — manages terminology concepts with rich domain models, bidirectional YAML serialization, validation, cross-reference resolution, RDF serializers, and SHACL validation.
 
-**Current version:** v0.4.51 — **fully TypeScript** (source files are `.ts`, compiled `.d.ts` shipped). Phase 1 model additions (SequentialHyperedge, concept_type, AppellationDesignation, definition-rule validators). Full model parity with [glossarist-ruby](/docs/software/glossarist-ruby), synced to [concept-model](https://github.com/glossarist/concept-model) Phase 1.
+**Current version:** v0.4.66 — **fully TypeScript** (source files are `.ts`, compiled `.d.ts` shipped). Full model parity with [glossarist-ruby](/docs/software/glossarist-ruby), synced to [concept-model](https://github.com/glossarist/concept-model); compact quad-direct JSON-LD writing, implicit concept mentions, and Relaton bibliography import.
 
 ## Install
 
@@ -64,6 +64,11 @@ fs.writeFileSync('out.gcr', buf);
 
 | Version | Highlights |
 |---------|------------|
+| **0.4.66** | JSON-LD writer split documented; predicate-reproducibility CI job |
+| **0.4.65** | Compact JSON-LD written directly from quads for flat prefix contexts |
+| **0.4.62** | Relaton records import into `BibliographyData` |
+| **0.4.56** | Implicit concept refs in mentions — bare IDs and designations without a kind prefix |
+| **0.4.54** | `RelatedConcept.target` field for cross-dataset link resolution |
 | **0.4.15** | Browser-safety split: `glossarist/rdf/shacl` extracted as its own subpath so the validator's Node-only deps can't leak into bundles that only need serialization |
 | **0.4.14** | RDF sections-builder compacts `classId` and predicates to CURIE form |
 | **0.4.13** | `Register.name` added; `BibliographyData` accepts bare-array shape; unified CURIE / blank-node ID / sections-builder / provenance-emitter refactor; `rdf-validate-shacl` 0.6 compat |

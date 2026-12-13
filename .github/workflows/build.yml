@@ -52,6 +52,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test (646-check suite incl. stats drift guard)
+        run: npm test
+
       - name: Verify NewsML-G2 feed
         run: test -f dist/news-data/newsml.xml
 
