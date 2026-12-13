@@ -19,7 +19,8 @@ vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
 
 - **REST API** — `/v1/*`: registers, concepts, diacritic-insensitive and
   semantic search, relations, lineage, editions, sources, and per-register
-  exports (JSON-LD, Turtle, CSV, GCR), described by OpenAPI 3.1.
+  exports (JSON-LD, Turtle, CSV, GCR), described by OpenAPI 3.1 with a
+  zero-CDN interactive explorer at `/docs`.
 - **SPARQL** — a read-only SPARQL 1.1 subset over the whole corpus, with
   named graphs per register and cost limits instead of timeouts.
 - **Agents** — `/mcp` speaks the Model Context Protocol and exposes the
@@ -44,30 +45,40 @@ description, marks, palette, type, footer and dataset-group labels; the
 server renders all of it at request time and ships none of it. The full
 reference is [docs/configuration.md](https://github.com/glossarist/glossarist-server/blob/main/docs/configuration.md).
 
-## Deployment
-
-The complete journey — a dataset project from zero, provision and deploy,
-one ingest, one verify:
+## Try it locally — zero Cloudflare account
 
 ```sh
-# 1. A dataset project that builds (a valid register and a sample concept included)
+# Scaffold a dataset project that builds (valid register + sample concept)
 npx @glossarist/concept-browser init --id my-vocab --title "My Vocabulary" --base-path /vocab my-vocab
 cd my-vocab && npm install && npx concept-browser build && cd ..
 
-# 2. Provision the Cloudflare resources, write the manifest, deploy
-export CLOUDFLARE_ACCOUNT_ID=<your account id>
-node scripts/new-deployment.mjs --name my-vocab --mounts vocab \
+# Boot the complete server locally (front door, /docs, REST, SPARQL, MCP, ontologies)
+npm install
+npm run try-local -- my-vocab/dist
+```
+
+Pass `--check` to run the deployment-agnostic golden suite against the local
+sandbox and exit.
+
+## Deployment
+
+When ready for Cloudflare, check prerequisites with `npm run doctor` (single-account
+wrangler logins auto-detect the account id), then provision, ingest, and verify:
+
+```sh
+# 1. Provision the Cloudflare resources, write the manifest, deploy
+npm run provision -- --name my-vocab --mounts vocab \
      --canonical-origin https://vocab.example.org --route vocab.example.org --deploy
 npx wrangler secret put ADMIN_TOKEN -c wrangler.my-vocab.jsonc
 npx wrangler deploy -c wrangler.my-vocab.jsonc
 
-# 3. Load the build and switch (bundled GLOSS ontologies upload automatically;
+# 2. Load the build and switch (bundled GLOSS ontologies upload automatically;
 #    the switch refuses a half-built release)
-ADMIN_TOKEN=<token> node scripts/ingest.mjs --site my-vocab/dist --push \
+ADMIN_TOKEN=<token> npm run ingest -- --site my-vocab/dist --push \
      --config wrangler.my-vocab.jsonc --r2-via https://vocab.example.org
 
-# 4. Verify: the deployment-agnostic golden suite and the real-browser smoke, one verdict
-node scripts/verify-deployment.mjs https://vocab.example.org --config wrangler.my-vocab.jsonc
+# 3. Verify: the deployment-agnostic golden suite and the real-browser smoke, one verdict
+npm run verify -- https://vocab.example.org --config wrangler.my-vocab.jsonc
 ```
 
 The provisioner creates the D1 database and schema, object storage, the
@@ -75,8 +86,9 @@ serving-switch namespace and the vector index with its register metadata
 index, writes a wrangler config with the deployment manifest, and deploys.
 The ingest uploads the build together with the bundled GLOSS ontology
 artifacts and refuses to switch until every declared mount and the
-ontologies are present in the new build. Every command is walked through —
-including semantic embeddings, CI/CD (`docs/examples/deploy-register.yml`),
+ontologies are present in the new build. Continuous deployment from any
+dataset repository reuses `.github/workflows/deploy-client.yml`. Every
+command is walked through — including semantic embeddings, `--enable-ask`,
 teardown (`--empty-r2`) and rollback — in
 [docs/end-to-end.md](https://github.com/glossarist/glossarist-server/blob/main/docs/end-to-end.md).
 
