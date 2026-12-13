@@ -7,7 +7,7 @@ const description = 'Live YAML to rake renderer. Edit hyperedge YAML on the left
 ---
 
 <BaseLayout title={title} description={description} fullscreen={true}>
-  <main class="playground-page">
+  <div class="playground-page">
     <header class="playground-header">
       <div class="playground-header-inner">
         <p class="playback-breadcrumb"><a href="/model/hyperedges">Hyperedges</a> · Playground</p>
@@ -15,9 +15,7 @@ const description = 'Live YAML to rake renderer. Edit hyperedge YAML on the left
         <p class="playground-lede">
           Edit hyperedge YAML on the left; the rake renders live on the right with
           inline validation. Three preset examples cover the common shapes. This is
-          a teaching tool — for production validation use
-          <a href="/docs/software/glossarist-ruby">glossarist-ruby</a> or
-          <a href="/docs/software/glossarist-js">glossarist-js</a>.
+          a teaching tool — for production validation use <a href="/docs/software/glossarist-ruby">glossarist-ruby</a> or <a href="/docs/software/glossarist-js">glossarist-js</a>.
         </p>
       </div>
     </header>
@@ -65,7 +63,7 @@ const description = 'Live YAML to rake renderer. Edit hyperedge YAML on the left
         </ul>
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>
 
 <style>
@@ -153,7 +151,7 @@ const description = 'Live YAML to rake renderer. Edit hyperedge YAML on the left
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.875em;
   padding: 0.1rem 0.3rem;
-  background: var(--g-code-bg);
+  background: var(--g-code-block-bg);
   border-radius: 3px;
 }
 .playground-docs-inner a {

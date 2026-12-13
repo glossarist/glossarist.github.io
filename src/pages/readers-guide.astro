@@ -11,7 +11,32 @@ const { title, description } = entry.data
 ---
 
 <BaseLayout title={title} description={description}>
-  <article class="about-page">
+  <section class="g-hero" style="min-height: auto;">
+    <div class="g-hero-grain"></div>
+    <div class="g-hero-inner" style="padding: 5rem 1.5rem 4rem;">
+      <div class="g-section-label g-label-light" style="margin-bottom: 1.5rem;">
+        <span class="g-label-num">·</span>
+        <span class="g-label-text">Reader's Guide</span>
+      </div>
+      <h1 class="g-display-title">
+        Pick the right surface<br />for <em>your role</em>.
+      </h1>
+      <p class="g-lede">
+        Glossarist.org teaches authors how to model and publish terminology.
+        Live Concept Browser deployments teach readers how to explore published
+        vocabularies.
+      </p>
+    </div>
+  </section>
+
+  <article class="prose page-prose">
     <Content />
   </article>
 </BaseLayout>
+
+<style>
+.page-prose {
+  max-width: 820px;
+  padding: 3rem 1.5rem 5rem;
+}
+</style>

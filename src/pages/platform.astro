@@ -11,5 +11,32 @@ const { title, description } = entry.data
 ---
 
 <BaseLayout title={title} description={description}>
-  <Content />
+  <section class="g-hero" style="min-height: auto;">
+    <div class="g-hero-grain"></div>
+    <div class="g-hero-inner" style="padding: 5rem 1.5rem 4rem;">
+      <div class="g-section-label g-label-light" style="margin-bottom: 1.5rem;">
+        <span class="g-label-num">·</span>
+        <span class="g-label-text">Platform</span>
+      </div>
+      <h1 class="g-display-title">
+        Serving vocabularies as<br /><em>living registers</em>.
+      </h1>
+      <p class="g-lede">
+        Concept Browser and Glossarist Server working together over your git
+        repository — static human pages plus live REST, SPARQL, MCP, cited
+        answers, and verifiable credentials.
+      </p>
+    </div>
+  </section>
+
+  <article class="prose page-prose">
+    <Content />
+  </article>
 </BaseLayout>
+
+<style>
+.page-prose {
+  max-width: 860px;
+  padding: 3rem 1.5rem 5rem;
+}
+</style>

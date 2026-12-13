@@ -511,7 +511,7 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
   padding: 1rem;
   border: 1px solid var(--g-divider, #dee2e6);
   border-radius: 8px;
-  background: var(--g-code-bg, #f8f9fa);
+  background: var(--g-bg-soft, #f8f9fa);
   color: var(--g-text-1, #212529);
   resize: vertical;
   outline: none;
@@ -536,7 +536,7 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
   max-height: 360px;
 }
 .hp-render-placeholder {
-  color: var(--g-text-3, #6c757d);
+  color: #495057;
   text-align: center;
   font-size: 0.9rem;
   font-style: italic;
