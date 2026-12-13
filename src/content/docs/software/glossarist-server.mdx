@@ -47,18 +47,28 @@ reference is [docs/configuration.md](https://github.com/glossarist/glossarist-se
 
 ## Try it locally — zero Cloudflare account
 
+One command scaffolds a buildable dataset project and boots the complete
+server against it:
+
+```sh
+git clone https://github.com/glossarist/glossarist-server.git
+cd glossarist-server && npm install
+npm run init -- my-vocab --title "My Vocabulary"
+```
+
+Or run the steps yourself:
+
 ```sh
 # Scaffold a dataset project that builds (valid register + sample concept)
 npx @glossarist/concept-browser init --id my-vocab --title "My Vocabulary" --base-path /vocab my-vocab
 cd my-vocab && npm install && npx concept-browser build && cd ..
 
 # Boot the complete server locally (front door, /docs, REST, SPARQL, MCP, ontologies)
-npm install
 npm run try-local -- my-vocab/dist
 ```
 
-Pass `--check` to run the deployment-agnostic golden suite against the local
-sandbox and exit.
+Pass `--check` to either command to finish with the deployment-agnostic
+golden suite as the verdict.
 
 ## Deployment
 

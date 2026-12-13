@@ -10,9 +10,13 @@ const { t } = useI18n()
 
 // Build-time SSOT (latest GitHub release per project); falls back to the
 // static value in projects.ts when the API was unreachable at build time.
-const versionFor = (slug: string) =>
-  projectVersions[slug as keyof typeof projectVersions]?.version
-  ?? premierProjects.find(p => p.slug === slug)?.version
+// Pre-release tooling (version 0.0.0, nothing on the registry yet) shows a
+// plain "preview" badge instead of a misleading version number.
+const versionFor = (slug: string) => {
+  const v = projectVersions[slug as keyof typeof projectVersions]?.version
+    ?? premierProjects.find(p => p.slug === slug)?.version
+  return v === 'v0.0.0' ? 'preview' : v
+}
 
 const activeCodeTab = ref('yaml')
 
@@ -443,225 +447,16 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   padding: 5rem 1.5rem;
 }
 
-/* ─── Hero ─── */
-.hp-hero {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 75% 25%, rgba(63, 182, 176, 0.18), transparent 55%),
-    radial-gradient(ellipse at 15% 80%, rgba(69, 99, 153, 0.22), transparent 50%),
-    linear-gradient(135deg, #1a2640 0%, #2d4164 35%, #1f3a4f 70%, #1a2f3e 100%);
-  color: #e8eef5;
-}
-.hp-hero-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.hp-hero-inner {
-  position: relative;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 8rem 1.5rem 6rem;
-}
-.hp-hero-logo-row {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-bottom: 3rem;
-}
-.hp-hero-logo {
-  width: 96px;
-  height: auto;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
-}
-.hp-hero-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding-left: 1.5rem;
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
-}
-.hp-hero-greek {
-  font-family: 'EB Garamond', Georgia, serif;
-  font-size: 1.5rem;
-  font-style: italic;
-  color: #b8f5ec;
-}
-.hp-hero-greek-sub {
-  font-size: 0.8125rem;
-  color: rgba(232, 238, 245, 0.55);
-  letter-spacing: 0.04em;
-}
-.hp-hero-title {
-  font-size: clamp(2.75rem, 7vw, 5.5rem) !important;
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  margin: 0 0 2rem !important;
-  color: #f0f5f8;
-}
-.hp-hero-lede {
-  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
-  line-height: 1.65;
-  max-width: 560px;
-  color: rgba(232, 238, 245, 0.78);
-  margin: 0 0 2.5rem;
-}
-.hp-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 0;
-}
-
-/* ─── Language ticker (slide-in, pause, slide-out) ─── */
-.hp-ticker {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  margin-top: 0.25rem;
-  /* Vertical padding so italic descenders aren't clipped */
-  padding: 0.15em 0 0.35em;
-}
-.hp-ticker-item {
-  display: inline-block;
-  font-family: 'EB Garamond', Georgia, serif;
-  font-style: italic;
-  font-size: clamp(2rem, 5vw, 4rem);
-  font-weight: 500;
-  line-height: 1.2;
-  color: #7ee0d4;
-  letter-spacing: -0.01em;
-  will-change: transform, opacity;
-}
-/* Slide in from right, hold, slide out to left */
-.ticker-slide-enter-active {
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.ticker-slide-leave-active {
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.ticker-slide-enter-from {
-  opacity: 0;
-  transform: translateX(40px);
-}
-.ticker-slide-leave-to {
-  opacity: 0;
-  transform: translateX(-40px);
-}
-
-/* ─── Stats ─── */
-.hp-stats {
-  background: var(--g-navy);
-  color: rgba(255, 255, 255, 0.9);
-}
-.hp-stats-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 2.5rem 1.5rem;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1rem;
-}
-.hp-stat {
-  text-align: center;
-}
-.hp-stat-num {
-  display: block;
-  font-family: var(--g-font-display);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--g-teal);
-}
-.hp-stat-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-  margin-top: 0.25rem;
-}
-
-/* ─── Section ─── */
-.hp-section { background: var(--g-bg); }
-.hp-section-alt {
-  background: var(--g-bg-soft);
-  border-top: 1px solid var(--g-divider);
-  border-bottom: 1px solid var(--g-divider);
-}
-.hp-section-title {
-  font-size: clamp(1.75rem, 4vw, 2.75rem) !important;
-  font-weight: 700;
-  line-height: 1.1;
-  margin: 0 0 1.5rem !important;
-  color: var(--g-text-1);
-}
-
-/* ─── Pipeline ─── */
-.hp-pipeline {
-  display: flex;
-  align-items: stretch;
-  gap: 0.75rem;
-}
-.hp-pipe-step {
-  flex: 1;
-  padding: 1.75rem;
-  border-radius: 12px;
-  background: var(--g-bg-soft);
-  border: 1px solid var(--g-divider);
-  transition: all 0.25s ease;
-}
-.hp-section .hp-pipe-step {
-  background: var(--g-bg);
-  border-color: var(--g-divider);
-}
-.hp-pipe-step:hover {
-  border-color: var(--g-teal);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
-}
-.hp-pipe-num {
-  font-family: var(--g-font-display);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  color: var(--g-teal);
-}
-.hp-pipe-step h4 {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0.5rem 0 0.6rem !important;
-  color: var(--g-text-1);
-}
-.hp-pipe-step p {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--g-text-2);
-  margin: 0 0 0.75rem;
-}
-.hp-pipe-link {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-family: var(--g-font-display);
-  color: var(--g-brand);
-  text-decoration: none;
-}
-.hp-pipe-link:hover { text-decoration: underline; }
-.hp-pipe-arrow {
-  display: flex;
-  align-items: center;
-  font-size: 1.25rem;
-  color: var(--g-text-3);
-}
+/* The hero, language ticker and stats bar live in HomeHeroSection.vue /
+   HomeStatsSection.vue with their own scoped styles. Their CSS must NOT
+   stay here: a child component's ROOT element carries the parent's scope
+   attribute, so orphaned rules like `.hp-stats { background: navy }` still
+   hit the child root while the matching text rules never do — leaving
+   dark text on a dark background (measured 1.1:1–1.5:1). */
 
 /* ─── Software cards ─── */
-.hp-sw-card { padding: 1.75rem; }
+.hp-sw-card { padding: 1.75rem; min-width: 0; }
+.hp-sw-card p { overflow-wrap: anywhere; }
 .hp-sw-header {
   display: flex;
   justify-content: space-between;
@@ -866,13 +661,9 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   }
   .hp-code-panel { grid-template-columns: 1fr; }
   .hp-code-desc { border-right: none; border-bottom: 1px solid var(--g-divider); }
-  .hp-stats-inner { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 }
 @media (max-width: 640px) {
   .hp-container { padding: 3.5rem 1.25rem; }
-  .hp-hero-inner { padding: 5rem 1.25rem 4rem; }
-  .hp-hero-logo-row { flex-wrap: wrap; }
-  .hp-stats-inner { grid-template-columns: repeat(2, 1fr); }
   .hp-format-grid { grid-template-columns: repeat(2, 1fr); }
   .hp-code-tab { padding: 0.625rem 0.875rem; font-size: 0.75rem; }
 }

@@ -68,6 +68,80 @@ for (const [width, height] of viewports) {
   }
   await page.close();
 }
+
+// Contrast audit on the homepage, both themes: every measured element must
+// clear WCAG AA (4.5:1; 3:1 for large display/stat text). Alpha-blends
+// translucent foregrounds over the effective background so muted labels are
+// measured honestly. Guards against the scoped-CSS extraction bug where an
+// orphaned parent rule painted a dark child root under dark child text.
+const CONTRAST_CASES = [
+  ['hero headline', '.hp-hero-title', 3.0],
+  ['hero ticker', '.hp-ticker', 3.0],
+  ['hero lede', '.hp-hero-lede', 4.5],
+  ['hero primary CTA', '.hp-hero-actions .g-cta', 4.5],
+  ['stats number', '.hp-stat-num', 3.0],
+  ['stats label', '.hp-stat-label', 4.5],
+  ['suite card title', '.hp-sw-header h3', 4.5],
+  ['suite card text', '.hp-sw-card p', 4.5],
+  ['active code tab', '.hp-code-tab.active', 4.5],
+  ['CTA section title', '.hp-cta-title', 3.0],
+];
+const home = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+for (const theme of ['light', 'dark']) {
+  await home.goto(base + '/', { waitUntil: 'networkidle', timeout: 45000 });
+  if (theme === 'dark') {
+    await home.evaluate(() => document.documentElement.classList.add('dark'));
+    await home.waitForTimeout(450); // let 250ms CSS theme transitions settle
+  }
+  const results = await home.evaluate((cases) => {
+    const parseRgb = (s) => {
+      const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+    };
+    const blend = (fg, bg) => {
+      const a = fg[3];
+      return [
+        Math.round(fg[0] * a + bg[0] * (1 - a)),
+        Math.round(fg[1] * a + bg[1] * (1 - a)),
+        Math.round(fg[2] * a + bg[2] * (1 - a)),
+      ];
+    };
+    const lum = ([r, g, b]) => {
+      const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const cr = (a, b) => { const [la, lb] = [lum(a), lum(b)]; return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+    const effectiveBg = (el) => {
+      let cur = el;
+      while (cur && cur !== document.documentElement) {
+        const cs = getComputedStyle(cur);
+        const bg = parseRgb(cs.backgroundColor);
+        if (bg && bg[3] > 0.5) return bg;
+        if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) return [35, 55, 82, 1];
+        cur = cur.parentElement;
+      }
+      return parseRgb(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1];
+    };
+    return cases.map(([name, sel, min]) => {
+      const el = document.querySelector(sel);
+      if (!el) return { name, sel, min, ratio: null };
+      const fg = parseRgb(getComputedStyle(el).color);
+      const bg = effectiveBg(el);
+      if (!fg || !bg) return { name, sel, min, ratio: null };
+      return { name, sel, min, ratio: cr(blend(fg, bg), bg) };
+    });
+  }, CONTRAST_CASES);
+  for (const { name, sel, min, ratio } of results) {
+    checked++;
+    if (ratio === null || ratio < min) {
+      bad++;
+      console.log(`FAIL ${theme} contrast — ${name} (${sel}): ${ratio === null ? 'missing' : ratio.toFixed(2) + ':1'} (min ${min}:1)`);
+      if (shotDir) await home.screenshot({ path: resolve(shotDir, `contrast-${theme}.png`) });
+    }
+  }
+}
+await home.close();
+
 await browser.close();
-console.log(bad === 0 ? `viewport audit: ${checked} page/viewport checks PASS` : `viewport audit: ${bad}/${checked} FAILED`);
+console.log(bad === 0 ? `viewport audit: ${checked} checks PASS (overflow, nav clip, WCAG contrast light+dark)` : `viewport audit: ${bad}/${checked} FAILED`);
 process.exit(bad ? 1 : 0);
