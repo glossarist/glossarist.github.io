@@ -94,4 +94,18 @@ function isActive(link: string, current: string): boolean {
   background: var(--g-brand-soft);
   border-left-color: var(--g-brand);
 }
+/* Phones/tablets: the sidebar stacks above the article (DocLayout collapses
+   to one column). A sticky box there would float over the page content while
+   scrolling, so it flows normally and loses its own scroll region. */
+@media (max-width: 768px) {
+  .g-sidebar {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    width: 100%;
+    padding: 1.5rem 0;
+    border-right: none;
+    border-bottom: 1px solid var(--g-divider);
+  }
+}
 </style>

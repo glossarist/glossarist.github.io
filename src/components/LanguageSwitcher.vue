@@ -29,19 +29,19 @@ const NAV_LABELS: Partial<Record<Locale, Record<string, string>>> = {
     'Model': 'Modèle', 'Reference': 'Référence', 'Software': 'Logiciel',
     'Docs': 'Documentation', 'Playground': 'Terrain de jeu',
     'Use Cases': "Cas d'usage", 'Blog': 'Blog', 'About': 'À propos',
-    "Reader's Guide": 'Guide du lecteur',
+    "Reader's Guide": 'Guide du lecteur', 'Resources': 'Ressources',
   },
   'zho-Hans': {
     'Model': '概念模型', 'Reference': '参考', 'Software': '软件',
     'Docs': '文档', 'Playground': '练习场',
     'Use Cases': '使用案例', 'Blog': '博客', 'About': '关于',
-    "Reader's Guide": '读者指南',
+    "Reader's Guide": '读者指南', 'Resources': '资源',
   },
   'zho-Hant': {
     'Model': '概念模型', 'Reference': '參考', 'Software': '軟件',
     'Docs': '文件', 'Playground': '練習場',
     'Use Cases': '使用案例', 'Blog': '部落格', 'About': '關於',
-    "Reader's Guide": '讀者指南',
+    "Reader's Guide": '讀者指南', 'Resources': '資源',
   },
 }
 
@@ -146,6 +146,11 @@ function pick(locale: typeof locales[number]['code']) {
 }
 .lang-current {
   font-weight: 500;
+}
+/* Phones: the header cannot fit the full locale name next to the logo,
+   search, theme, and menu controls — the flag alone identifies it. */
+@media (max-width: 639px) {
+  .lang-current { display: none; }
 }
 .lang-chevron-open {
   transform: rotate(180deg);

@@ -241,6 +241,19 @@
   .prose tbody tr:nth-child(even) {
     background: var(--g-bg-soft);
   }
+  /* Wide reference tables (suite matrices, MCP tools, surface lists) exceed
+     phone width. Below 768px any content table becomes its own horizontal
+     scroll container so the page never overflows; desktop is unchanged.
+     Covers DocLayout (.prose) and the BaseLayout-hosted pages (platform,
+     host-with-us, use cases, about) whose markdown renders under <main>. */
+  @media (max-width: 768px) {
+    .prose table,
+    main table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
 
   /* ---------- Inline code ---------- */
   :not(pre) > code {
@@ -251,7 +264,9 @@
     border-radius: 4px;
     color: var(--g-text-1);
     font-weight: 600;
-    white-space: nowrap;
+    /* Long identifiers (paths, URNs, flags) must be allowed to wrap instead
+       of pushing the page wider than phones. */
+    overflow-wrap: anywhere;
   }
 
   /* ---------- Code blocks ---------- */
