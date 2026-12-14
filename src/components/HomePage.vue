@@ -20,6 +20,18 @@ const versionFor = (slug: string) => {
 
 const activeCodeTab = ref('yaml')
 
+const suiteGroups = [
+  { role: 'Author & Govern', slugs: ['desktop', 'glossarist-ruby', 'glossarist-js'] },
+  { role: 'Publish for Humans', slugs: ['concept-browser'] },
+  { role: 'Serve Live', slugs: ['glossarist-server', 'glossarist-sparql', 'glossarist-mcp'] },
+  { role: 'Embed', slugs: ['glossarist-term'] },
+].map(group => ({
+  role: group.role,
+  projects: group.slugs
+    .map(slug => premierProjects.find(p => p.slug === slug))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p)),
+}))
+
 // NOTE: ticker animation state moved to HomeHeroSection.vue.
 // Stats data moved to HomeStatsSection.vue.
 // Remaining sections stay inline pending further extraction (TODO 18).
@@ -127,6 +139,30 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   }
 }`,
   },
+  browser: {
+    title: 'concept-browser — Static Publisher',
+    desc: 'Scaffold a vocabulary project, build the static site and RDF artifacts, and preview locally — zero code changes per dataset.',
+    link: '/docs/software/concept-browser',
+    linkText: 'Concept Browser Docs',
+    code: `<span class="c-comment"># Scaffold, build, and preview</span>
+npx @glossarist/concept-browser init --id my-vocab --base-path /vocab my-vocab
+cd my-vocab &amp;&amp; npm install &amp;&amp; npx concept-browser build
+npx concept-browser serve --dir dist --port 4321`,
+  },
+  term: {
+    title: 'glossarist-term — Embeddable Card',
+    desc: 'Drop one script tag and one element on any page to render a live concept card from any Glossarist Server — no framework required.',
+    link: '/docs/software/glossarist-term',
+    linkText: 'Component Docs',
+    code: `&lt;script src="/assets/glossarist-term.iife.js"&gt;&lt;/script&gt;
+
+&lt;glossarist-term
+  base="https://vocab.oimlsmart.org"
+  register="vim-2012"
+  uuid="1.6"
+  lang="eng"&gt;
+&lt;/glossarist-term&gt;`,
+  },
 }
 </script>
 
@@ -192,21 +228,26 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
           <span class="g-label-text">Software Ecosystem</span>
         </div>
         <h2 class="hp-section-title">One suite, every <em>surface</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">From Ruby and JavaScript SDKs and a native desktop editor to an interactive browser, edge API server, SPARQL engine, and MCP tools.</p>
+        <p class="g-lede" style="margin-bottom: 3rem;">Eight products, four roles — author and govern, publish for humans, serve live at the edge, or embed in your own code and pages.</p>
 
-        <div class="g-card-grid g-card-grid-2">
-          <a v-for="p in premierProjects" :key="p.slug" :href="'/docs/software/' + p.slug" class="g-card hp-sw-card">
-              <div class="g-card-accent"></div>
-              <div class="hp-sw-header">
-                <h3>{{ displayNames[p.name] || p.name }}</h3>
-                <span class="hp-sw-version">{{ versionFor(p.slug) }}</span>
-              </div>
-              <p>{{ p.description }}</p>
-              <div class="hp-sw-footer">
-                <span class="g-tag">{{ p.category }}</span>
-                <span class="hp-sw-github">Read Docs →</span>
-              </div>
-            </a>
+        <div class="hp-suite-groups">
+          <div v-for="group in suiteGroups" :key="group.role" class="hp-suite-group">
+            <h3 class="hp-suite-role">{{ group.role }}</h3>
+            <div class="hp-suite-cards">
+              <a v-for="p in group.projects" :key="p.slug" :href="'/docs/software/' + p.slug" class="g-card hp-sw-card">
+                <div class="g-card-accent"></div>
+                <div class="hp-sw-header">
+                  <h3>{{ displayNames[p.name] || p.name }}</h3>
+                  <span class="hp-sw-version">{{ versionFor(p.slug) }}</span>
+                </div>
+                <p>{{ p.description }}</p>
+                <div class="hp-sw-footer">
+                  <span class="g-tag">{{ p.category }}</span>
+                  <span class="hp-sw-github">Read Docs →</span>
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -220,8 +261,8 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
           <span class="g-label-num">03</span>
           <span class="g-label-text">Developer Experience</span>
         </div>
-        <h2 class="hp-section-title">Structured data, <em>any language</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">Author in YAML, process with Ruby or JavaScript, export to TBX, SKOS, Turtle, or JSON-LD.</p>
+        <h2 class="hp-section-title">Structured data, <em>any surface</em>.</h2>
+        <p class="g-lede" style="margin-bottom: 3rem;">Author in YAML, process with Ruby or JavaScript, publish with Concept Browser, serve with Glossarist Server, query with SPARQL, connect AI agents with MCP, and embed live cards with Glossarist Term.</p>
 
         <div class="hp-code-showcase">
           <div class="hp-code-tabs">
@@ -282,19 +323,21 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
             </div>
             <pre class="hp-code-block" v-html="codePanels.mcp.code"></pre>
           </div>
-          <div class="hp-code-panel" v-else>
+          <div class="hp-code-panel" v-else-if="activeCodeTab === 'browser'">
             <div class="hp-code-desc">
-              <h4>Universal Interchange</h4>
-              <p>Export your concept system to any standard format. Full round-trip support.</p>
+              <h4>{{ codePanels.browser.title }}</h4>
+              <p>{{ codePanels.browser.desc }}</p>
+              <a :href="codePanels.browser.link" class="g-cta">{{ codePanels.browser.linkText }} →</a>
             </div>
-            <div class="hp-format-grid">
-              <div class="hp-format"><code>TBX-XML</code><span>ISO 30042</span></div>
-              <div class="hp-format"><code>SKOS/RDF</code><span>W3C SKOS</span></div>
-              <div class="hp-format"><code>Turtle</code><span>RDF triples</span></div>
-              <div class="hp-format"><code>JSON-LD</code><span>Linked data</span></div>
-              <div class="hp-format"><code>YAML</code><span>Native format</span></div>
-              <div class="hp-format"><code>JSONL</code><span>Streaming</span></div>
+            <pre class="hp-code-block" v-html="codePanels.browser.code"></pre>
+          </div>
+          <div class="hp-code-panel" v-else-if="activeCodeTab === 'term'">
+            <div class="hp-code-desc">
+              <h4>{{ codePanels.term.title }}</h4>
+              <p>{{ codePanels.term.desc }}</p>
+              <a :href="codePanels.term.link" class="g-cta">{{ codePanels.term.linkText }} →</a>
             </div>
+            <pre class="hp-code-block" v-html="codePanels.term.code"></pre>
           </div>
         </div>
       </div>
@@ -454,6 +497,84 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
    hit the child root while the matching text rules never do — leaving
    dark text on a dark background (measured 1.1:1–1.5:1). */
 
+/* ─── Sections ─── */
+.hp-section { background: var(--g-bg); }
+.hp-section-alt {
+  background: var(--g-bg-soft);
+  border-top: 1px solid var(--g-divider);
+  border-bottom: 1px solid var(--g-divider);
+}
+.hp-section-title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem) !important;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 1.5rem !important;
+  color: var(--g-text-1);
+}
+.hp-inline-link {
+  color: var(--g-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hp-inline-link:hover { text-decoration: underline; }
+
+/* ─── Pipeline ─── */
+.hp-pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+.hp-pipe-step {
+  flex: 1;
+  padding: 1.75rem;
+  border-radius: 12px;
+  background: var(--g-bg-soft);
+  border: 1px solid var(--g-divider);
+  transition: all 0.25s ease;
+}
+.hp-section .hp-pipe-step {
+  background: var(--g-bg);
+  border-color: var(--g-divider);
+}
+.hp-pipe-step:hover {
+  border-color: var(--g-teal);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+}
+.hp-pipe-num {
+  font-family: var(--g-font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--g-teal-text);
+}
+.hp-pipe-step h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.6rem !important;
+  color: var(--g-text-1);
+}
+.hp-pipe-step p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--g-text-2);
+  margin: 0 0 0.75rem;
+}
+.hp-pipe-link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-family: var(--g-font-display);
+  color: var(--g-brand);
+  text-decoration: none;
+}
+.hp-pipe-link:hover { text-decoration: underline; }
+.hp-pipe-arrow {
+  display: flex;
+  align-items: center;
+  font-size: 1.25rem;
+  color: var(--g-text-3);
+}
+
 /* ─── Software cards ─── */
 .hp-sw-card { padding: 1.75rem; min-width: 0; }
 .hp-sw-card p { overflow-wrap: anywhere; }
@@ -486,6 +607,26 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
   font-weight: 600;
   color: var(--g-text-3);
   font-family: var(--g-font-display);
+}
+
+/* ─── Suite groups ─── */
+.hp-suite-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+.hp-suite-role {
+  font-size: 0.75rem !important;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--g-teal-text);
+  margin: 0 0 1rem !important;
+}
+.hp-suite-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
 }
 
 /* ─── Code showcase ─── */
@@ -664,6 +805,7 @@ readJsonldIntoStore(myDatasetJsonLd, store, iri(<span class="c-str">'https://exa
     justify-content: center;
     padding: 0.25rem 0;
   }
+  .hp-suite-cards { grid-template-columns: 1fr; }
   .hp-code-panel { grid-template-columns: 1fr; }
   .hp-code-desc { border-right: none; border-bottom: 1px solid var(--g-divider); }
 }

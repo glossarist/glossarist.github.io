@@ -29,8 +29,7 @@ describe('Sidebar', () => {
   describe('section detection', () => {
     it('renders Software sidebar on /docs/software/desktop/', () => {
       const sidebar = readSidebar(readBuilt('dist/docs/software/desktop/index.html'))
-      expect(sidebar).toContain('Software')
-      expect(sidebar).toContain('Getting Started')
+      expect(sidebar).toContain('Desktop App')
       expect(sidebar).toContain('Tutorials')
       expect(sidebar).toContain('Interface')
       expect(sidebar).toContain('Topics')

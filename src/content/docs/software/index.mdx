@@ -11,7 +11,7 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 
 | Product | Role | Key Features | Start Here |
 |---------|------|--------------|------------|
-| [Concept Browser](/docs/software/concept-browser) | Static web publishing | `init` scaffold, multi-dataset multilingual UI, 3D relation sphere, edition lineage timelines, KaTeX math, RDF/SHACL & CSV/JSON-LD/Turtle bulk exports, optional live server panels | `npx @glossarist/concept-browser init` |
+| [Concept Browser](/docs/software/concept-browser) | Static web publishing | `init` scaffold, multilingual UI, 3D relation sphere, edition lineage, KaTeX math, RDF/SHACL & CSV/JSON-LD/Turtle exports, live server panels | `npx @glossarist/concept-browser init` |
 | [Glossarist Server](/docs/software/glossarist-server) | Dynamic Cloudflare Workers serving tier | Serves any concept-browser build + REST API (`/v1/*`), zero-CDN `/docs` explorer, SPARQL, MCP, cited `/v1/ask`, verifiable credentials, DCAT/PROV, bundled GLOSS ontologies, ISO 19135 proposals, 60-second zero-account `try-local` sandbox | [Deploy Guide](/docs/software/glossarist-server) |
 | [Glossarist SPARQL](/docs/software/glossarist-sparql) | Embedded SPARQL 1.1 engine | Zero-dependency TypeScript quadstore + `SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`, property paths, aggregates, per-register named graphs (`GRAPH`/`FROM NAMED`), cost limits | `npm i glossarist-sparql` |
 | [Glossarist MCP](/docs/software/glossarist-mcp) | AI agent interface | Model Context Protocol server over local `stdio` or live Streamable HTTP (`/mcp`) — search, semantic search, concept lookup, lineage, citations, grounded answers | `npx glossarist-mcp ./dist/data` |
@@ -38,6 +38,18 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 1. **Author & govern** your concepts in git as Glossarist YAML — by hand, with [Glossarist Desktop](/docs/software/desktop), or programmatically via [Glossarist Ruby](/docs/software/glossarist-ruby) / [Glossarist JS](/docs/software/glossarist-js).
 2. **Build a human-readable site & RDF artifacts** with [Concept Browser](/docs/software/concept-browser) (`npx @glossarist/concept-browser init` → `npx concept-browser build`). Host `dist/` on any static host — or feed the exact same `dist/` into the server.
 3. **Serve dynamically at the edge** with [Glossarist Server](/docs/software/glossarist-server): preview locally in 60 seconds with zero Cloudflare account (`npm run try-local`), or provision and deploy to Cloudflare Workers with bundled GLOSS ontologies, [Glossarist SPARQL](/docs/software/glossarist-sparql), [Glossarist MCP](/docs/software/glossarist-mcp), an interactive `/docs` API explorer, cited `/v1/ask`, and verifiable credentials.
+
+## Live deployments
+
+The same suite runs in production for real vocabularies:
+
+| Deployment | What it serves |
+|---|---|
+| [OIML SMART Vocabularies](https://vocab.oimlsmart.org) | VIM & VIML across all editions — browser, REST, SPARQL, MCP, and Ask |
+| [GeoLexica](https://www.geolexica.org) | ISO/TC 211, IEC Electropedia, and geospatial vocabularies |
+| [CIE International Lighting Vocabulary](https://www.glossarist.org/cie-eilv/) | CIE S 017:2011 — 2,795 concepts |
+| [IALA Dictionary](https://www.glossarist.org/iala-vocab/) | Marine aids to navigation — 24,413 concepts across 9 datasets |
+| [Digital Product Passport](https://www.glossarist.org/dpp/) | UniDPP terminology |
 
 ## Where to Go Next
 

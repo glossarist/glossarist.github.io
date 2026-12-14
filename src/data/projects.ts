@@ -22,7 +22,7 @@ export const projects: Project[] = [
     description: 'Statically deployable SPA for browsing terminology datasets. One-command init scaffold, multi-dataset multilingual browsing, 3D relation sphere, edition series, dataset groups, sections tree, math rendering, per-concept RDF/SHACL outputs, and optional live server panels (Ask, SPARQL, Agents, Conformance).',
     github: 'https://github.com/glossarist/concept-browser',
     featured: true,
-    category: 'Core'
+    category: 'Publish'
   },
   {
     name: 'glossarist-server',
@@ -31,7 +31,7 @@ export const projects: Project[] = [
     description: 'Dynamic serving tier on Cloudflare Workers (plus a 60-second zero-account local sandbox). Serves any concept-browser build alongside REST API + interactive /docs explorer, SPARQL with named graphs, MCP for AI agents, cited Ask answers, verifiable credentials, DCAT/PROV catalogs, and bundled GLOSS ontologies.',
     github: 'https://github.com/glossarist/glossarist-server',
     featured: true,
-    category: 'Core'
+    category: 'Serve'
   },
   {
     name: 'glossarist-sparql',
@@ -40,7 +40,7 @@ export const projects: Project[] = [
     description: 'Zero-dependency TypeScript SPARQL 1.1 read engine and dictionary-encoded quadstore for Glossarist RDF graphs. Supports SELECT/ASK/CONSTRUCT/DESCRIBE, property paths, aggregates, GRAPH and FROM NAMED named graphs, and explicit cost limits across Workers, Node.js, and browsers.',
     github: 'https://github.com/glossarist/glossarist-sparql',
     featured: true,
-    category: 'Core'
+    category: 'Serve'
   },
   {
     name: 'glossarist-mcp',
@@ -49,7 +49,7 @@ export const projects: Project[] = [
     description: 'Model Context Protocol (MCP) server exposing authoritative terminology registers to AI agents. Runs locally over stdio against any built dataset or over Streamable HTTP inside glossarist-server with keyword/semantic search, lineage, citations, entity resolution, and grounded answers.',
     github: 'https://github.com/glossarist/glossarist-mcp',
     featured: true,
-    category: 'Core'
+    category: 'Serve'
   },
   {
     name: 'glossarist-ruby',
@@ -58,7 +58,7 @@ export const projects: Project[] = [
     description: 'Ruby gem implementing the Glossarist concept model. Read, write, validate, and manage terminology concepts with multi-language YAML serialization, GCR packages, dataset-aware sections, non-verbal entities, and TBX/SKOS/Turtle export with SHACL validation.',
     github: 'https://github.com/glossarist/glossarist-ruby',
     featured: true,
-    category: 'Core'
+    category: 'Author'
   },
   {
     name: 'glossarist-js',
@@ -67,7 +67,7 @@ export const projects: Project[] = [
     description: 'JavaScript SDK for Glossarist GCR packages. Read, write, validate, and manage terminology concepts with bidirectional YAML serialization, cross-reference resolution, RDF emitters for concepts, datasets, groups, vocabularies, bibliographies, and provenance, and SHACL validation.',
     github: 'https://github.com/glossarist/glossarist-js',
     featured: true,
-    category: 'Core'
+    category: 'Author'
   },
   {
     name: 'glossarist-term',
@@ -76,7 +76,7 @@ export const projects: Project[] = [
     description: 'Embeddable <glossarist-term> terminology card web component. Drop one script tag on any webpage — no framework required — to render Shadow-DOM concept cards directly from any Glossarist Server API with light/dark theme support.',
     github: 'https://github.com/glossarist/glossarist-term',
     featured: true,
-    category: 'Core'
+    category: 'Embed'
   },
   {
     name: 'glossarist-desktop',
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     description: 'Desktop viewer and editor for concept registries. Manage concepts, propose changes, and review change requests from a native app on Windows, macOS, and Linux.',
     github: 'https://github.com/glossarist/glossarist-desktop',
     featured: true,
-    category: 'Core'
+    category: 'Author'
   },
 ]
 
@@ -102,9 +102,12 @@ export const displayNames: Record<string, string> = {
   'glossarist-term': 'Glossarist Term',
 }
 
-export const softwareNavItems = [...projects]
-  .map(p => ({
-    text: displayNames[p.name] || p.name,
-    link: p.docs || `/docs/software/${p.slug}`
-  }))
-  .sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : 0))
+export const softwareNavItems = [
+  { text: 'Overview', link: '/docs/software/' },
+  ...[...projects]
+    .map(p => ({
+      text: displayNames[p.name] || p.name,
+      link: p.docs || `/docs/software/${p.slug}`
+    }))
+    .sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : 0)),
+]

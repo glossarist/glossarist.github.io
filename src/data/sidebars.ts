@@ -80,15 +80,18 @@ export const sidebars: Record<string, SidebarGroup[]> = {
         { text: 'Glossarist JS', link: '/docs/software/glossarist-js' },
       ],
     },
+  ],
+  '/docs/software/desktop': [
     {
-      text: 'Desktop — Getting Started',
+      text: 'Desktop App',
       items: [
+        { text: 'Overview', link: '/docs/software/desktop' },
         { text: 'Installation', link: '/docs/software/desktop/getting-started/installation' },
         { text: 'First Launch', link: '/docs/software/desktop/getting-started/initial-setup' },
       ],
     },
     {
-      text: 'Desktop — Tutorials',
+      text: 'Tutorials',
       items: [
         { text: 'Making a Change', link: '/docs/software/desktop/tutorials/create-change-request' },
         { text: 'Reviewing a Change', link: '/docs/software/desktop/tutorials/review-change-request' },
@@ -96,7 +99,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
       ],
     },
     {
-      text: 'Desktop — Interface',
+      text: 'Interface',
       items: [
         { text: 'Modules', link: '/docs/software/desktop/ui/modules/' },
         { text: 'Panels', link: '/docs/software/desktop/ui/panels/' },
@@ -104,7 +107,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
       ],
     },
     {
-      text: 'Desktop — Topics',
+      text: 'Topics',
       items: [
         { text: 'Synchronization', link: '/docs/software/desktop/topics/synchronization' },
         { text: 'Concept Relationships', link: '/docs/software/desktop/topics/concept-relationships' },
