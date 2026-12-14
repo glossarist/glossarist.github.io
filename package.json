@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:budget": "node scripts/check-bundle-budget.mjs",
+    "check:conformance": "node scripts/site-conformance-check.mjs --skip-prefix /iala-vocab/",
     "prepare": "husky"
   },
   "dependencies": {

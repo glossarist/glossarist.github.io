@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="Privacy policy for Glossarist (www.glossarist.org), an open source project of Ribose."
+>
+  <article class="legal-page">
+    <h1>Privacy Policy</h1>
+
+    <p>
+      Glossarist (<a href="https://www.glossarist.org">www.glossarist.org</a>)
+      is an open source project of <a href="https://www.ribose.com">Ribose</a>.
+    </p>
+
+    <h2>Information We Collect</h2>
+    <p>
+      This website is a static documentation and project information site. We
+      do not use tracking cookies, analytics trackers, or user accounts on this
+      site, and we do not collect or store personal data from visitors.
+    </p>
+
+    <h2>Local Preferences</h2>
+    <p>
+      If you toggle the color theme on this site, your preference is stored
+      locally in your browser&apos;s <code>localStorage</code> and is never
+      transmitted to any server.
+    </p>
+
+    <h2>External Links</h2>
+    <p>
+      This site links to external services such as
+      <a href="https://github.com/glossarist">GitHub</a> for source code and
+      software releases. Those external services are governed by their own
+      privacy policies.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      For privacy inquiries regarding Ribose open source projects, please visit
+      <a href="https://www.ribose.com">www.ribose.com</a> or open an issue on
+      <a href="https://github.com/glossarist">github.com/glossarist</a>.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 5rem;
+    color: var(--g-text-1);
+    line-height: 1.7;
+  }
+  .legal-page h1 {
+    font-family: var(--g-font-display);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.5rem;
+  }
+  .legal-page h2 {
+    font-family: var(--g-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 2rem 0 0.75rem;
+  }
+  .legal-page p {
+    color: var(--g-text-2);
+    margin: 0 0 1rem;
+  }
+  .legal-page a {
+    color: var(--g-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
