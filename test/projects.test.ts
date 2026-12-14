@@ -41,9 +41,10 @@ describe('projects', () => {
     }
   })
 
-  it('all projects are in the "Core" category', () => {
+  it('every project carries a suite role category', () => {
+    const roles = new Set(['Author', 'Publish', 'Serve', 'Embed'])
     for (const p of projects) {
-      expect(p.category).toBe('Core')
+      expect(roles.has(p.category), `${p.name} category ${p.category}`).toBe(true)
     }
   })
 
@@ -66,14 +67,14 @@ describe('premierProjects', () => {
 })
 
 describe('softwareNavItems', () => {
-  it('returns one nav item per project', () => {
-    expect(softwareNavItems.length).toBe(projects.length)
+  it('leads with the Software Overview, then one item per project', () => {
+    expect(softwareNavItems[0]).toEqual({ text: 'Overview', link: '/docs/software/' })
+    expect(softwareNavItems.length).toBe(projects.length + 1)
   })
 
-  it('is sorted alphabetically by display text', () => {
-    const texts = softwareNavItems.map(n => n.text)
-    const sorted = [...texts].sort()
-    expect(texts).toEqual(sorted)
+  it('lists projects alphabetically after the Overview', () => {
+    const texts = softwareNavItems.slice(1).map(n => n.text)
+    expect(texts).toEqual([...texts].sort())
   })
 
   it('every link points to /docs/software/{slug}', () => {

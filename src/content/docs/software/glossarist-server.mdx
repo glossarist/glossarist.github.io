@@ -15,25 +15,24 @@ storage, writes the search index, and a key-value switch makes it live.
 **Current version:** v0.1.0. The first production deployment serves the OIML
 vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
 
-## What it serves
+## Surfaces
 
-- **REST API** — `/v1/*`: registers, concepts, diacritic-insensitive and
-  semantic search, relations, lineage, editions, sources, and per-register
-  exports (JSON-LD, Turtle, CSV, GCR), described by OpenAPI 3.1 with a
-  zero-CDN interactive explorer at `/docs`.
-- **SPARQL** — a read-only SPARQL 1.1 subset over the whole corpus, with
-  named graphs per register and cost limits instead of timeouts.
-- **Agents** — `/mcp` speaks the Model Context Protocol and exposes the
-  register tools; `/llms.txt` and `/llms-full.txt` index the surface.
-- **Ask** — `/v1/ask` answers a natural-language question from the registers
-  themselves, cites the entries it used, and refuses what the registers do
-  not answer.
-- **Trust** — `/conformance` publishes self-checked claims with evidence,
-  entry and entity credentials verify anonymously, and `/prov` records build
-  provenance. A DCAT 3 catalog lists every register as a dataset.
-- **Identifiers** — `/id/{register}/concept/{uuid}` resolves a concept IRI by
-  content negotiation; `/ontologies` publishes the GLOSS ontology and the
-  SHACL shapes each release is validated against.
+| Surface | Route | What it serves |
+|---|---|---|
+| Origin front door | `/` | Deployment-branded landing page rendered live from D1 + `site-config.json` |
+| Human browser | `/vocab/` | The [Concept Browser](/docs/software/concept-browser) build — per-concept pages, search, relation sphere, edition series |
+| Interactive API docs | `/docs` | Zero-CDN API explorer generated live from `/openapi.json` |
+| FAIR identifiers | `/id/{register}/concept/{uuid}` | Dereferenceable IRIs, content-negotiated (303) |
+| REST API | `/v1/*` | Registers, editions, concepts, relations, lineage, citations, exports |
+| Ask | `/v1/ask` | Natural-language answers grounded in register entries, with citations |
+| SPARQL | `/sparql` | Read-only SPARQL 1.1 over the whole corpus, named graphs per register |
+| Agents | `/mcp` · `/llms.txt` | [Glossarist MCP](/docs/software/glossarist-mcp) over Streamable HTTP + AI discovery indexes |
+| Trust | `/v1/keys` · `/conformance` | Verifiable entry/entity credentials, self-checked conformance classes |
+| Catalog & provenance | `/dcat` · `/prov` | DCAT 3 catalogue, PROV-O build provenance |
+| Ontology & shapes | `/ontologies/gloss` | Bundled GLOSS OWL + SHACL validation shapes |
+
+Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON),
+cache-validated (ETag/304), CORS-open, and errors are RFC 9457 Problem Details.
 
 ## Configuration
 
@@ -108,3 +107,22 @@ Proposals to change a register follow an ISO 19135-style workflow: propose,
 review, accept — every step recorded, acceptance merged into the dataset
 repository by a reviewed configuration change, and every build
 provenance-recorded.
+
+## Live deployments
+
+- [vocab.oimlsmart.org](https://vocab.oimlsmart.org) — the OIML vocabularies (VIM & VIML across all editions), the reference deployment
+- [Platform](/platform) — how the service fits together
+- [Host with us](/host-with-us) — Ribose-operated hosting for standards bodies
+
+## Links
+
+- [GitHub repository](https://github.com/glossarist/glossarist-server)
+- [End-to-end deployment guide](https://github.com/glossarist/glossarist-server/blob/main/docs/end-to-end.md)
+- [Configuration reference](https://github.com/glossarist/glossarist-server/blob/main/docs/configuration.md)
+
+## See also
+
+- [Concept Browser](/docs/software/concept-browser) — the static site this server serves
+- [Glossarist SPARQL](/docs/software/glossarist-sparql) — the engine behind `/sparql`
+- [Glossarist MCP](/docs/software/glossarist-mcp) — the agent tools behind `/mcp`
+- [5-Minute Quickstart](/docs/adopt/quickstart) — scaffold a project and boot the server locally
