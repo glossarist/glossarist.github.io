@@ -58,10 +58,10 @@ status: valid              # was 'accepted' in ISO 19135
 dates:
   - type: accepted
     date: "2003-12-01"
-    source: "ISO 19107:2003"
-  - type: last-reviewed
+    event_description: "ISO 19107:2003 published"
+  - type: review
     date: "2019-12-01"
-    source: "ISO 19107:2019"
+    event_description: "ISO 19107:2019 revision reviewed"
 ```
 
 The `dates` field captures governance events history — see [Concepts — ManagedConcept](/model/concepts#managedconcept).
@@ -127,13 +127,13 @@ type: generic_relation
 comprehensive: { source: ISO, id: "19107:feature" }
 members:
   - ref: { source: ISO, id: "19107:point-feature" }
-    delimitingCharacteristic: { eng: has zero spatial extent }
+    characteristic: { eng: has zero spatial extent }
   - ref: { source: ISO, id: "19107:curve-feature" }
-    delimitingCharacteristic: { eng: has one spatial extent dimension }
+    characteristic: { eng: has one spatial extent dimension }
   - ref: { source: ISO, id: "19107:surface-feature" }
-    delimitingCharacteristic: { eng: has two spatial extent dimensions }
+    characteristic: { eng: has two spatial extent dimensions }
   - ref: { source: ISO, id: "19107:solid-feature" }
-    delimitingCharacteristic: { eng: has three spatial extent dimensions }
+    characteristic: { eng: has three spatial extent dimensions }
 completeness: complete
 criterion: { eng: by spatial dimension }
 ```

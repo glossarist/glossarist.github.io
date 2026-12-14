@@ -135,16 +135,15 @@ The concept-level `NonVerbRep` is a *reference* to a non-verbal representation e
 
 | Field | Type | Card. | Description |
 |-------|------|-------|-------------|
-| `type` | enum | 1..1 | `figure` \| `table` \| `formula` \| `image` \| etc. |
-| `id` | string | 0..1 | Reference to a dataset-level entity |
-| `caption`, `alt`, `description` | localized string | 0..1 | Inline content (when not referencing a shared entity) |
+| `type` | enum | 1..1 | `image` \| `table` \| `formula` |
+| `ref` | string | 0..1 | Reference to a dataset-level entity |
+| `text` | string | 0..1 | Inline text or formula content (when not referencing a shared entity) |
 | `sources` | [ConceptSource](/model/sources)[] | 0..* | Per-reference sources |
 
 ## Inline figure mentions
 
 Concepts reference dataset-level figures from running text via the fig mention syntax (analogous to the cite mention syntax for [sources](/model/sources#inline-citations)):
 
-::: v-pre
 ```yaml
 eng:
   definition:
@@ -152,8 +151,6 @@ eng:
         Quantities are classified hierarchically
         (see {{fig:quantity-classification}}).
 ```
-
-:::
 
 The concept-browser resolves these mentions to the figure's full caption, alt text, and image variant at render time.
 

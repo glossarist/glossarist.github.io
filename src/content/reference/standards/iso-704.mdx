@@ -7,7 +7,7 @@ description: Terminology work principles and methods — the theoretical foundat
 
 ## What this standard is
 
-[ISO 704](https://www.iso.org/standard/79077.html) establishes the **principles and methods of terminology work**. It is the foundational theoretical document — it defines *what a concept is*, *how concepts form systems*, and *how terms are created for them*. First published in 1987 and revised in 2000 and 2024, ISO 704 provides the intellectual framework upon which all other terminology standards (10241-1, 30042, 12620, 25964) build.
+[ISO 704](https://www.iso.org/standard/79077.html) establishes the **principles and methods of terminology work**. It is the foundational theoretical document — it defines *what a concept is*, *how concepts form systems*, and *how terms are created for them*. First published in 1987 and revised in 2000, 2009, and 2022, ISO 704 provides the intellectual framework upon which all other terminology standards (10241-1, 30042, 12620, 25964) build.
 
 The standard covers:
 
@@ -46,14 +46,14 @@ ISO 704 defines two main types of concept systems:
 1. **Hierarchical** — concepts are organized by genus-species (generic), part-whole (partitive), or instance-of (instantial) relationships
 2. **Associative** — concepts are linked by thematic, causal, or temporal associations without a hierarchy
 
-Glossarist implements both through the [27-type relationship system](/model/relationships):
+Glossarist implements both through the [54-type relationship taxonomy](/model/relationships):
 
 | ISO 704 system type | Glossarist relationship types |
 |---------------------|-------------------------------|
 | Generic hierarchy | `broader`, `narrower`, `broader_generic`, `narrower_generic` |
 | Partitive hierarchy | `broader_partitive`, `narrower_partitive` |
 | Instantial hierarchy | `broader_instantial`, `narrower_instantial` |
-| Associative | `see`, `related_concept`, `sequentially_related_concept`, `spatially_related_concept`, `temporally_related_concept` |
+| Associative | `see`, `related_concept`, `sequentially_related`, `spatially_related`, `temporally_related` |
 
 ### Characteristics and domains
 
@@ -71,7 +71,7 @@ ISO 704 describes a cyclic workflow for terminology work — the continuous proc
   <figcaption><strong>The concept–term interaction cycle.</strong> The iterative workflow: identify the concept and its characteristics, position it within the concept system, write or verify the definition, establish or select terms, and record the result — then repeat as the system evolves.</figcaption>
 </figure>
 
-Glossarist's [Desktop App](/docs/software/desktop) implements this cycle through its change request workflow: create a concept, define it, relate it to others, assign designations, submit for review, and publish.
+Glossarist tools implement this cycle end to end: author concepts and definitions with the [Desktop App](/docs/software/desktop), the [Ruby](/docs/software/glossarist-ruby) / [JS](/docs/software/glossarist-js) SDKs, or a plain editor; submit changes through Desktop change requests or a deployed [Glossarist Server](/docs/software/glossarist-server) proposal workflow; and publish statically with [Concept Browser](/docs/software/concept-browser) or dynamically at the edge.
 
 ### Definition writing principles
 
@@ -90,6 +90,6 @@ Glossarist's `DetailedDefinition` type supports these principles with text conte
 - [ISO 10241-1 — Terminology Entries](/reference/standards/iso-10241-1) — the presentation standard that applies these principles
 - [ISO 25964 — Thesauri](/reference/standards/iso-25964) — extends the hierarchical model for thesaurus interoperability
 - [Concept Model: Concepts](/model/concepts) — ManagedConcept and LocalizedConcept
-- [Concept Model: Relationships](/model/relationships) — the 27-type relationship system
+- [Concept Model: Relationships](/model/relationships) — the 54-type relationship taxonomy
 - [Concept Model: Datasets & Sections](/model/datasets) — domain classification
 - [Standards Compliance Overview](/reference/standards)

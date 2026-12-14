@@ -33,7 +33,7 @@ This refinement is essential for precise terminology work — the relationship b
 
 ### SKOS concept schemes
 
-ISO 25964 Part 2 aligns with [SKOS](https://www.w3.org/TR/skos-reference/) (the W3C Simple Knowledge Organization System). Glossarist implements 14 SKOS concept schemes, defined as taxonomy TTL files in the [concept-model repository](https://github.com/glossarist/concept-model):
+ISO 25964 Part 2 aligns with [SKOS](https://www.w3.org/TR/skos-reference/) (the W3C Simple Knowledge Organization System). Glossarist implements 16 core SKOS taxonomies, defined as taxonomy TTL files in the [concept-model repository](https://github.com/glossarist/concept-model):
 
 - Concept groups (dataset-level organization)
 - Concept schemes (vocabulary-level grouping)
@@ -77,7 +77,7 @@ These mappings enable interoperability between Glossarist-managed registries and
 
 ### Full relationship type coverage
 
-Glossarist implements 52 typed semantic relationship types spanning five standards. The ISO 25964 contribution is the hierarchical and associative system:
+Glossarist implements a 54-type SKOS relationship taxonomy spanning five standards. The ISO 25964 contribution is the hierarchical and associative system:
 
 | Category | Standard | Types |
 |----------|----------|-------|
@@ -87,7 +87,7 @@ Glossarist implements 52 typed semantic relationship types spanning five standar
 | Equivalence | ISO 10241-1 / SKOS | `equivalent` |
 | SKOS mapping | SKOS | `close_match`, `broad_match`, `narrow_match`, `related_match` |
 | Associative | ISO 10241-1 / ISO 25964 | `see`, `references`, `related_concept`, `related_concept_broader`, `related_concept_narrower` |
-| Spatiotemporal | ISO 25964 / TBX | `sequentially_related_concept`, `spatially_related_concept`, `temporally_related_concept` |
+| Spatiotemporal | ISO 25964 / TBX | `sequentially_related`, `spatially_related`, `temporally_related` |
 | Lifecycle | ISO 10241-1 / ISO 19135 | `deprecates`, `deprecated_by`, `supersedes`, `superseded_by`, `replaces`, `replaced_by`, `invalidates`, `invalidated_by`, `retires`, `retired_by` |
 | Lexical | ISO 12620 / TBX | `homograph`, `false_friend` |
 | Comparative | ISO 10241-1 | `compare`, `contrast` |
@@ -106,8 +106,8 @@ Many relationship types are directional — `broader` in one direction implies `
 Glossarist exports concepts as SKOS/RDF via [glossarist-ruby](/docs/software/glossarist-ruby):
 
 ```bash
-# Export a GCR package as SKOS Turtle
-glossarist convert --input concepts/ --output glossary.ttl --format ttl
+# Export a dataset as SKOS Turtle
+glossarist export path/to/dataset --format turtle -o dist/
 ```
 
 The exported RDF file uses standard SKOS properties (`skos:Concept`, `skos:broader`, `skos:exactMatch`, etc.) and can be loaded into any RDF triplestore or SPARQL endpoint.
@@ -118,7 +118,7 @@ The exported RDF file uses standard SKOS properties (`skos:Concept`, `skos:broad
 
 - [ISO 704 — Principles & Methods](/reference/standards/iso-704) — the concept theory that underpins hierarchical relationships
 - [ISO 10241-1 — Terminology Entries](/reference/standards/iso-10241-1) — the entry structure for equivalence and associative links
-- [Concept Model: Relationships](/model/relationships) — the full 27-type relationship system
+- [Concept Model: Relationships](/model/relationships) — the full 54-type relationship taxonomy
 - [Ontology Browser](/reference/ontology) — explore the concept hierarchy interactively
 - [Glossarist Ruby](/docs/software/glossarist-ruby) — SKOS/RDF export
 - [Standards Compliance Overview](/reference/standards)

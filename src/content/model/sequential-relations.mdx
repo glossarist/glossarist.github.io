@@ -5,7 +5,7 @@ description: "ISO 12620 A.6.3 / ISO 704:2022 §5.5.5 sequential hyperedges — o
 
 # Sequential Relations
 
-A **`SequentialHyperedge`** implements [ISO 12620](https://www.iso.org/standard/56034.html) A.6.3 sequential relations and [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.5 Table 1's sequential relation subtypes. It connects a comprehensive concept (the start or whole) to two or more subordinate concepts in an **ordered** sequence — temporal, spatial, causal, or developmental.
+A **`SequentialHyperedge`** implements [ISO 12620-1:2022](https://www.iso.org/standard/79078.html) sequential relations and [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.5 Table 1's sequential relation subtypes. It connects a comprehensive concept (the start or whole) to two or more subordinate concepts in an **ordered** sequence — temporal, spatial, causal, or developmental.
 
 Sequential is the third n-ary hyperedge type, alongside [Partitive](/model/partitive-relations) and [Generic](/model/generic-relations). The structural difference: **member array order is significant** in sequential, whereas partitive and generic members are unordered sets.
 
@@ -21,7 +21,7 @@ Arrows (not rake teeth) indicate order. Reversing the array reverses the sequenc
 
 | Shape | Use when … |
 |-------|-----------|
-| Binary `sequentially_related_concept` / `spatially_related_concept` / `temporally_related_concept` | Pairwise assertion with no completeness or multidimensionality claim |
+| Binary `sequentially_related` / `spatially_related` / `temporally_related` | Pairwise assertion with no completeness or multidimensionality claim |
 | `PartitiveHyperedge` | Whole is composed of parts (simultaneous) — a frog is **not** "composed of" its life stages |
 | `GenericHyperedge` | Species share a genus — a tadpole is **not** a "kind of" adult frog, it *becomes* one |
 | **`SequentialHyperedge`** | Steps in an ordered process; earlier → later; cause → effect; stage → stage |
@@ -59,7 +59,6 @@ SequentialMember extends HyperedgeMember
   # Inherits the shared MECE pair (ref, presence, count) from HyperedgeMember.
   # Adds NO additional fields — sequential members are distinguished by
   # their array position, not by a characteristic text or boolean flag.
-  # This mirrors glossarist-js's SequentialMember implementation (Phase 1).
 ```
 
 ## Wire format
@@ -78,7 +77,6 @@ members:
   - ref: { source: EXAMPLE, id: "tadpole-with-legs" }
   - ref: { source: EXAMPLE, id: "froglet" }
   - ref: { source: EXAMPLE, id: "adult-frog" }
-    characteristic: { eng: adult form with lungs, no tail, four limbs }
 completeness: complete
 criterion: { eng: developmental stage (temporal order) }
 ```
@@ -95,5 +93,5 @@ The member array order IS significant — earliest member first, latest last. Re
 - [Partitive Relations](/model/partitive-relations) — whole/part
 - [Generic Relations](/model/generic-relations) — genus/species
 - [Relationships](/model/relationships) — binary typed edges
-- [ISO 12620](https://www.iso.org/standard/56034.html) A.6.3 — sequential relation
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.5 Table 1 — associative relation subtypes
+- [ISO 12620-1:2022](https://www.iso.org/standard/79078.html) — sequential relation data category
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.5 Table 1 — associative relation subtypes

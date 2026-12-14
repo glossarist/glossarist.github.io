@@ -39,12 +39,8 @@ localizations:
       - type: expression
         designation: oil of vitriol
         normative_status: deprecated
-        term_type: historical
-        dates:
-          - type: deprecated
-            date: "1950-01-01"
-            source: "IUPAC nomenclature reform"
-      - type: formula
+        term_type: variant
+      - type: expression
         designation: H₂SO₄
         normative_status: preferred
         term_type: formula
@@ -57,7 +53,7 @@ See [Designations](/model/designations) for the designation model and [Term Type
 
 ### Appellations for Colour Index entries
 
-Colour Index appellations follow ISO 704:2022 §7.3.3 — they're designations of unique commercial/industrial entities:
+Colour Index names follow ISO 704:2022 §7.3.3 — they designate unique commercial/industrial entities. Glossarist models them as expression designations with the appellation role recorded as usage information:
 
 ```yaml
 termid: "ci:14745"
@@ -65,9 +61,10 @@ status: valid
 localizations:
   eng:
     terms:
-      - type: appellation
+      - type: expression
         designation: "C.I. Acid Red 1"
         normative_status: preferred
+        usage_info: "Colour Index generic name — appellation of a unique colorant (ISO 704:2022 §7.3.3)"
       - type: expression
         designation: "Acid Red 1"
         normative_status: admitted
@@ -79,10 +76,12 @@ localizations:
 ### Structural formula as non-verbal representation
 
 ```yaml
-non_verbal_representations:
-  - type: structural_formula
-    content: "structures/sulfuric-acid.svg"
-    description: "H₂SO₄ — two hydroxyl groups bonded to a central sulfur atom with two double-bonded oxygens"
+localizations:
+  eng:
+    non_verbal_rep:
+      - type: image
+        ref: "structures/sulfuric-acid.svg"
+        text: "H₂SO₄ — two hydroxyl groups bonded to a central sulfur atom with two double-bonded oxygens"
 ```
 
 See [Non-verbal Entities](/model/non-verbal) for the model.
@@ -97,9 +96,10 @@ localizations:
     terms:
       - designation: acetic acid
         normative_status: preferred
+        term_type: entry_term
       - designation: ethanoic acid
         normative_status: admitted
-        term_type: systematic_name
+        term_type: scientific_name
   zho:
     terms:
       - designation: 醋酸
@@ -107,7 +107,7 @@ localizations:
         term_type: common_name
       - designation: 乙酸
         normative_status: admitted
-        term_type: systematic_name
+        term_type: scientific_name
   jpn:
     terms:
       - designation: 酢酸
@@ -117,42 +117,44 @@ localizations:
 
 ### Term formation history (ISO 704:2022 §7.1)
 
-ISO 704:2022 §7.1 requires recording the temporal sequence of designations. Glossarist's `dates` array on each designation captures this:
+ISO 704:2022 §7.1 requires recording the temporal sequence of designations. Glossarist captures this through the concept's (or localization's) `dates` lifecycle events paired with designation normative statuses:
 
 ```yaml
-terms:
-  - type: expression
-    designation: sulfuric acid
-    normative_status: preferred
-    dates:
-      - type: accepted
-        date: "1957-01-01"
-        source: "IUPAC 1957 nomenclature"
-  - type: expression
-    designation: sulphuric acid
-    normative_status: deprecated
-    term_type: variant
+localizations:
+  eng:
     dates:
       - type: accepted
         date: "1800-01-01"
-      - type: deprecated
+        event_description: "sulphuric acid in established use"
+      - type: amended
+        date: "1957-01-01"
+        event_description: "IUPAC 1957 nomenclature standardizes 'sulfuric acid'"
+      - type: amended
         date: "1990-01-01"
-        source: "IUPAC spelling standardization to 'sulfur'"
+        event_description: "IUPAC spelling standardization to 'sulfur'"
+    terms:
+      - type: expression
+        designation: sulfuric acid
+        normative_status: preferred
+      - type: expression
+        designation: sulphuric acid
+        normative_status: deprecated
+        term_type: variant
 ```
 
 ## Results
 
 | Metric | Before Glossarist | With Glossarist |
 |--------|-------------------|-----------------|
-| Designation history auditability | Per-edition prose | Structured `dates[]` per designation |
+| Designation history auditability | Per-edition prose | Structured `dates[]` lifecycle events per concept |
 | Cross-language name alignment | Manual per release | Localizations map enforces structural parity |
-| Appellation vs term distinction | Conflated | Distinct `term_type: appellation` per ISO 704 §7.3.3 |
-| Structural formula preservation | Per-PDF | Non-verbal representations indexed alongside terms |
+| Appellation vs term distinction | Conflated | Appellation role recorded in `usage_info` per ISO 704 §7.3.3 |
+| Structural formula preservation | Per-PDF | `non_verbal_rep[]` indexed alongside terms |
 | SKOS publication | Per-release manual export | Auto-generated RDF |
 
 ## Try it
 
-The [IUPAC Gold Book](https://goldbook.iupac.org/) is the authoritative vocabulary these patterns model. To exercise them yourself, scaffold a dataset with the [5-minute quickstart](/docs/adopt/quickstart) — multiple designation types, `term_type: appellation` entries, and per-designation `dates[]` all work in a fresh project, and `glossarist export --validate` SHACL-checks the result.
+The [IUPAC Gold Book](https://goldbook.iupac.org/) is the authoritative vocabulary these patterns model. To exercise them yourself, scaffold a dataset with the [5-minute quickstart](/docs/adopt/quickstart) — multiple designation types with `term_type` refinement, localized `dates[]` lifecycle events, and `non_verbal_rep[]` all work in a fresh project, and `glossarist export --validate` SHACL-checks the result.
 
 ## See also
 
@@ -161,4 +163,4 @@ The [IUPAC Gold Book](https://goldbook.iupac.org/) is the authoritative vocabula
 - [Non-verbal Entities](/model/non-verbal) — structural formulas and figures
 - [Concepts](/model/concepts) — `ManagedConcept.dates` for lifecycle events
 - [IUPAC Gold Book](https://goldbook.iupac.org/) — the authoritative source
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §7 — designations and appellations
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §7 — designations and appellations

@@ -13,9 +13,9 @@ ISO 704:2022 §5.6.3 classifies concept systems along three orthogonal dimension
 
 | Type | What it is | Glossarist shape |
 |------|------------|------------------|
-| **Generic** | All concepts relate as genus ↔ species ([§5.5.4.2.1](https://www.iso.org/standard/38109.html)) | `GenericHyperedge` rakes (see [Generic Relations](/model/generic-relations)) |
-| **Partitive** | All concepts relate as whole ↔ part ([§5.5.4.3](https://www.iso.org/standard/38109.html)) | `PartitiveHyperedge` rakes (see [Partitive Relations](/model/partitive-relations)) |
-| **Associative** | All concepts relate thematically (no hierarchy) ([§5.5.5](https://www.iso.org/standard/38109.html)) | Binary `related` edges — `see`, `compare`, `related_concept`, etc. (see [Relationships](/model/relationships)) |
+| **Generic** | All concepts relate as genus ↔ species ([§5.5.4.2.1](https://www.iso.org/standard/79077.html)) | `GenericHyperedge` rakes (see [Generic Relations](/model/generic-relations)) |
+| **Partitive** | All concepts relate as whole ↔ part ([§5.5.4.3](https://www.iso.org/standard/79077.html)) | `PartitiveHyperedge` rakes (see [Partitive Relations](/model/partitive-relations)) |
+| **Associative** | All concepts relate thematically (no hierarchy) ([§5.5.5](https://www.iso.org/standard/79077.html)) | Binary `related` edges — `see`, `compare`, `related_concept`, etc. (see [Relationships](/model/relationships)) |
 | **Mixed** | Combination of two or more relation types | All of the above, coexisting on the same `ManagedConcept` |
 
 Most real-world terminological vocabularies are **mixed**. Glossarist's separation of n-ary hyperedges (per-file at `relations/<id>/`) from binary edges (inline on the concept) makes the mix explicit in the file layout — see [Hyperedges — Per-file storage](/model/hyperedges#per-file-storage).
@@ -24,8 +24,8 @@ Most real-world terminological vocabularies are **mixed**. Glossarist's separati
 
 | Type | What it is | Trigger |
 |------|------------|---------|
-| **Monodimensional** | Superordinate concepts subdivided under **one** criterion ([§5.5.4.2.1 Example 1](https://www.iso.org/standard/38109.html)) | One `*Hyperedge` per comprehensive, OR multiple binary edges without grouping |
-| **Multidimensional** | Superordinate concepts subdivided under **two or more** criteria ([§5.5.4.2.1 Example 4](https://www.iso.org/standard/38109.html); [§5.6.3](https://www.iso.org/standard/38109.html)) | Two or more `*Hyperedge` files on the same comprehensive, each carrying a distinct `criterion` |
+| **Monodimensional** | Superordinate concepts subdivided under **one** criterion ([§5.5.4.2.1 Example 1](https://www.iso.org/standard/79077.html)) | One `*Hyperedge` per comprehensive, OR multiple binary edges without grouping |
+| **Multidimensional** | Superordinate concepts subdivided under **two or more** criteria ([§5.5.4.2.1 Example 4](https://www.iso.org/standard/79077.html); [§5.6.3](https://www.iso.org/standard/79077.html)) | Two or more `*Hyperedge` files on the same comprehensive, each carrying a distinct `criterion` |
 
 Multidimensionality is what hyperedges were designed for — binary edges can't express "these species belong to this rake, those species belong to that rake" without the criterion dimension. See [Generic Relations — Multidimensionality](/model/generic-relations#multidimensionality-in-real-data--oiml-v-2-2002010).
 
@@ -35,8 +35,8 @@ The `check-partitive-relation-coherence` and `check-generic-relation-coherence` 
 
 | Type | What it is | Glossarist shape |
 |------|------------|------------------|
-| **Monohierarchical** | Each concept has at most one immediate superordinate ([§5.5.4.2.1 Example 1](https://www.iso.org/standard/38109.html)) | Tree-shaped concept graph |
-| **Polyhierarchical** | One or more concepts have multiple immediate superordinates ([§5.6.3 Example 5](https://www.iso.org/standard/38109.html)) | DAG-shaped concept graph (directed acyclic) |
+| **Monohierarchical** | Each concept has at most one immediate superordinate ([§5.5.4.2.1 Example 1](https://www.iso.org/standard/79077.html)) | Tree-shaped concept graph |
+| **Polyhierarchical** | One or more concepts have multiple immediate superordinates ([§5.6.3 Example 5](https://www.iso.org/standard/79077.html)) | DAG-shaped concept graph (directed acyclic) |
 
 Polyhierarchy emerges naturally from cross-dataset `related` edges — e.g. an OIML G18 term may `see` a VIM concept (its origin) and also `broader` an OIML V 2-200 concept (its genus in the OIML hierarchy). Glossarist's directional `related` graph supports polyhierarchy without special handling; the concept-browser renders it as a DAG.
 
@@ -46,7 +46,7 @@ Polyhierarchy emerges naturally from cross-dataset `related` edges — e.g. an O
 
 | Dimension | Value | Evidence |
 |-----------|-------|----------|
-| Relation type | generic | Genus/species rakes per [§5.5.4.2.1](https://www.iso.org/standard/38109.html) |
+| Relation type | generic | Genus/species rakes per [§5.5.4.2.1](https://www.iso.org/standard/79077.html) |
 | Criterion count | multidimensional | 6 distinct criteria on the same genus (by realization medium, by calibration role, by governance level, by metrological hierarchy, by reference/working, by travel) |
 | Hierarchy shape | monohierarchical | Each species has exactly one genus (`measurement standard`) — no concept is a species of two different genera |
 
@@ -107,4 +107,4 @@ relations/example-optomechanical-mouse/
 - [Generic Relations](/model/generic-relations) — genus/species specialization
 - [Partitive Relations](/model/partitive-relations) — whole/part specialization
 - [Relationships](/model/relationships) — binary typed edges (associative)
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.6.3 — concept system types
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.6.3 — concept system types

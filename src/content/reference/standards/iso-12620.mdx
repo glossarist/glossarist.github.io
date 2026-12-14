@@ -7,7 +7,7 @@ description: Data category registry for terminology — the controlled vocabular
 
 ## What this standard is
 
-[ISO 12620](https://www.iso.org/standard/69550.html) provides a **data category registry** — a controlled, standardized vocabulary of metadata fields and values used to describe terminology data. Published in 2009, it is the reference dictionary that TBX (ISO 30042) draws from to populate its elements and attributes.
+[ISO 12620](https://www.iso.org/standard/69550.html) provides a **data category registry** — a controlled, standardized vocabulary of metadata fields and values used to describe terminology data. First published in 1999 and revised in 2019 (with a two-part revision, ISO 12620-1 and -2, published in 2022), it is the reference dictionary that TBX (ISO 30042) draws from to populate its elements and attributes.
 
 The standard defines:
 
@@ -49,11 +49,10 @@ ISO 12620 defines a closed list of parts of speech. Glossarist implements this v
 |-----------------|------------------|
 | `noun` | `noun` |
 | `verb` | `verb` |
-| `adjective` | `adjective` |
+| `adjective` | `adj` |
 | `adverb` | `adverb` |
 | `preposition` | `preposition` |
 | `participle` | `participle` |
-| `other` | `other` |
 
 ### Grammatical number
 
@@ -80,7 +79,7 @@ ISO 12620 / TBX defines how a source relates to the entry it documents. Glossari
 |--------|---------|
 | `identical` | Content is identical to what appears in the source |
 | `modified` | Content has been modified from the source |
-| `restyled` | Content has been restyled (formatting changes only) |
+| `restyle` | Content has been restyled (formatting changes only) |
 | `context_added` | Additional context has been added to the source content |
 | `generalisation` | Content is a generalisation of the source content |
 | `specialisation` | Content is a specialisation of the source content |
@@ -106,7 +105,7 @@ These are implemented in Glossarist at the [LocalizedConcept level](/model/relat
 
 - [ISO 30042 — TBX Format](/reference/standards/iso-30042) — the markup framework that uses these data categories
 - [ISO 10241-1 — Terminology Entries](/reference/standards/iso-10241-1) — the entry structure these fields populate
-- [Concept Model: Term Types](/model/term-types) — all 24 term type values with examples
+- [Concept Model: Term Types](/model/term-types) — all 34 term type values with examples
 - [Concept Model: Sources](/model/sources) — source status and provenance tracking
 - [Concept Model: Relationships](/model/relationships) — homograph and false friend relationships
 - [Standards Compliance Overview](/reference/standards)

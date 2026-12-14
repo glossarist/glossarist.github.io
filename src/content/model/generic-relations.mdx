@@ -5,7 +5,7 @@ description: "GenericHyperedge — the generalization (genus/species) specializa
 
 # Generic Relations
 
-`GenericHyperedge` is the generalization specialization of [`Hyperedge`](/model/hyperedges) — one comprehensive concept (the **genus**) decomposed into two or more specific concepts (the **species**) which together constitute a decomposition by some criterion of subdivision. Implements [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.4.1 (generic concept systems) and §5.5.4.2.1 (generic relations and delimiting characteristics).
+`GenericHyperedge` is the generalization specialization of [`Hyperedge`](/model/hyperedges) — one comprehensive concept (the **genus**) decomposed into two or more specific concepts (the **species**) which together constitute a decomposition by some criterion of subdivision. Implements [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.4.1 (generic concept systems) and §5.5.4.2.1 (generic relations and delimiting characteristics).
 
 This page covers what's **unique** to generic rakes. The shared model — MECE member multiplicity, criterion of subdivision, per-file storage, ExternalConcept as comprehensive — lives on the [Hyperedges](/model/hyperedges) page.
 
@@ -42,7 +42,7 @@ ISO 704:2022 requires every species to carry at least one **delimiting character
 | optomechanical mouse | detecting movement by means of rollers and light sensors |
 | optical mouse | detecting movement by means of light sensors |
 
-Unlike [partitive rakes](/model/partitive-relations#delimiting-parts-iso-7042022-§55422), where `is_delimiting` is a boolean flag on `PartitiveMember` (some parts delimit, others don't), every `GenericMember` carries its delimiting characteristic **as data**: a required `delimitingCharacteristic: LocalizedString` field holding the actual text. This is the intension-difference between the species and its coordinate siblings — without it, the rake is just a list of narrower concepts, not a coordinated decomposition.
+Unlike [partitive rakes](/model/partitive-relations#delimiting-parts-iso-7042022-55422), where `is_delimiting` is a boolean flag on `PartitiveMember` (some parts delimit, others don't), every `GenericMember` carries its delimiting characteristic **as data**: a required localized-string field holding the actual text. The canonical JSON Schema names this field `characteristic`; `glossarist-js`'s `GenericMember` class models it as the `delimitingCharacteristic` property. This is the intension-difference between the species and its coordinate siblings — without it, the rake is just a list of narrower concepts, not a coordinated decomposition.
 
 `glossarist-js` enforces `delimitingCharacteristic`'s presence and non-emptiness at construction time on every `GenericMember`.
 
@@ -82,11 +82,11 @@ status: valid
 comprehensive: { source: EXAMPLE, id: computer-mouse }
 members:
   - ref: { source: EXAMPLE, id: mechanical-mouse }
-    delimitingCharacteristic: { eng: detecting movement by means of rollers }
+    characteristic: { eng: detecting movement by means of rollers }
   - ref: { source: EXAMPLE, id: optomechanical-mouse }
-    delimitingCharacteristic: { eng: detecting movement by means of rollers and light sensors }
+    characteristic: { eng: detecting movement by means of rollers and light sensors }
   - ref: { source: EXAMPLE, id: optical-mouse }
-    delimitingCharacteristic: { eng: detecting movement by means of light sensors }
+    characteristic: { eng: detecting movement by means of light sensors }
 completeness: complete
 criterion: { eng: by movement detection }
 sources:
@@ -106,9 +106,9 @@ status: valid
 comprehensive: { source: EXAMPLE, id: computer-mouse }
 members:
   - ref: { source: EXAMPLE, id: wired-mouse }
-    delimitingCharacteristic: { eng: using a corded electrical connection }
+    characteristic: { eng: using a corded electrical connection }
   - ref: { source: EXAMPLE, id: wireless-mouse }
-    delimitingCharacteristic: { eng: using a cordless light or sound connection }
+    characteristic: { eng: using a cordless light or sound connection }
 completeness: complete
 criterion: { eng: by computer connection }
 sources:
@@ -132,11 +132,11 @@ comprehensive:
   id: "5.1"
 members:
   - ref: { source: VIML, id: "5.13" }
-    delimitingCharacteristic: { eng: material sufficiently homogeneous and stable for a certified property }
+    characteristic: { eng: material sufficiently homogeneous and stable for a certified property }
   - ref: { source: VIML, id: "3.2" }
-    delimitingCharacteristic: { eng: assembly of measuring instruments and auxiliary apparatus }
+    characteristic: { eng: assembly of measuring instruments and auxiliary apparatus }
   - ref: { source: VIML, id: "3.6" }
-    delimitingCharacteristic: { eng: device that reproduces a given quantity value during use }
+    characteristic: { eng: device that reproduces a given quantity value during use }
 completeness: complete
 criterion:
   eng: by realization medium
@@ -226,4 +226,4 @@ The split between `is_delimiting` (on `PartitiveMember`) and `delimitingCharacte
 - [Partitive Relations](/model/partitive-relations) — whole/part specialization
 - [Relationships](/model/relationships) — binary typed edges (`broader_generic`, `narrower_generic`, etc.)
 - [Concepts](/model/concepts) — ManagedConcept, LocalizedConcept, ExternalConcept
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.4.1, §5.5.4.2.1, §5.6.3 — generic concept systems, generic relations, multidimensionality
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.4.1, §5.5.4.2.1, §5.6.3 — generic concept systems, generic relations, multidimensionality

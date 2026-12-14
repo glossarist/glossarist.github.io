@@ -86,8 +86,9 @@ Distinguishes full_form / abbreviation / acronym / initialism / clipped_term / s
 ```yaml
 terms:
   - designation: H₂SO₄
-    type: formula
+    type: expression
     normative_status: preferred
+    term_type: formula
   - designation: sulfuric acid
     type: expression
     normative_status: preferred
@@ -98,7 +99,7 @@ terms:
     term_type: variant
 ```
 
-### `grammar` (part_of_speech, gender, number)
+### `grammar_info` (part_of_speech, gender, number)
 
 Supports §7.6.2.6 (linguistic correctness):
 
@@ -106,26 +107,33 @@ Supports §7.6.2.6 (linguistic correctness):
 terms:
   - designation: entité géographique
     type: expression
-    grammar:
+    grammar_info:
       part_of_speech: noun
       gender: feminine
       number: singular
 ```
 
-### `dates` (designation lifecycle)
+### Concept lifecycle dating (§7.6.2.3)
 
-Supports §7.6.2.3 (appropriateness — established usage) by tracking when a designation was accepted or deprecated:
+Supports appropriateness (established usage) by tracking when a designation was accepted or superseded. Lifecycle dates live on the concept (or its per-language localization), not on individual designations:
 
 ```yaml
-terms:
-  - designation: sulphuric acid
-    normative_status: deprecated
-    dates:
-      - type: accepted
-        date: "1800-01-01"
-      - type: deprecated
-        date: "1990-01-01"
-        source: "IUPAC spelling standardization"
+eng:
+  dates:
+    - type: accepted
+      date: "1800-01-01"
+      event_description: "sulphuric acid in established use"
+    - type: amended
+      date: "1990-01-01"
+      event_description: "IUPAC spelling standardization to 'sulfur'"
+  terms:
+    - designation: sulfuric acid
+      type: expression
+      normative_status: preferred
+    - designation: sulphuric acid
+      type: expression
+      normative_status: deprecated
+      term_type: variant
 ```
 
 ### `sources` (provenance)
@@ -147,9 +155,9 @@ terms:
 Glossarist does NOT auto-enforce term-formation principles. The principles are reviewer guidance — they require human judgment about transparency, consistency, etc. What IS validated:
 
 - `term_type` values are in the ISO 12620 enumeration
-- `grammar` values are in the language-appropriate taxonomy
+- `grammar_info` values are in the language-appropriate taxonomy
 - `designation` text is non-empty
-- `normative_status` is one of preferred / admitted / deprecated
+- `normative_status` is one of preferred / admitted / deprecated / superseded
 - Exactly one preferred term per language is recommended (warning if > 1)
 
 For an authoring workflow that surfaces these principles during review, see [the Validator Playground](/playground/validators) — the *designation-shape* rule flags missing fields and unknown types.
@@ -159,5 +167,5 @@ For an authoring workflow that surfaces these principles during review, see [the
 - [Designations](/model/designations) — the data model for terms
 - [Term Types](/model/term-types) — the ISO 12620 enumeration
 - [Definitions](/model/definitions) — what terms point at
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §7.6 — the authoritative reference (and Annex B for English term-formation methods)
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §7.6 — the authoritative reference (and Annex B for English term-formation methods)
 - [ISO 12620](https://www.iso.org/standard/37244.html) §A.2.1 — term type data categories

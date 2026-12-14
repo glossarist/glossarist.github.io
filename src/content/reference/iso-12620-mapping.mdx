@@ -24,13 +24,13 @@ ISO 12620 organizes data categories into three major groups subdivided into ten 
 | ISO 12620 | Glossarist | Notes |
 |-----------|-----------|-------|
 | term type (`A.2.1`) | `Designation.term_type` | Full enumeration in [Term Types](/model/term-types) |
-| part of speech (`A.2.2.x`) | `Designation.grammar.part_of_speech` | |
-| grammatical gender (`A.2.2.x`) | `Designation.grammar.gender` | |
-| grammatical number (`A.2.2.x`) | `Designation.grammar.number` | |
+| part of speech (`A.2.2.x`) | `Designation.grammar_info.part_of_speech` | |
+| grammatical gender (`A.2.2.x`) | `Designation.grammar_info.gender` | |
+| grammatical number (`A.2.2.x`) | `Designation.grammar_info.number` | |
 | geographical usage (`A.2.2.x`) | `Designation.geographical_area` | ISO 3166 country code |
 | pronunciation (`A.2.2.x`) | `Designation.pronunciation` | IPA notation |
 | normative status (`A.2.2.x`) | `Designation.normative_status` | preferred / admitted / deprecated |
-| administrative status (`A.2.2.x`) | `Designation.entry_status` | |
+| administrative status (`A.2.2.x`) | `LocalizedConcept.entry_status` | |
 | processibility (`A.2.2.x`) | (not modeled) | — |
 | etymology (`A.2.2.x`) | (not modeled) | — |
 | equivalency (`A.2.2.x`) | (use cross-dataset `related.ref`) | — |
@@ -60,11 +60,11 @@ ISO 12620 organizes data categories into three major groups subdivided into ten 
 | ISO 12620 | Glossarist | Notes |
 |-----------|-----------|-------|
 | definition (`A.5.1`) | `LocalizedConcept.definition[]` | See [Definitions](/model/definitions) for the four-type discriminator |
-| context (`A.5.2`) | `LocalizedConcept.examples[]` with `kind: context` | ISO 704:2022 §6.6.2 contexts |
+| context (`A.5.2`) | `LocalizedConcept.examples[]` | ISO 704:2022 §6.6.2 contexts are stored as cited examples with sources |
 | definition type (`A.5.1.1`) | `DetailedDefinition.type` | `intensional` / `extensional` / `partitive` / `translated` |
 | example (`A.5.3`) | `LocalizedConcept.examples[]` | |
-| explanation (`A.5.4`) | `LocalizedConcept.notes[]` with `kind: explanation` | ISO 704:2022 §6.6.4 |
-| encyclopaedic information (`A.5.5`) | `LocalizedConcept.notes[]` with `kind: encyclopaedic` | ISO 704:2022 §6.6.3 |
+| explanation (`A.5.4`) | `LocalizedConcept.notes[]` | ISO 704:2022 §6.6.4 — simpler paraphrase carried as a note |
+| encyclopaedic information (`A.5.5`) | `LocalizedConcept.notes[]` | ISO 704:2022 §6.6.3 — non-delimiting background carried as a note |
 
 ### A.6 — concept relation
 
@@ -75,8 +75,8 @@ ISO 12620 organizes data categories into three major groups subdivided into ten 
 | broader_generic / narrower_generic | `related: { type: broader_generic }` | ISO 25964 BTG/NTG |
 | broader_partitive / narrower_partitive | `related: { type: broader_partitive }` | ISO 25964 BTP/NTP |
 | broader_instantial / narrower_instantial | `related: { type: broader_instantial }` | ISO 25964 BTI/NTI |
-| sequential (`A.6.x`) | `related: { type: sequentially_related_concept }` | |
-| associative (other) | `related: { type: see \| compare \| related_concept \| ... }` | Full 52-type enumeration in [Relationships](/model/relationships) |
+| sequential (`A.6.x`) | `related: { type: sequentially_related }` | |
+| associative (other) | `related: { type: see \| compare \| related_concept \| ... }` | Full enumeration in [Relationships](/model/relationships) |
 | **n-ary generic rake** | `GenericHyperedge` (per-file at `relations/<id>/`) | ISO 704:2022 §5.5.4.2.1 — see [Generic Relations](/model/generic-relations) |
 | **n-ary partitive rake** | `PartitiveHyperedge` (per-file at `relations/<id>/`) | ISO 704:2022 §5.5.4.3 — see [Partitive Relations](/model/partitive-relations) |
 
@@ -96,8 +96,8 @@ ISO 12620:1999 only modeled binary concept relations. The n-ary rake category wa
 | ISO 12620 | Glossarist | Notes |
 |-----------|-----------|-------|
 | note (`A.8.1`) | `LocalizedConcept.notes[]` | |
-| note (on term) | `Designation.notes[]` | |
-| note (on definition) | `DetailedDefinition.notes[]` | |
+| note (on term) | `Designation.usage_info` | Closest equivalent — free-text usage note attached to the designation |
+| note (on definition) | (not modeled; scoped `DetailedDefinition.examples[]` is) | |
 | annotation | `LocalizedConcept.annotations[]` | Distinct from `notes` — editorial vs reader-facing |
 
 ## Administrative data categories
@@ -113,15 +113,15 @@ ISO 12620:1999 only modeled binary concept relations. The n-ary rake category wa
 
 | ISO 12620 | Glossarist | Notes |
 |-----------|-----------|-------|
-| origination (`A.10.1`) | `ConceptSource` with `type: original` | See [Sources](/model/sources) |
-| origination date | `ConceptSource.date` | |
-| modification (`A.10.2`) | `ConceptSource` with `type: modification` | |
-| modification date | `ConceptSource.date` | |
-| confirmation (`A.10.3`) | `ConceptSource` with `type: confirmation` | |
+| origination (`A.10.1`) | `ConceptSource` with `type: authoritative` | See [Sources](/model/sources) |
+| origination date | `ManagedConcept.dates[]` (`type: accepted`) | |
+| modification (`A.10.2`) | `ConceptSource.modification` (free text) | |
+| modification date | `ManagedConcept.dates[]` (`type: amended`) | |
+| confirmation (`A.10.3`) | `ManagedConcept.dates[]` (`type: review` / `review_decision`) | |
 | source (`A.10.4`) | `ConceptSource` with `type: authoritative \| lineage` | |
 | status (`A.10.5`) | `ManagedConcept.status` (concept-level) + `LocalizedConcept.entry_status` (per-language) | |
 | `valid` / `retired` / `superseded` | `conceptStatus` taxonomy | |
-| subjection (`A.10.6`) | `ManagedConcept.dates[]` | Governance events with type, date, source |
+| subjection (`A.10.6`) | `ManagedConcept.dates[]` | Governance events with `type`, `date`, `event_description` |
 | entry identifier | `ManagedConcept.identifier` (also `termid` in YAML) | |
 | external database reference (`A.10.7`) | `ManagedConcept.uri` | URN-based |
 
@@ -132,11 +132,10 @@ ISO 12620 Annex B (informative) lists bibliographic data categories derived from
 | ISO 12620 / ISO 12083 | Glossarist |
 |-----------------------|-----------|
 | `<citation>` | `ConceptSource.origin.ref` |
-| `<title>` | `ConceptSource.origin.title` |
-| `<author>` | `ConceptSource.origin.author` |
-| `<date>` | `ConceptSource.date` |
+| `<title>` / `<author>` | carried in the bibliographic record; verbatim text preserved via `ConceptSource.origin.original` |
+| `<date>` | `ManagedConcept.dates[]` (`type: accepted`) |
 | `<pages>` | `ConceptSource.origin.locality.reference_from/to` |
-| `<type>` | `ConceptSource.type` (authoritative / lineage / modification / ...) |
+| `<type>` | `ConceptSource.type` (`authoritative` / `lineage`) |
 
 ## Term-type enumeration (the most direct ISO 12620 ↔ Glossarist mapping)
 
@@ -181,4 +180,4 @@ These additions are documented on the relevant model pages and don't break ISO 1
 - [Concepts](/model/concepts) — `ManagedConcept` / `LocalizedConcept` / `Designation` model
 - [Sources](/model/sources) — `ConceptSource` model (administrative + bibliographic)
 - [ISO 12620:1999](https://www.iso.org/standard/37244.html) — the authoritative reference
-- [ISO 30042](https://www.iso.org/standard/40362.html) — TBX format, which ISO 12620 was designed for
+- [ISO 30042](https://www.iso.org/standard/62510.html) — TBX format, which ISO 12620 was designed for

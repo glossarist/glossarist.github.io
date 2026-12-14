@@ -1,20 +1,21 @@
 ---
 title: Hyperedges
-description: "ISO 704:2022 n-ary concept relations — partitive (whole/part) and generalization (genus/species) hyperedges with MECE member multiplicity, criterion of subdivision, and per-file storage."
+description: "ISO 704:2022 §5.5.4–5.5.5 n-ary concept relations — partitive (whole/part), generic (genus/species), and sequential (ordered) hyperedges with MECE member multiplicity, criterion of subdivision, and per-file storage."
 ---
 
 # Hyperedges
 
-A **hyperedge** is Glossarist's model for [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.4 n-ary concept relations — the rake or bracket diagrams that appear in terminology source materials when one comprehensive concept is decomposed into multiple coordinate concepts.
+A **hyperedge** is Glossarist's model for [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.4–5.5.5 n-ary concept relations — the rake, bracket, or sequence diagrams that appear in terminology source materials when one comprehensive concept is decomposed into multiple coordinate concepts.
 
-Glossarist supports two kinds:
+Glossarist supports three kinds:
 
 | Type | ISO 704 § | Comprehensive means | Members are |
 |------|----------|---------------------|-------------|
-| `PartitiveHyperedge` | §5.5.4.3 | the **whole** | **parts** that fitted together constitute the whole |
-| `GenericHyperedge` | §5.5.4.1 | the **genus** | **species** that share the genus |
+| [`PartitiveHyperedge`](/model/partitive-relations) | §5.5.4.3 | the **whole** | **parts** that fitted together constitute the whole |
+| [`GenericHyperedge`](/model/generic-relations) | §5.5.4.1 | the **genus** | **species** that share the genus |
+| [`SequentialHyperedge`](/model/sequential-relations) | §5.5.5 | the **sequence/process** | **ordered stages** (temporal, causal, spatial, or developmental) |
 
-Both share the same wire shape, the same MECE member dimensions, and the same validators. They differ only in semantic interpretation of `comprehensive` and `members`.
+All three share the same wire shape, the same MECE member dimensions, and the same validators. They differ only in semantic interpretation of `comprehensive` and `members` (and member array order is significant for `SequentialHyperedge`).
 
 ## How they look
 
@@ -97,7 +98,7 @@ These three axes are **independent** — every combination is valid or explicitl
 
 The third axis (`is_delimiting`) is modeled differently per leaf class:
 - `PartitiveMember` carries `is_delimiting: boolean` (some parts delimit; ISO 704 §5.5.4.2.2)
-- `GenericMember` carries `delimitingCharacteristic: LocalizedString` (every species has one; ISO 704 §5.5.4.2.1)
+- `GenericMember` carries `characteristic: LocalizedString` (every species has one; ISO 704 §5.5.4.2.1)
 - `HyperedgeMember` (abstract base) carries only `presence` × `count` — the shared MECE pair
 
 ### The 5 valid + 1 invalid combinations
@@ -227,18 +228,18 @@ PartitiveMember extends HyperedgeMember
   +is_delimiting: Boolean [0..1]              # ISO 704 §5.5.4.2.2 delimiting part (default: false)
 
 GenericMember extends HyperedgeMember
-  +delimitingCharacteristic: LocalizedString [1]  # REQUIRED — ISO 704 §5.5.4.2.1 intension difference
+  +characteristic: LocalizedString [1]  # REQUIRED — ISO 704 §5.5.4.2.1 intension difference
 ```
 
 The split is deliberate:
 
 - **`HyperedgeMember` carries only the shared MECE pair (`presence` × `count`).** These are the dimensions every n-ary member has regardless of hyperedge type.
 - **`PartitiveMember` adds `is_delimiting: boolean`** — a partitive-specific flag (ISO 704 §5.5.4.2.2) marking parts that behave like delimiting characteristics. Not all parts delimit, so the flag carries real information; rendered as the bold 3x-width line in source diagrams.
-- **`GenericMember` adds `delimitingCharacteristic: LocalizedString` (required)** — per ISO 704 §5.5.4.2.1, every species carries at least one delimiting characteristic (the intension-difference from coordinate concepts). Generic members don't get a boolean flag — they get the *text itself*, because the text is the data.
+- **`GenericMember` adds `characteristic: LocalizedString` (required; glossarist-js class property: `delimitingCharacteristic`)** — per ISO 704 §5.5.4.2.1, every species carries at least one delimiting characteristic (the intension-difference from coordinate concepts). Generic members don't get a boolean flag — they get the *text itself*, because the text is the data.
 
 Construction-time validation in `glossarist-js` enforces `delimitingCharacteristic`'s presence and non-emptiness on every `GenericMember`.
 
-`PartitiveHyperedge`, `GenericHyperedge`, `PartitiveMember`, `GenericMember` are thin leaf classes that inherit the shared shape. Adding a fourth n-ary type later (e.g. `SequentialHyperedge` for ISO 12620 sequential concept systems) is one class addition — no validator or schema refactor.
+`PartitiveHyperedge`, `GenericHyperedge`, `SequentialHyperedge`, and their member classes are thin leaf classes that inherit the shared shape. See [Sequential Relations](/model/sequential-relations) for ordered temporal/spatial/causal/developmental sequences.
 
 ## Wire format
 
@@ -252,13 +253,13 @@ comprehensive:
   id: "5.1"
 members:
   - ref: { source: VIML, id: "5.13" }
-    delimitingCharacteristic:
+    characteristic:
       eng: material sufficiently homogeneous and stable for a certified property
   - ref: { source: VIML, id: "3.2" }
-    delimitingCharacteristic:
+    characteristic:
       eng: assembly of measuring instruments and auxiliary apparatus
   - ref: { source: VIML, id: "3.6" }
-    delimitingCharacteristic:
+    characteristic:
       eng: device that reproduces a given quantity value during use
 completeness: complete
 criterion:
@@ -271,14 +272,26 @@ sources:
       locality: { type: figure, reference_from: "5.1/Fig.1" }
 ```
 
-The `type` field discriminates between `partitive_relation` and `generic_relation` on the wire.
+The `type` field discriminates between `partitive_relation`, `generic_relation`, and `sequential_relation` on the wire.
 
 ::: info
+
 **Wire name vs. class name.** The discriminator on the wire is
-`partitive_relation` / `generic_relation` (retained for backward-compatibility
-with the JSON Schema identifier). The in-code class name is
-`PartitiveHyperedge` / `GenericHyperedge`. Same shape, two names — one for
-the wire, one for the code.
+`partitive_relation` / `generic_relation` / `sequential_relation` (retained for
+backward-compatibility with the JSON Schema identifier). The in-code class name is
+`PartitiveHyperedge` / `GenericHyperedge` / `SequentialHyperedge`. Same shape,
+two names — one for the wire, one for the code.
+
+:::
+
+::: info
+
+**Generic-member characteristic naming.** The canonical JSON Schema
+(`relation.yaml`) names the generic-member field `characteristic`;
+`glossarist-js`'s `GenericMember` class models the same data as the
+`delimitingCharacteristic` property. YAML authoring should use the schema name
+`characteristic`.
+
 :::
 
 ## When to use a hyperedge vs. a binary edge
@@ -306,8 +319,9 @@ Shared logic lives in `NaryCoherence` — single source of truth across both hyp
 ## See also
 
 - [Concepts](/model/concepts) — ManagedConcept, LocalizedConcept, ExternalConcept
+- [Sequential Relations](/model/sequential-relations) — ordered n-ary relations
 - [Relationships](/model/relationships) — binary typed edges
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) — Terminology work — Principles and methods
-- [ISO 12620](https://www.iso.org/standard/56034.html) — Terminology and other content resources
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) — Terminology work — Principles and methods
+- [ISO 12620-1:2022](https://www.iso.org/standard/79078.html) — Management of terminology resources — Data category specifications
 - [Relations-as-files design](https://github.com/glossarist/concept-model/blob/main/docs/design/relations-as-files.md)
 - [Abstract n-ary relation design](https://github.com/glossarist/concept-model/blob/main/docs/design/abstract-nary-relation.md)

@@ -138,16 +138,25 @@ describe('404 page', () => {
 
 describe('admonition rendering (rehype plugin)', () => {
   it('renders ::: info as <div class="custom-block info"> with title', () => {
-    const html = readBuilt('dist/docs/software/desktop/ui/panels/language/index.html')
+    // hyperedges.mdx carries ::: info callouts (wire-name notes); the
+    // language.mdx fixture was retired when its stale "next version"
+    // admonition was removed.
+    const html = readBuilt('dist/model/hyperedges/index.html')
     expect(html).toContain('class="custom-block info"')
     expect(html).toContain('class="custom-block-title"')
     expect(html).toContain('INFO')
   })
 
-  it('does not leave literal ::: markers visible', () => {
-    const html = readBuilt('dist/docs/software/desktop/ui/panels/language/index.html')
-    // After the plugin runs, no paragraph should contain ":::" as text
-    expect(html).not.toMatch(/<p>[^<]*:::[^<]*<\/p>/)
+  it('does not leave literal ::: markers visible on any built page', () => {
+    const distDir = join(root, 'dist')
+    const htmlFiles = readdirSync(distDir, { recursive: true })
+      .filter(p => String(p).endsWith('.html'))
+    const leaks: string[] = []
+    for (const file of htmlFiles) {
+      const html = readFileSync(join(distDir, file as string), 'utf-8')
+      if (/<p>[^<]*:::/.test(html)) leaks.push(String(file))
+    }
+    expect(leaks).toEqual([])
   })
 })
 

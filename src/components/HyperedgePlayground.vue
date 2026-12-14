@@ -53,18 +53,19 @@ criterion: { eng: measurement result composition }
     id: 'generic-multidim',
     label: 'Generic — computer mouse (2 criteria)',
     yaml: `# Generic hyperedge: ISO 704 §5.5.4.2.1 canonical example.
-# Each species carries its delimitingCharacteristic as data.
+# Each species carries its delimiting characteristic as data.
+# Schema field: characteristic (glossarist-js class property: delimitingCharacteristic)
 $id: example-computer-mouse/by-movement-detection
 type: generic_relation
 status: valid
 comprehensive: { source: EXAMPLE, id: computer-mouse }
 members:
   - ref: { source: EXAMPLE, id: mechanical-mouse }
-    delimitingCharacteristic: { eng: detecting movement by rollers }
+    characteristic: { eng: detecting movement by rollers }
   - ref: { source: EXAMPLE, id: optomechanical-mouse }
-    delimitingCharacteristic: { eng: detecting movement by rollers and light sensors }
+    characteristic: { eng: detecting movement by rollers and light sensors }
   - ref: { source: EXAMPLE, id: optical-mouse }
-    delimitingCharacteristic: { eng: detecting movement by light sensors }
+    characteristic: { eng: detecting movement by light sensors }
 completeness: complete
 criterion: { eng: by movement detection }
 `,
@@ -104,6 +105,7 @@ interface ParsedMember {
   presence: 'required' | 'optional'
   count: 'exactly_one' | 'at_least_one' | 'multiple'
   is_delimiting?: boolean
+  characteristic?: Record<string, string>
   delimitingCharacteristic?: Record<string, string>
 }
 
@@ -165,10 +167,10 @@ const parsed = vueComputed<{ edge: ParsedHyperedge | null; issues: ValidationIss
           message: `members[${i}]: invalid MECE combo (optional + at_least_one) — collapses to optional + multiple`,
         })
       }
-      if (type === 'generic_relation' && !m.delimitingCharacteristic) {
+      if (type === 'generic_relation' && !m.characteristic && !m.delimitingCharacteristic) {
         issues.push({
           level: 'error',
-          message: `members[${i}]: GenericMember requires delimitingCharacteristic per ISO 704 §5.5.4.2.1`,
+          message: `members[${i}]: GenericMember requires characteristic (delimitingCharacteristic) per ISO 704 §5.5.4.2.1`,
         })
       }
       if (m.is_delimiting && presence === 'optional') {

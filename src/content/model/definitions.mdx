@@ -25,7 +25,7 @@ When `type` is omitted, the definition is treated as `intensional` — no migrat
 The default and preferred form. An intensional definition **begins by stating the immediate (closest) superordinate concept, followed by the delimiting characteristic(s)**.
 
 ```yaml
-definitions:
+definition:
   - type: intensional
     content: >
       A pointing device that detects movement by means of rollers
@@ -43,7 +43,7 @@ ISO 704 §6.4.3 lays down ten writing rules. The load-bearing ones for Glossaris
 | §6.4.3.1 | State essential characteristics only — no encyclopaedic detail |
 | §6.4.3.2 | Define exactly one concept — no hidden definitions |
 | §6.4.3.3 | Describe the concept, not the words in the designation |
-| §6.4.3.4 | Don't include characteristics that belong to the generic superordinate (genus already carries them — see [inheritance principle](/model/generic-relations#inheritance-principle-iso-7042022-§55421)) |
+| §6.4.3.4 | Don't include characteristics that belong to the generic superordinate (genus already carries them — see [inheritance principle](/model/generic-relations#inheritance-principle-iso-7042022-55421-note-1)) |
 | §6.4.3.5 | Generic-relation definitions name the genus + delimiting characteristic |
 | §6.4.3.6 | Partitive-relation definitions describe one level only (no recursive "a has part b, b is part of a") |
 
@@ -56,7 +56,7 @@ Enumerate the immediate subordinate concepts. ISO 704 is strict: extensional def
 3. Each subordinate is clarified by its own intensional definition OR is well-known
 
 ```yaml
-definitions:
+definition:
   - type: extensional
     content: >
       A pointing device category comprising mechanical mice,
@@ -67,18 +67,15 @@ If any of the three conditions fails, write an intensional definition instead.
 
 ## Partitive definitions
 
-List the parts that constitute the whole. Often paired with a `PartitiveHyperedge` — the definition summarizes the rake for the entry's narrative, the hyperedge carries the structured per-part data.
+List the parts that constitute the whole. Often paired with a per-file `PartitiveHyperedge` under `relations/<comprehensive-id>/<slug>.yaml` — the definition summarizes the rake for the entry's narrative, while the hyperedge file carries the structured per-part data (see [Partitive Relations](/model/partitive-relations)).
 
 ```yaml
-definitions:
+definition:
   - type: partitive
     content: >
       Composed of a mouse ball, two rollers (x-axis, y-axis),
       an infrared emitter, an infrared sensor, a circuit board,
       a mouse button, and (optionally) a mouse wheel.
-
-partitive_relations:
-  # See /model/partitive-relations for the structured rake
 ```
 
 ## Translated definitions (Glossarist extension)
@@ -86,12 +83,14 @@ partitive_relations:
 Marks a definition that has been translated from another language's definition rather than authored natively. Useful for tracking provenance in multi-language datasets where the original meaning must be preserved across translation.
 
 ```yaml
-definitions:
+definition:
   - type: translated
     content: "A measurement result is composed of a measured quantity value and a measurement uncertainty."
-    authoritative_source:
-      ref: { source: VIM, id: "112-02-09" }
-      lineage: "translated from eng → fra by AFNOR, 2024-03-12"
+    sources:
+      - type: lineage
+        origin:
+          ref: { source: VIM, id: "2.9" }
+        modification: "translated from eng → fra"
 ```
 
 ## Deficient definitions to avoid (§6.5)
@@ -155,12 +154,12 @@ Glossarist does not (yet) auto-detect circular or inaccurate definitions — the
 - `content` must be non-empty
 - `sources`, when present, must follow the [ConceptSource](/model/sources) shape
 
-Future validator work: detect inner-circle circularity (designation repeated as the definition's opening phrase); flag negative patterns ("not", "without") for reviewer attention; flag extensional definitions whose enumerated count doesn't match the corresponding `*Hyperedge` member count.
+The `check-definition-rules` validator in `glossarist-ruby` also warns on inner-circle repetition, negative openings, and extensional definitions whose count diverges from the corresponding hyperedge.
 
 ## See also
 
 - [Concepts](/model/concepts) — `LocalizedConcept.definition` field
 - [Concept System Types](/model/concept-system-types) — how definitions fit into the larger concept system
 - [Sources](/model/sources) — `ConceptSource` for definition provenance
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §6 — writing and validating definitions
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §6 — writing and validating definitions
 - [ISO 10241-1](https://www.iso.org/standard/40362.html) §6.4 — definition data category requirements

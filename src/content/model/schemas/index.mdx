@@ -10,7 +10,7 @@ Glossarist concept data is stored as YAML files validated against [JSON Schema](
 The concept model has two major schema versions:
 
 - **V2** — Original format, with concepts and localized concepts in separate directories
-- **V3** — Current format, with all localizations in a single file per concept, extended designation types, and a formally defined OWL ontology with SHACL shapes for validation
+- **V3** — Current format: a concept header document plus its localized concepts (accepted on disk as two documents or grouped into a single file), extended designation types, and a formally defined OWL ontology with SHACL shapes for validation
 
 Both formats are supported by [glossarist-ruby](/docs/software/glossarist-ruby) and [glossarist-js](/docs/software/glossarist-js) for reading and writing.
 
@@ -32,7 +32,7 @@ Each schema feature is demonstrated with standalone YAML examples in the concept
 | 03 | Pronunciation | IPA, Hepburn romanization, script cascade |
 | 04 | Definition, notes, examples | DetailedDefinition with per-item sources |
 | 05 | Domains | Classification and subject area references |
-| 06 | Relationships | All 52 typed semantic relationship types |
+| 06 | Relationships | Typed semantic relationship types across ISO 10241-1, ISO 19135, ISO 25964, SKOS, and ISO 12620 |
 | 07 | Sources & citations | All 10 source statuses, locality, custom locality |
 | 08 | Multi-language | Four scripts (Latn, Arab, Hani, Cyrl) in one concept |
 | 09 | Non-verbal representations | Images, tables, formulas |
@@ -47,3 +47,5 @@ Each schema feature is demonstrated with standalone YAML examples in the concept
 
 - [V3 examples (GitHub)](https://github.com/glossarist/concept-model/tree/main/schemas/v3/examples)
 - [V2 examples (GitHub)](https://github.com/glossarist/concept-model/tree/main/schemas/v2/examples)
+
+The concept-model repository carries further examples (18–51) covering hierarchical sections, non-verbal entities, partitive/generic/sequential relation files, units, and individual concepts.
