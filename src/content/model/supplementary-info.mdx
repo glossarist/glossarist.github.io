@@ -11,14 +11,16 @@ Use these fields when a definition alone is insufficient. Especially common in a
 
 ## The six categories
 
+Glossarist distinguishes examples from notes structurally (as separate fields with `sources`); the ISO §6.6 sub-kinds are an editorial distinction carried by the entry's content and cited sources rather than a schema field:
+
 | ISO 704 §6.6 | Glossarist field | When to use |
 |--------------|------------------|-------------|
-| §6.6.2 Context | `LocalizedConcept.examples[]` with `kind: context` | Cited text that lets readers infer the concept by implication |
-| §6.6.3 Encyclopaedic description | `LocalizedConcept.notes[]` with `kind: encyclopaedic` | Detail beyond essential characteristics — non-delimiting info |
-| §6.6.4 Explanation | `LocalizedConcept.notes[]` with `kind: explanation` | Paraphrase in simpler/different words |
+| §6.6.2 Context | `LocalizedConcept.examples[]` (cited, with `sources`) | Cited text that lets readers infer the concept by implication |
+| §6.6.3 Encyclopaedic description | `LocalizedConcept.notes[]` | Detail beyond essential characteristics — non-delimiting info |
+| §6.6.4 Explanation | `LocalizedConcept.notes[]` | Paraphrase in simpler/different words |
 | §6.6.5 Note | `LocalizedConcept.notes[]` | Non-essential characteristics or optional parts |
 | §6.6.6 Example | `LocalizedConcept.examples[]` | Specific object instantiating the concept |
-| §6.6.7 Other description | `LocalizedConcept.notes[]` with `kind: other` | Historical, cultural, or usage commentary |
+| §6.6.7 Other description | `LocalizedConcept.notes[]` | Historical, cultural, or usage commentary |
 
 ## Contexts (§6.6.2)
 
@@ -35,8 +37,7 @@ localizations:
     definition:
       - content: "A wrench used to apply a measured torque..."
     examples:
-      - kind: context
-        content: "Use a torque wrench to tighten the bolts to 25 N·m per the manufacturer's specification."
+      - content: "Use a torque wrench to tighten the bolts to 25 N·m per the manufacturer's specification."
         sources:
           - type: authoritative
             origin: "ISO 6789-1:2017, §6.2"
@@ -54,8 +55,7 @@ An **encyclopaedic description** provides detail beyond the essential characteri
 localizations:
   eng:
     notes:
-      - kind: encyclopaedic
-        content: "Penguins are found in the Southern Hemisphere, with the exception of the Galápagos penguin which lives near the equator."
+      - content: "Penguins are found in the Southern Hemisphere, with the exception of the Galápagos penguin which lives near the equator."
 ```
 
 ## Explanations (§6.6.4)
@@ -68,8 +68,7 @@ localizations:
     definition:
       - content: "Pointing device that detects movement by means of rollers and light sensors..."
     notes:
-      - kind: explanation
-        content: "The computer mouse, named from its shape and size, is a piece of hardware used as a pointing device for onscreen data and for executing functions by clicking its surface."
+      - content: "The computer mouse, named from its shape and size, is a piece of hardware used as a pointing device for onscreen data and for executing functions by clicking its surface."
 ```
 
 ## Notes (§6.6.5)
@@ -85,18 +84,18 @@ localizations:
       - content: "Optical mice are available in wired and wireless options."
 ```
 
-Notes that don't have a `kind` are treated as the default §6.6.5 note.
-
 ## Examples (§6.6.6)
 
-An **example** demonstrates how a concept can be instantiated by a specific object. Shows a possible form of realization at the object level. Can be running text or a graphic illustration.
+An **example** demonstrates how a concept can be instantiated by a specific object. Shows a possible form of realization at the object level. Can be running text, or paired with a [non-verbal representation](/model/non-verbal) (referenced inline via `{{fig:id}}` or attached via `non_verbal_rep`).
 
 ```yaml
 localizations:
   eng:
     examples:
       - content: "ISO 7010 — P004 'Warning: Guarded machinery' instantiates the concept 'single safety sign'."
-        non_verbal: /images/iso-7010-p004.svg
+    non_verbal_rep:
+      - type: image
+        ref: "/images/iso-7010-p004.svg"
 ```
 
 ## Other descriptions (§6.6.7)
@@ -107,8 +106,7 @@ Historical, cultural, or usage commentary. Often cited from existing sources. No
 localizations:
   eng:
     notes:
-      - kind: other
-        content: "The Internet of Things (IoT) has broad use in industry and society today. Various IoT applications and services have adopted techniques that were not possible a few years ago..."
+      - content: "The Internet of Things (IoT) has broad use in industry and society today. Various IoT applications and services have adopted techniques that were not possible a few years ago..."
         sources:
           - type: authoritative
             origin: "ISO/IEC 30141:2018, Introduction"
@@ -131,8 +129,7 @@ ISO 704:2022 §6.7 requires that definitions and supplementary information be ac
 
 ```yaml
 notes:
-  - kind: encyclopaedic
-    content: "..."
+  - content: "..."
     sources:
       - type: authoritative
         origin: "ISO/IEC 30141:2018, Introduction"
@@ -140,10 +137,10 @@ notes:
 
 ## Validator support
 
-Glossarist's `concept-shape` validator checks:
-- `examples[]` entries have `content` (non-empty)
-- `notes[]` entries have `content` (non-empty)
-- `kind` values are in the known enumeration when present
+Glossarist's schema and model validators check:
+- `examples[]` entries have non-empty `content`
+- `notes[]` entries have non-empty `content`
+- `sources[]` entries follow the `ConceptSource` shape when present
 
 What is NOT auto-checked:
 - Whether the cited source actually exists (requires cross-dataset resolution)
@@ -157,5 +154,5 @@ These are reviewer concerns.
 - [Concepts](/model/concepts) — `LocalizedConcept.notes` / `examples` field reference
 - [Sources](/model/sources) — `ConceptSource` for source attribution
 - [Non-verbal Entities](/model/non-verbal) — when figures/formulas replace definitions
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §6.6 + §6.7 — the authoritative reference
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §6.6 + §6.7 — the authoritative reference
 - [ISO 10241-1](https://www.iso.org/standard/40362.html) §6.6 — note and example presentation rules

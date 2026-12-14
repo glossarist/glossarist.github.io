@@ -46,7 +46,7 @@ TBX inherits its designation type system from ISO 12620. Glossarist implements t
 
 <figure>
   <img src="/images/model/Designations.png" alt="UML class diagram of the Glossarist Designation type hierarchy" />
-  <figcaption><strong>Designation type hierarchy.</strong> Five concrete types branch from the abstract Base: expressions, abbreviations, symbols (letter and graphical), prefixes, and suffixes. All inherit normative status, geographical area, language/script/system, pronunciation, sources, term type, and relationship fields.</figcaption>
+  <figcaption><strong>Designation type hierarchy.</strong> Seven concrete types branch from the abstract Base: expressions, abbreviations, symbols (letter and graphical), prefixes, and suffixes. All inherit normative status, geographical area, language/script/system, pronunciation, sources, term type, and relationship fields.</figcaption>
 </figure>
 
 ### Term types
@@ -67,9 +67,9 @@ TBX encodes grammatical metadata (part of speech, gender, number). Glossarist im
 
 | TBX data category | Glossarist field | Values |
 |-------------------|------------------|--------|
-| Part of speech | `grammar_info.part_of_speech` | `noun`, `verb`, `adjective`, `adverb`, `preposition`, `participle`, `other` |
+| Part of speech | `grammar_info.part_of_speech` | `noun`, `verb`, `adj`, `adverb`, `preposition`, `participle` |
 | Grammatical gender | `grammar_info.gender` | `masculine`, `feminine`, `neuter`, `common` |
-| Grammatical number | `grammar_info.number` | `singular`, `dual`, `plural` |
+| Grammatical number | `grammar_info.number` | `singular`, `dual`, `plural`, `mass`, `other_number` |
 
 ### Designation-level relationships
 
@@ -107,11 +107,11 @@ TBX uses the `normativeStatusCode` attribute on term elements. Glossarist maps t
 
 ## TBX export
 
-To export a GCR package as TBX:
+To export a dataset as TBX:
 
 ```bash
 # Using glossarist-ruby
-glossarist convert --input concepts/ --output glossary.tbx --format tbx
+glossarist export path/to/dataset --format tbx -o dist/
 ```
 
 The exported TBX file can then be imported into any TBX-compatible tool (SDL Trados, memoQ, Termium, etc.).
@@ -122,7 +122,7 @@ The exported TBX file can then be imported into any TBX-compatible tool (SDL Tra
 
 - [ISO 12620 — Data Categories](/reference/standards/iso-12620) — the data category registry that defines TBX's vocabulary
 - [ISO 10241-1 — Terminology Entries](/reference/standards/iso-10241-1) — the entry structure TBX encodes
-- [Concept Model: Designations](/model/designations) — the five designation types
-- [Concept Model: Term Types](/model/term-types) — all 24 term type values
-- [Glossarist Ruby](/docs/software/glossarist-ruby) — TBX conversion via the `tbx` gem
+- [Concept Model: Designations](/model/designations) — the seven designation types
+- [Concept Model: Term Types](/model/term-types) — all 34 term type values
+- [Glossarist Ruby](/docs/software/glossarist-ruby) — TBX export built into the gem
 - [Standards Compliance Overview](/reference/standards)

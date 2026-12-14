@@ -21,26 +21,23 @@ An **authoritative source** is the "source of truth" for a terminological entry 
 
 ## Inline citations
 
-Concept sources may declare an `id` so they can be referenced from running text via the cite mention syntax. The concept-browser resolves these mentions to the source's full citation at render time.
+Concept sources may declare an `id` so they can be referenced from running text via the inline mention syntax (`{{bib:id}}` for bibliography entries, or `{{cite:DATASET:ID}}` / `{{cite:urn:...}}` for cross-dataset concept citations — see [Inline Mentions](/model/inline-mentions)). The concept-browser resolves these mentions to the source's full citation at render time.
 
-::: v-pre
 ```yaml
-# In bibliography or per-concept sources
+# In bibliography.yaml or per-concept sources
 sources:
   - id: iso-704
     type: authoritative
     origin:
-      ref: { source: ISO, id: "704", version: "2009" }
+      ref: { source: ISO, id: "704", version: "2022" }
     status: identical
 
-# Elsewhere in a definition or note — use {{cite:id}} inline
+# Elsewhere in a definition or note — reference a bibliography entry with {{bib:id}}
 definition:
   - content: >-
       Concepts are identified by their characteristics
-      (see {{cite:iso-704}} §3.2).
+      (see {{bib:iso-704}} §5.4).
 ```
-
-:::
 
 The same mechanism powers figure mentions via the fig mention syntax (see [Non-verbal entities](/model/non-verbal#inline-figure-mentions)).
 
@@ -60,11 +57,14 @@ The `status` attribute describes the relationship between the entry content and 
 | Status | Description |
 |--------|-------------|
 | `identical` | The content is identical to what appears in the source |
+| `similar` | The content is closely similar to the source |
 | `modified` | The content has been modified from the source |
-| `restyled` | The content has been restyled (e.g. formatting changes) |
-| `context-added` | Additional context has been added to the source content |
+| `restyle` | The content has been restyled (e.g. formatting changes) |
+| `context_added` | Additional context has been added to the source content |
 | `generalisation` | The content is a generalisation of the source content |
 | `specialisation` | The content is a specialisation of the source content |
+| `related` | The content is related to the source without direct derivation |
+| `not_equal` | The content differs substantially from the source |
 | `unspecified` | The relationship to the source is unspecified |
 
 The optional `modification` attribute can provide a description of any change made relative to the cited source.

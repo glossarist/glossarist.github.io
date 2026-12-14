@@ -40,9 +40,9 @@ relations/viml-5-1/
 
 For the full layout, see [Hyperedges — Per-file storage](/model/hyperedges#per-file-storage).
 
-### GenericMember with delimitingCharacteristic
+### GenericMember with delimiting characteristic
 
-Per ISO 704:2022 §5.5.4.2.1, every species carries its **delimiting characteristic** as data:
+Per ISO 704:2022 §5.5.4.2.1, every species carries its **delimiting characteristic** as data (schema field `characteristic`):
 
 ```yaml
 # relations/viml-5-1/by-realization-medium.yaml
@@ -51,11 +51,11 @@ type: generic_relation
 comprehensive: { source: VIML, id: "5.1" }
 members:
   - ref: { source: VIML, id: "5.13" }
-    delimitingCharacteristic: { eng: material sufficiently homogeneous and stable for a certified property }
+    characteristic: { eng: material sufficiently homogeneous and stable for a certified property }
   - ref: { source: VIML, id: "3.2" }
-    delimitingCharacteristic: { eng: assembly of measuring instruments and auxiliary apparatus }
+    characteristic: { eng: assembly of measuring instruments and auxiliary apparatus }
   - ref: { source: VIML, id: "3.6" }
-    delimitingCharacteristic: { eng: device that reproduces a given quantity value during use }
+    characteristic: { eng: device that reproduces a given quantity value during use }
 completeness: complete
 criterion: { eng: by realization medium }
 sources:

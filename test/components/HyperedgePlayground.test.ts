@@ -39,7 +39,7 @@ describe('HyperedgePlayground', () => {
     expect(wrapper.html()).toMatch(/YAML parse error/i)
   })
 
-  it('flags missing delimitingCharacteristic for generic_relation', async () => {
+  it('flags missing characteristic for generic_relation', async () => {
     const wrapper = mount(HyperedgePlayground)
     await wrapper.find('.hp-textarea').setValue(`
 type: generic_relation
@@ -50,7 +50,23 @@ members:
 completeness: complete
 criterion: { eng: test }
 `)
-    expect(wrapper.html()).toMatch(/GenericMember requires delimitingCharacteristic/)
+    expect(wrapper.html()).toMatch(/GenericMember requires characteristic/)
+  })
+
+  it('accepts the legacy delimitingCharacteristic spelling for generic_relation', async () => {
+    const wrapper = mount(HyperedgePlayground)
+    await wrapper.find('.hp-textarea').setValue(`
+type: generic_relation
+comprehensive: { source: EXAMPLE, id: computer-mouse }
+members:
+  - ref: { source: EXAMPLE, id: a }
+    delimitingCharacteristic: { eng: difference one }
+  - ref: { source: EXAMPLE, id: b }
+    delimitingCharacteristic: { eng: difference two }
+completeness: complete
+criterion: { eng: test }
+`)
+    expect(wrapper.html()).toMatch(/All structural checks pass/)
   })
 
   it('flags invalid MECE combo (optional + at_least_one)', async () => {

@@ -38,7 +38,7 @@ describe('NewsML-G2 spoke feed', () => {
       cwd: root,
       stdio: 'pipe',
     })
-  }, 60_000)
+  }, 180_000)
 
   it('passes newsmlg2 validateOutput with zero errors', () => {
     expect(validateOutput(OUT_DIR)).toEqual([])

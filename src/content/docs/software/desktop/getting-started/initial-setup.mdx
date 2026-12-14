@@ -32,13 +32,13 @@ Make sure that the URL is in the correct format. It should start with "https://"
 
 After you save the settings, the initial settings window will close.
 
-## Password
+## Authentication token
 
-Before the app can access register data, it will ask for your password. Specify your Git password.
+Before the app can access register data, it will ask for your Git password/token.
 
-::: info GitHub note
+::: info GitHub authentication
 
-Normally you would provide your GitHub password. If you have enabled **second-factor authentication** on GitHub, you will need to provide your Personal Access Token instead of your password. [Learn how to create this token.](https://help.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) When creating the token, enable _public_repo_ scope ("Access public repositories").
+GitHub requires a **Personal Access Token** for HTTPS Git operations (account passwords are no longer accepted). [Create a Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) and grant repository write access (`public_repo` for classic tokens, or read/write Contents permission on the target repository for fine-grained tokens).
 
 :::
 

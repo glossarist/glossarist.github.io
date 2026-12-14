@@ -60,12 +60,13 @@ fra:
 
 See the [YAML Schema Reference](/reference/schema-browser) for complete field documentation and enum values, or the [Entity Field Reference](/reference/entity-fields) for per-entity field lists with types and cardinality.
 
-## What's new in v3.1
+## What's new in v3.1–v3.3
 
-The v3.1.0 release (July 2026) extends the concept model with **dataset-aware structure** and **non-verbal entities**. It is a fully additive release — no existing URI was renamed.
+Recent additive v3 releases extend the concept model with **dataset-aware structure**, **non-verbal entities**, and **per-file n-ary hyperedges** — without renaming any existing URI:
 
 | Addition | What it adds |
 |---|---|
+| **[Hyperedges](/model/hyperedges)** | Per-file n-ary decompositions (`relations/<id>/<slug>.yaml`) for [Partitive](/model/partitive-relations), [Generic](/model/generic-relations), and [Sequential](/model/sequential-relations) concept systems (ISO 704:2022 §5.5.4–5.5.5) |
 | **[Dataset register & sections](/model/datasets)** | Self-describing datasets with hierarchical sections, transitive membership, and ordering method (systematic / mixed / alphabetical) |
 | **[Non-verbal entities](/model/non-verbal)** | Dataset-level `Figure`, `Table`, `Formula` with localized captions, alt text, image variants, and subfigures |
 | **[Designation relationships](/model/designations#designation-relationships)** | First-class `DesignationRelationship` class for designation-level links (e.g. `abbreviated_form_for`) |
@@ -73,9 +74,9 @@ The v3.1.0 release (July 2026) extends the concept model with **dataset-aware st
 | **Annotations** | Editorial `annotations` field on `LocalizedConcept`, distinct from notes |
 | **Inline mentions** | `ConceptSource#id` enables cite mentions in running text; fig mentions for figures (see [Sources](/model/sources#inline-citations)) |
 | **Tags** | Free-form `tags` array on concepts for grouping and filtering (distinct from terminological `domains`) |
-| **52 relationship types** | MECE coverage of ISO 10241-1, ISO 19135, ISO 25964, SKOS, ISO 12620, and TBX |
+| **54 relationship types** | MECE SKOS taxonomy covering ISO 10241-1, ISO 19135, ISO 25964, SKOS, ISO 12620, and TBX |
 | **Canonical prefixes** | `ontologies/prefixes.ttl` is the single source of truth for prefix bindings (`skosxl:` is canonical) |
-| **2 new SKOS taxonomies** | `ordering-method` and `concept-reference-type` — bringing the total to **16 taxonomies** |
+| **16 core SKOS taxonomies** | Including `ordering-method` and `concept-reference-type` (23 taxonomy files total with units/reference) |
 
 ## Standards alignment
 

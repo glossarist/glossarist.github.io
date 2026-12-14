@@ -54,9 +54,9 @@ Abbreviation designations (extends Expression) add:
 
 | Field | Type | Card. | Description |
 |-------|------|-------|-------------|
-| `is_acronym` | boolean | 0..1 | Whether this is an acronym |
-| `is_initialism` | boolean | 0..1 | Whether this is an initialism |
-| `is_truncation` | boolean | 0..1 | Whether this is a truncation |
+| `acronym` | boolean | 0..1 | Whether this is an acronym |
+| `initialism` | boolean | 0..1 | Whether this is an initialism |
+| `truncation` | boolean | 0..1 | Whether this is a truncation |
 
 ## Symbol-specific fields
 
@@ -102,7 +102,7 @@ In the v3.1 ontology, designation relationships are modeled as a first-class `gl
 
 | Field | Type | Card. | Description |
 |-------|------|-------|-------------|
-| `type` | string (enum) | 1..1 | `abbreviated_form_for` or `short_form_for` |
+| `type` | string (enum) | 1..1 | `abbreviated_form_for`, `short_form_for`, `homograph_of`, or `antonym_of` |
 | `content` | string | 0..1 | Text describing the relationship |
 | `target` | string | 0..1 | The target designation text |
 

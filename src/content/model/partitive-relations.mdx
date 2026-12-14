@@ -5,7 +5,7 @@ description: "PartitiveHyperedge — the partitive (whole/part) specialization o
 
 # Partitive Relations
 
-`PartitiveHyperedge` is the partitive specialization of [`Hyperedge`](/model/hyperedges) — one comprehensive concept (the **whole**) decomposed into two or more partitive concepts (the **parts**) which fitted together constitute the comprehensive. Implements [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.4.3.
+`PartitiveHyperedge` is the partitive specialization of [`Hyperedge`](/model/hyperedges) — one comprehensive concept (the **whole**) decomposed into two or more partitive concepts (the **parts**) which fitted together constitute the comprehensive. Implements [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.4.3.
 
 This page covers what's **unique** to partitive rakes. The shared model — MECE member multiplicity, criterion of subdivision, per-file storage, ExternalConcept as comprehensive — lives on the [Hyperedges](/model/hyperedges) page.
 
@@ -22,7 +22,7 @@ All parts within one PartitiveHyperedge are **coordinate concepts** (ISO 12620):
 
 ## Delimiting parts (ISO 704:2022 §5.5.4.2.2)
 
-A **delimiting part** behaves like a delimiting characteristic: it distinguishes the comprehensive from coordinate concepts. In ISO 704 diagrams, delimiting parts are drawn with a bold (3x-width) line. The `is_delimiting: true` flag on a `PartitiveMember` encodes this — `PartitiveMember` is the only place this flag lives (it's partitive-specific per ISO 704 §5.5.4.2.2; generic members carry `delimitingCharacteristic` text instead, see [Generic Relations](/model/generic-relations#per-species-delimiting-characteristic-iso-7042022-§55421)).
+A **delimiting part** behaves like a delimiting characteristic: it distinguishes the comprehensive from coordinate concepts. In ISO 704 diagrams, delimiting parts are drawn with a bold (3x-width) line. The `is_delimiting: true` flag on a `PartitiveMember` encodes this — `PartitiveMember` is the only place this flag lives (it's partitive-specific per ISO 704 §5.5.4.2.2; generic members carry `delimitingCharacteristic` text instead, see [Generic Relations](/model/generic-relations#per-species-delimiting-characteristic-iso-7042022-55421)).
 
 Delimiting is **orthogonal** to presence and count — a delimiting part can be compulsory, optional, or any other multiplicity. See the [MECE multiplicity table](/model/hyperedges#mece-member-multiplicity) on the Hyperedges page.
 
@@ -152,4 +152,4 @@ Shared validation rules (criterion-of-subdivision coherence, ExternalConcept-as-
 - [Generic Relations](/model/generic-relations) — genus/species specialization
 - [Relationships](/model/relationships) — binary typed edges (`has_part`, `is_part_of`, etc.)
 - [Concepts](/model/concepts) — ManagedConcept, LocalizedConcept, ExternalConcept
-- [ISO 704:2022](https://www.iso.org/standard/38109.html) §5.5.4.3 — partitive concept systems
+- [ISO 704:2022](https://www.iso.org/standard/79077.html) §5.5.4.3 — partitive concept systems
