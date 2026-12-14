@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="Terms of use for Glossarist (www.glossarist.org), an open source project of Ribose."
+>
+  <article class="legal-page">
+    <h1>Terms of Use</h1>
+
+    <p>
+      Glossarist (<a href="https://www.glossarist.org">www.glossarist.org</a>)
+      is an open source project of <a href="https://www.ribose.com">Ribose</a>.
+    </p>
+
+    <h2>Content License</h2>
+    <p>
+      Except where otherwise noted, documentation and editorial content on this
+      site are licensed under the
+      <a href="https://creativecommons.org/licenses/by/4.0/">
+        Creative Commons Attribution 4.0 International (CC BY 4.0)
+      </a>
+      license.
+    </p>
+
+    <h2>Software License</h2>
+    <p>
+      Glossarist software repositories hosted at
+      <a href="https://github.com/glossarist">github.com/glossarist</a> are
+      distributed under their respective open source licenses as specified in
+      each repository.
+    </p>
+
+    <h2>Disclaimer</h2>
+    <p>
+      This website and all associated documentation and software are provided
+      &ldquo;as is&rdquo;, without warranty of any kind, express or implied,
+      including but not limited to the warranties of merchantability, fitness
+      for a particular purpose, and noninfringement.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 5rem;
+    color: var(--g-text-1);
+    line-height: 1.7;
+  }
+  .legal-page h1 {
+    font-family: var(--g-font-display);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.5rem;
+  }
+  .legal-page h2 {
+    font-family: var(--g-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 2rem 0 0.75rem;
+  }
+  .legal-page p {
+    color: var(--g-text-2);
+    margin: 0 0 1rem;
+  }
+  .legal-page a {
+    color: var(--g-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
