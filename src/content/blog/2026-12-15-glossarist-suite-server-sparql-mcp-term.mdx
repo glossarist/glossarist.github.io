@@ -1,0 +1,176 @@
+---
+title: "The Glossarist suite ships: Server, SPARQL, MCP, and Term"
+description: "Glossarist Server 0.1 brings REST, /docs, SPARQL, MCP, cited answers, and verifiable credentials to Cloudflare Workers — alongside the Glossarist SPARQL 0.2 engine, Glossarist MCP 0.3 agent tools, and the <glossarist-term> embeddable web component."
+authors:
+  - Ribose
+date: 2026-12-15
+---
+
+{/* byline rendered by BlogLayout */}
+
+The Glossarist suite now covers the whole terminology lifecycle: author,
+govern, publish, and **serve**. With this release the serving half of the
+suite is public — four products that turn any Glossarist dataset into a live
+vocabulary service:
+
+- **[Glossarist Server](/docs/software/glossarist-server)** — the dynamic
+  serving tier on Cloudflare Workers: REST API, interactive `/docs`, SPARQL,
+  MCP, cited Ask, and verifiable credentials over any concept-browser build
+- **[Glossarist SPARQL](/docs/software/glossarist-sparql)** — the
+  zero-dependency SPARQL 1.1 engine and quadstore behind `/sparql`
+- **[Glossarist MCP](/docs/software/glossarist-mcp)** — Model Context
+  Protocol tools for AI assistants and coding agents
+- **[Glossarist Term](/docs/software/glossarist-term)** — the embeddable
+  `<glossarist-term>` web component for live concept cards on any webpage
+
+These join the authoring and publishing tier already in production:
+[Concept Browser](/docs/software/concept-browser), the
+[Glossarist Ruby](/docs/software/glossarist-ruby) and
+[Glossarist JS](/docs/software/glossarist-js) SDKs, and the
+[Desktop App](/docs/software/desktop) — eight products, one
+[concept model](/model/).
+
+## Glossarist Server — the serving tier
+
+A single Cloudflare Worker serves a vocabulary from the deployment's own
+configuration: nothing client-specific lives in source. From one
+`site-config.yml` and one wrangler config you get:
+
+- **REST API** (`/v1/*`) — registers, editions, concepts, relations, lineage,
+  citations, per-register exports (JSON-LD, Turtle, CSV, GCR), diacritic-insensitive
+  and semantic search, documented by OpenAPI 3.1
+- **Interactive API explorer** (`/docs`) — a zero-CDN playground generated live
+  from `/openapi.json`
+- **SPARQL** (`/sparql`) — read-only SPARQL 1.1 with named graphs per register
+  and cost limits
+- **Agents** (`/mcp`) — the Model Context Protocol over Streamable HTTP, plus
+  `/llms.txt` discovery indexes
+- **Ask** (`/v1/ask`) — natural-language answers grounded in the registers,
+  with citations, refusing what the registers don't answer
+- **Trust** (`/conformance`, `/v1/keys`) — ISO 19135-style proposals,
+  self-checked conformance classes, and verifiable entry/entity credentials
+- **Ontology & catalog** (`/ontologies/gloss`, `/dcat`, `/prov`) — the bundled
+  GLOSS OWL ontology with SHACL shapes, a DCAT 3 catalog, and build provenance
+- **The static site it serves** (`/vocab/`) — the exact
+  [Concept Browser](/docs/software/concept-browser) build, mounted beside
+  the API
+
+Every response is content-negotiated, cache-validated (ETag/304), CORS-open,
+and errors are RFC 9457 Problem Details.
+
+### Try it locally — zero Cloudflare account
+
+```sh
+git clone https://github.com/glossarist/glossarist-server.git
+cd glossarist-server && npm install
+npm run init -- my-vocab --title "My Vocabulary"
+```
+
+One command scaffolds a buildable vocabulary project and boots the complete
+server against it — front door, `/vocab/` browser, `/docs` explorer, REST,
+SPARQL, MCP, and ontologies. When you're ready for Cloudflare: `npm run doctor`,
+`npm run provision -- --deploy`, `npm run ingest`, `npm run verify`. The
+reference deployment is [vocab.oimlsmart.org](https://vocab.oimlsmart.org),
+serving the OIML VIM & VIML vocabularies across all editions.
+
+## Glossarist SPARQL — the query engine
+
+`glossarist-sparql` is a pure-TypeScript, zero-dependency SPARQL 1.1 read
+engine and dictionary-encoded quadstore that runs identically in Cloudflare
+Workers, Node.js, and browsers. `SELECT`, `ASK`, `CONSTRUCT`, `DESCRIBE`;
+property paths (`/`, `|`, `^`, `*`, `+`, `?`); aggregates and `GROUP BY`;
+`GRAPH` and `FROM NAMED` named graphs; explicit cost limits (`deadlineMs`,
+`maxSolutions`) instead of runaway queries.
+
+It powers every [Glossarist Server](/docs/software/glossarist-server)
+`/sparql` endpoint — and the twenty-query
+[SPARQL cookbook](/docs/cookbook/sparql) shows it working against production.
+
+## Glossarist MCP — the agent surface
+
+`glossarist-mcp` lets AI assistants (Claude Desktop, Claude Code, Cursor,
+VS Code) query authoritative terminology instead of guessing from training
+data. Local mode runs over `stdio` against any `dist/data` directory; the live
+mode rides Glossarist Server's `/mcp` (Streamable HTTP):
+
+| Tool | What it does |
+|------|--------------|
+| `list_registers` | Registers with concept counts and languages |
+| `search_concepts` | Keyword designation search across registers/languages |
+| `search_concepts_semantic` | Multilingual semantic search by meaning |
+| `get_concept` | Full concept entry — designations, definitions, sources, relations |
+| `get_lineage` | Cross-edition supersession chain |
+| `list_editions` | Edition series across registers |
+| `resolve_citation` | Citation URN → bibliographic record |
+| `resolve_entity` | Recognized organization/control-body entity and attestation |
+| `ask_register` | Natural-language answer strictly from retrieved entries, with citations |
+
+```json
+{
+  "mcpServers": {
+    "my-vocabulary": {
+      "command": "npx",
+      "args": ["-y", "glossarist-mcp", "./my-vocab/dist/data"]
+    }
+  }
+}
+```
+
+See the [Glossarist MCP docs](/docs/software/glossarist-mcp) and the
+[semantic-search cookbook](/docs/cookbook/semantic) for live-verified recipes.
+
+## Glossarist Term — embeddable cards
+
+`<glossarist-term>` is a framework-free standard web component: drop one
+script tag and one element on any page and it fetches the concept from any
+Glossarist Server API, rendering a self-contained Shadow-DOM card with
+light/dark support:
+
+```html
+<script src="/assets/glossarist-term.iife.js"></script>
+
+<glossarist-term
+  base="https://vocab.oimlsmart.org"
+  register="vim-2012"
+  uuid="1.6"
+  lang="eng">
+</glossarist-term>
+```
+
+Attributes: `base` (required), `register` (required), `uuid` (required),
+`lang` (default `eng`). Changing any of them re-fetches automatically; fetched
+concepts cache in `sessionStorage`. The component is built from source today —
+see the [Glossarist Term docs](/docs/software/glossarist-term).
+
+## Try the whole stack in 5 minutes
+
+```bash
+npx @glossarist/concept-browser init --id my-vocab --title "My Vocabulary" --base-path /vocab my-vocab
+cd my-vocab && npm install && npx concept-browser build
+
+# In a glossarist-server checkout — boot the full service locally, zero cloud account:
+npm run try-local -- ../my-vocab/dist
+```
+
+Open `http://127.0.0.1:8787/` for the front door, `/vocab/` for the browser,
+and `/docs` for the API explorer. The [quickstart](/docs/adopt/quickstart)
+walks through every step, and the
+[software suite overview](/docs/software/) covers all eight products with a
+"which tool when" guide.
+
+## Read the specifications
+
+The formal [GLOSS 1.0 ontology specification](/docs/spec/gloss), the
+[ISO 19135 conformance mapping](/docs/spec/conformance-19135) of the deployed
+server, the [register-platform whitepaper](/docs/spec/whitepaper), and the
+live-verified [SPARQL](/docs/cookbook/sparql) and
+[semantic-search](/docs/cookbook/semantic) cookbooks are now published on
+this site.
+
+## Links
+
+- [Glossarist Server](/docs/software/glossarist-server) · [GitHub](https://github.com/glossarist/glossarist-server)
+- [Glossarist SPARQL](/docs/software/glossarist-sparql) · [GitHub](https://github.com/glossarist/glossarist-sparql)
+- [Glossarist MCP](/docs/software/glossarist-mcp) · [GitHub](https://github.com/glossarist/glossarist-mcp)
+- [Glossarist Term](/docs/software/glossarist-term) · [GitHub](https://github.com/glossarist/glossarist-term)
+- [The Glossarist suite — all eight products](/docs/software/)

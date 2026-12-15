@@ -1,0 +1,440 @@
+---
+title: "GLOSS 1.0 — The Glossarist Ontology Specification"
+description: The normative ontology specification behind the Glossarist suite — classes, properties, SHACL constraints, and the SKOS profile (working draft).
+---
+
+# GLOSS 1.0 — The Glossarist Ontology Specification
+
+## 1. Introduction
+
+GLOSS is the open ontology for terminological data behind the Glossarist suite. It models ISO 10241-1 terminological entries, ISO 704 concept relations (including two-axis partitives), and ISO 1087 designation types, and is SKOS/SKOS-XL-compatible by construction: `gloss:Concept` is a `rdfs:subClassOf` `skos:Concept`, designations are `rdfs:subClassOf` `skosxl:Label`, and hierarchical relationship subtypes are reused directly from ISO 25964 SKOS-Thes (`iso-thes:`).
+
+The ontology further aligns with ISO 30042/TBX (data exchange), ISO 12620 (data category registry), PROV-O (source provenance), Dublin Core Terms (citation and language metadata), and ISO 639/15924/24229 (language, script, and conversion-system identifiers).
+
+This specification is the normative reference for:
+
+- producers emitting GLOSS data (glossarist-ruby, glossarist-js, concept-browser),
+
+- consumers validating registers (the SHACL shapes of [7. SHACL constraints](#7-shacl-constraints)),
+
+- SKOS tooling interoperating with GLOSS registers ([Annex C: SKOS profile](#annex-c-skos-profile)).
+
+::: info
+
+**Status.** This document is a working draft. It tracks the `main` branch of glossarist/concept-model; the normative annexes are generated from the ontology Turtle and refresh with the model. Interfaces marked *planned* are not yet deployed.
+
+:::
+
+## 2. Normative language
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 when, and only when, they appear in all capitals, as shown here.
+
+A **GLOSS register** is a dataset serialized per the Glossarist V3 dataset syntax and projected to RDF per this specification. A **GLOSS processor** is any software that produces, validates, or consumes GLOSS data.
+
+## 3. Conformance
+
+Conformance is defined per validation artifact, not by prose:
+
+- **Shape conformance** — a register MUST validate against the SHACL shapes published at [7. SHACL constraints](#7-shacl-constraints) with zero `sh:Violation` results. `sh:Warning` and `sh:Info` severities denote reviewed advisories and recommendations respectively; they do not block conformance.
+
+- **Serialization conformance** — JSON-LD instances MUST use the canonical context (`glossarist.context.jsonld`); Turtle MUST use the canonical prefix bindings (`prefixes.ttl`). The canonical SKOS-XL prefix is `skosxl:`; `xl:` MUST NOT be introduced.
+
+- **Enum conformance** — every enumeration-valued property (status, source type/status, relationship type, normative status, term type, grammar values, ordering method, completeness, presence, count) MUST reference a `skos:Concept` in the corresponding SKOS ConceptScheme under the namespace.
+
+The register-procedure capabilities (registration, identifiers, versioning, item classes, actions, relations) follow ISO 19135 Ed 2 and are specified separately (FERIN conformance; planned document).
+
+## 4. Namespace and identifiers
+
+| Artifact | IRI |
+|----|----|
+| Namespace (prefix `gloss:`) | `https://www.glossarist.org/ontologies/` |
+| Ontology | `https://www.glossarist.org/ontologies/glossarist` |
+| SHACL shapes artifact | served from https://vocab.oimlsmart.org/ontologies/gloss-shacl (planned) |
+| SKOS profile | `https://www.glossarist.org/ontologies/profile/skos` |
+| Canonical prefixes | ontologies/prefixes.ttl |
+| JSON-LD context | ontologies/glossarist.context.jsonld |
+
+The ontology declares `vann:preferredNamespacePrefix "gloss"`. Identifiers inside a register are register-local (concept identifiers, section identifiers); cross-register references use URN-based references (`gloss:urn`) resolved via dataset URNs.
+
+The model follows semantic versioning: removing or renaming a shape, class, property, prefix binding, or enum value is a MAJOR bump; additive classes, properties, shapes, and enum values are MINOR; shape bug fixes and documentation are PATCH.
+
+## 5. Data model (entry anatomy)
+
+The entry anatomy is:
+
+    Concept (managed concept)
+    ├── identifier, uri, status, dates, domains (Reference), tags
+    ├── hasRelatedConcept → RelatedConcept → ConceptRef (+ type, content)
+    ├── hasPartitiveRelation → PartitiveRelation (n-ary, ISO 704 rake)
+    ├── hasGenericRelation → GenericRelation (n-ary)
+    └── hasLocalization → LocalizedConcept (per language)
+        ├── language, script, conversion system, classification, entry status
+        ├── hasDesignation → Designation (skosxl:Label)
+        │     ├── skosxl:literalForm, normative status, term type
+        │     ├── grammar info (on expressions), pronunciation, register
+        │     └── hasDesignationRelationship → DesignationRelationship
+        ├── hasDefinition / hasNote / hasExample / hasAnnotation
+        │     → DetailedDefinition (rdf:value + scoped examples + sources)
+        ├── hasSource → ConceptSource → Citation → CitationRef (+ locality)
+        ├── hasDate → ConceptDate (management events)
+        └── hasNonVerbalRep → NonVerbalRepresentation
+
+### 5.1 Concepts and localizations
+
+A `gloss:Concept` is the managed, language-independent concept. Each language version is a `gloss:LocalizedConcept` linked by `gloss:isLocalizationOf`, carrying language/script identification and localized content. Concepts carry management-level sources, dates, and status; localizations carry language-specific ones. Both are `skos:Concept` instances.
+
+### 5.2 Designations
+
+Designations form a MECE hierarchy under `gloss:Designation` (`rdfs:subClassOf` `skosxl:Label`):
+
+| Type | Extends | Definition |
+|----|----|----|
+| `gloss:Expression` | Designation | A word or phrase used as a designation |
+| `gloss:Abbreviation` | Expression | A shortened form (acronym, initialism, or truncation) |
+| `gloss:Symbol` | Designation | A non-letter symbol representing a concept |
+| `gloss:LetterSymbol` | Symbol | A single letter used as a symbol |
+| `gloss:GraphicalSymbol` | Symbol | An iconic or graphical symbol |
+| `gloss:Prefix` | Designation | A prefix that attaches before a designation |
+| `gloss:Suffix` | Designation | A suffix that attaches after a designation |
+
+Every designation carries `skosxl:literalForm` (exactly one), an optional normative status and ISO 12620 term type, and MAY carry designation-level relationships (`gloss:abbreviatedFormFor`, `gloss:shortFormFor`) linking designations of the same concept.
+
+### 5.3 Definitions, notes, examples
+
+`gloss:DetailedDefinition` holds content as `rdf:value` with optional per-item sources. Notes and examples are distinct from definitions; a definition or note MAY carry scoped examples (`gloss:hasScopedExample`), nested inside the item they illustrate. A definition type (`gloss:hasDefinitionType`) records the ISO 704:2022 §5.3 definition strategy.
+
+### 5.4 Sources and citations
+
+Provenance is claim-level. `gloss:ConceptSource` attaches at concept, localization, designation, definition, and non-verbal-representation level, with `sourceType` (`authoritative` / `lineage`) and `sourceStatus` (`identical`, `modified`, `restyled`, `context-added`, `generalisation`, `specialisation`, `unspecified`). Its `sourceOrigin` is a `gloss:Citation` — a structured reference (`CitationRef`: source + id + optional version) with locality, link, and original text. `gloss:sourcedFrom` is permitted only on lineage sources (SPARQL-enforced; see [7. SHACL constraints](#7-shacl-constraints)).
+
+### 5.5 Relationships
+
+Concept-level typed relationships (`gloss:RelatedConcept`) cover the ISO 10241-1 / ISO 19135 / ISO 25964 / SKOS / TBX spectrum: lifecycle (deprecates/supersedes/replaces/invalidates/retires and inverses), hierarchical generic/partitive/instantial, equivalence, SKOS mapping, comparative, associative, spatiotemporal, and lexical. SKOS-mapped types reuse `skos:` and `iso-thes:` properties directly; Glossarist-specific types are `gloss:` properties enumerated in [Annex B: Property reference](#annex-b-property-reference).
+
+### 5.6 N-ary partitive and generic relations
+
+Where membership, completeness, and per-member presence matter as a single invariant (ISO 704:2022 rake notation), the n-ary forms are normative:
+
+- `gloss:PartitiveRelation` / `gloss:GenericRelation` — one comprehensive (`gloss:ConceptRef`), two or more members (`gloss:ConceptSystemMember` subclasses), an optional `completeness` (`complete` / `partial`), and an optional multilingual `criterion`.
+
+- Members (`gloss:PartitiveMember`, `gloss:GenericMember`) carry the `ref`, an ISO 704 `presence` (`required` / `optional`), a `count` (`exactly_one`, `compulsory_at_least_one`, `multiple`), and `isDelimiting`. The combination presence=`optional` with count=`compulsory_at_least_one` is vacuous and rejected by shape.
+
+- Binary hierarchical edges (`iso-thes:broaderPartitive` and related pairwise links) coexist with the n-ary forms; consolidation is not automatic.
+
+`gloss:ConceptSystem` (ISO 12620 A.7) models concept systems with a system type (`generic`, `partitive`, `sequential`, `associative`, `mixed`) and `gloss:ConceptRef` members; `gloss:ConceptCollection` models managed collections (`skos:Collection`).
+
+### 5.7 Non-verbal representations
+
+Non-verbal content (images, tables, formulas) exists at two levels sharing the `gloss:NonVerbalEntity` payload (caption, alt text, description, sources): the concept-local `gloss:NonVerbalRepresentation` (typed image/table/formula) and the dataset-shared `gloss:Figure`, `gloss:Table`, `gloss:Formula` with stable identifiers and `gloss:FigureImage` variants (format, role, dimensions, subfigures).
+
+### 5.8 Dataset register
+
+Each register carries a self-describing `gloss:DatasetRegister` (identifier, URN, reference, year, status, ordering method, language order, owner, source repository, logo, supersedes link) and a hierarchical `gloss:Section` tree (`gloss:hasChildSection` is transitive; membership is its transitive closure).
+
+## 6. Serializations
+
+JSON-LD (canonical context), Turtle, and TBX (ISO 30042) round-trip are lossless projections of the same model. The JSON-LD context types `gloss:caption`, `gloss:altText`, and `gloss:description` as `xsd:string`, and `gloss:criterion` / `gloss:characteristic` as language containers.
+
+## 7. SHACL constraints
+
+The shapes graph is GENERATED from the ontology and the declarative constraint model (ontologies/shapes/shacl-model.yml in glossarist/concept-model); it MUST NOT be hand-edited. Current content:
+
+- 46 `sh:NodeShape` declarations covering all 41 GLOSS classes, plus non-GLOSS targets (`foaf:Image`) and subject-of targets;
+
+- 199 property shapes derived from OWL domains/ranges plus declared cardinalities, value schemes, and enumerations;
+
+- 4 SPARQL constraints: lineage-only `gloss:sourcedFrom`; the vacuous presence/count combination rejection; external-concept definition coherence (`sh:Warning`); partitive-relation ownership cross-reference (`sh:Warning`);
+
+- severity overrides: `sh:Info` (delimiting characteristic recommendation), `sh:Warning` (soft coherence rules).
+
+Every OWL property whose `rdfs:domain` includes a shaped class appears as a property shape on that class’s node shape unless explicitly omitted (each omission is declared with a reason in the constraint model). A coverage gate and a regeneration drift gate run in CI.
+
+| Form | Location |
+|----|----|
+| Source (SSOT) | concept-model `ontologies/shapes/glossarist.shacl.ttl` |
+| Publishing artifact (canonical Turtle) | `dist/gloss-shacl.ttl` + sha256, refreshed by `exe/package-shacl` |
+| Serving location (planned) | https://vocab.oimlsmart.org/ontologies/gloss-shacl |
+| Namespace | `https://www.glossarist.org/ontologies/` |
+
+Artifact publication
+
+Validation of instance data is defined in conformance terms: a GLOSS processor validating a register MUST use a SHACL engine with this shapes graph and MUST treat `sh:Violation` results as non-conformance.
+
+## Annex A: Class reference
+
+The table is generated from the ontology Turtle. Regenerate with `python3 spec/tools/generate_tables.py` after any ontology change.
+
+| Class | Type | Definition |
+|----|----|----|
+| `gloss:Abbreviation` | owl:Class | A shortened form of a word or phrase (acronym, initialism, or truncation). |
+| `gloss:AbstractNaryRelation` | owl:Class | Abstract base shape for all n-ary concept-system relations. Declares the shared fields: comprehensive, members\[2..\*\], completeness, criterion, sources, notes, status. Concrete leaves: PartitiveRelation, GenericRelation, future AssociativeRelation / SequentialRelation. See docs/design/abstract-nary-relation.md. |
+| `gloss:Citation` | owl:Class | A bibliographic citation. The ref field is always a structured CitationRef hash (source + id + optional version). Never a plain string in V3. Used as the origin of ConceptSource. Corresponds to Citation in glossarist-ruby. |
+| `gloss:CitationRef` | owl:Class | Inner reference of a Citation — always a structured hash with source, id, and optional version. Never a plain string in V3. Corresponds to Citation::Ref in glossarist-ruby. |
+| `gloss:Concept` | owl:Class | A managed terminology concept — the top-level entity in Glossarist. Has status, dates, domains, related concepts, and localizations. Corresponds to ManagedConcept in glossarist-ruby. |
+| `gloss:ConceptCollection` | owl:Class | A managed collection of concepts (a glossary or register). Corresponds to ManagedConceptCollection in glossarist-ruby. |
+| `gloss:ConceptDate` | owl:Class | MANAGEMENT: A governance event in the concept or localization lifecycle. Types include acceptance, amendment, retirement, review, and review decision. Inspired by TBX `<transactionGrp>` (ISO 30042). |
+| `gloss:ConceptRef` | owl:Class | A reference to a concept in another registry or vocabulary. Has source, id, and optional text. No version, locality, or link. Used as the ref of RelatedConcept. Corresponds to ConceptRef in glossarist-ruby. |
+| `gloss:ConceptSource` | owl:Class | Bibliographic source with type (authoritative/lineage), status (identical/modified/…​), and an origin citation. |
+| `gloss:ConceptSystem` | owl:Class | A structured set of concepts established according to the relations between them, each concept being determined by its position in the set (ISO 12620 A.7.1). Promotes the previously-implicit concept system to a first-class entity. Lives per-file at concept-systems/`<id>`.yaml. See docs/design/concept-systems.md. |
+| `gloss:ConceptSystemMember` | owl:Class | Abstract base shape for members of any n-ary concept-system relation (PartitiveMember, GenericMember, future AssociativeMember). Carries the shared MECE dimensions: presence (required/optional), count (exactly_one/at_least_one/multiple), is_delimiting (boolean). The three dimensions are orthogonal. The combination (optional, at_least_one) is invalid and collapses to (optional, multiple). See docs/design/abstract-nary-relation.md for the rationale. |
+| `gloss:ConceptSystemType` | owl:Class | ISO 12620 A.7.1 concept system type: generic \| partitive \| sequential \| associative \| mixed. |
+| `gloss:CustomLocality` | owl:Class | A custom name-value locality pair within a citation. |
+| `gloss:DatasetRegister` | owl:Class | Self-describing dataset metadata (register.yaml). Each dataset directory contains a register.yaml that carries identity, structure, and relationship metadata. Corresponds to DatasetRegister in the Lutaml model. |
+| `gloss:Designation` | owl:Class | Abstract base for all designation types. A designation is both a gloss:Designation and a skosxl:Label. The skosxl:literalForm carries the designation text. Corresponds to Designation::Base in glossarist-ruby. |
+| `gloss:DesignationRelationship` | owl:Class | A designation-level relationship between two designations of the same concept (ISO 10241-1). Unlike RelatedConcept (which links concepts by identifier), DesignationRelationship links designations by their text. Types include abbreviated_form_for and short_form_for. |
+| `gloss:DetailedDefinition` | owl:Class | A definition, note, or example with optional per-item sources. Uses rdf:value for the text content. |
+| `gloss:Expression` | owl:Class | A word or phrase used as a designation. |
+| `gloss:Figure` | owl:Class | A dataset-level figure entity with localized caption/alt and multiple image variants. May contain recursive subfigures. |
+| `gloss:FigureImage` | owl:Class | One image variant within a Figure (format, role, dimensions). |
+| `gloss:Formula` | owl:Class | A dataset-level formula entity with localized expression. |
+| `gloss:GenericMember` | owl:Class | One member of a GenericRelation — a specific concept (species) plus ISO 704:2022 presence, count, and delimiting metadata. Same MECE shape as PartitiveMember. |
+| `gloss:GenericRelation` | owl:Class | ISO 704 / ISO 1087-1 / ISO 12620 generic relation. Connects a comprehensive concept (the genus) to two or more specific concepts (the species) which together constitute a decomposition by some criterion of subdivision. Shown as a rake or bracket in source diagrams (ISO 704 §5.5.4.1). All species within one relation are coordinate concepts. Distinct from binary broader_generic / narrower_generic edges. A single species should be expressed as a binary edge, not a GenericRelation. Justified by OIML V 2-200:2010 evidence (~8 generic hyperedges, several with 6+ criterion groups). See docs/design/generic-relation.md. Stored per-file at relations/`<comprehensive-id>`/`<slug>`.yaml. |
+| `gloss:GrammarInfo` | owl:Class | Grammatical information about a designation: gender, number, part of speech. |
+| `gloss:GraphicalSymbol` | owl:Class | An iconic or graphical symbol. |
+| `gloss:LetterSymbol` | owl:Class | A single letter used as a symbol. |
+| `gloss:Locality` | owl:Class | A locality within a cited document (section, clause, page, etc.). |
+| `gloss:LocalizedConcept` | owl:Class | A concept in a specific language. Contains designations, definition, notes, examples, sources. Linked to its managed concept via gloss:isLocalizationOf. Corresponds to LocalizedConcept in glossarist-ruby. |
+| `gloss:NonConceptEntity` | owl:Class | A dataset-shared entity that is NOT a concept: Figure, Table, Formula. Has stable dataset-wide identity. Distinct from NonVerbRep (which is a concept-local non-verbal designation) and from NonVerbalRepresentation (which is a designation modality of a concept). A figure illustrates a concept; it does not designate it. Calling it "non-verbal" was a category error — non-verbal refers to the modality of expression, not the ontological category. These are non-concept entities that happen to use visual/tabular/formulaic modality. |
+| `gloss:NonVerbalEntity` | owl:Class | Abstract base for all non-verbal representation entities (ISO 10241-1 §6.5). Carries the shared accessibility + provenance payload: caption, description, alt, sources. |
+| `gloss:NonVerbalRepresentation` | owl:Class | Reference to an external image, table, or formula resource (ISO 10241-1 §6.5). |
+| `gloss:PartitiveMember` | owl:Class | One member of a PartitiveRelation — a partitive concept (via ConceptRef) plus ISO 704:2022 presence, count, and delimiting metadata. presence + count decompose the line notation: presence (required/optional) encodes the line style (solid/dashed), count (exactly_one/at_least_one/multiple) encodes the line count. is_delimiting is orthogonal: a delimiting part behaves like a delimiting characteristic, distinguishing the comprehensive from coordinate concepts (ISO 704 bold 3x-width line). |
+| `gloss:PartitiveRelation` | owl:Class | ISO 704 / ISO 1087-1 / ISO 12620 partitive relation. Connects a comprehensive concept (superordinate concept partitive) to two or more partitive concepts (subordinate concepts partitive) which fitted together constitute the comprehensive. Shown as a rake or bracket in source diagrams. All partitives within one relation are coordinate concepts (ISO 12620): they share the comprehensive AND the criterion of subdivision. Glossarist extensions beyond ISO notation: - criterion as structured multilingual data - Per-member presence + count (ISO 704:2022 MECE decomposition of the diagram line notation: required/optional × exactly_one/at_least_one/multiple) - is_delimiting (ISO 704 delimiting part, bold 3x-width line) Distinct from binary has_part / is_part_of edges, which express pairwise part-of assertions without completeness claims. Stored per-file at relations/`<comprehensive-id>`/`<slug>`.yaml — see docs/design/relations-as-files.md. |
+| `gloss:Prefix` | owl:Class | A prefix that attaches before a designation (ISO 12620). |
+| `gloss:Pronunciation` | owl:Class | A pronunciation or transcription entry for a designation. Supports IPA, romanization, and other transcription systems. |
+| `gloss:Reference` | owl:Class | A typed reference to an item within a collection. Used for domain classification (ManagedConceptData#domains) and typed references (ConceptData#references). For bibliographic citations, use gloss:Citation. For concept links in relationships, use gloss:ConceptRef. |
+| `gloss:RelatedConcept` | owl:Class | A concept with a typed relationship (deprecates, broader, equivalent, etc.). Binary: one source concept, one target concept via a ConceptRef. For one-to-many partitive decompositions (ISO 704 rake), use gloss:PartitiveRelation. For ExternalConcept resolution, use gloss:provides / gloss:providedBy. |
+| `gloss:Section` | owl:Class | A structural division within a dataset. Sections can be hierarchical: a section may contain child sections (e.g. Part \> Section \> Subsection) via gloss:hasChildSection. |
+| `gloss:Suffix` | owl:Class | A suffix that attaches after a designation (ISO 12620). |
+| `gloss:Symbol` | owl:Class | A non-letter symbol representing a concept. |
+| `gloss:Table` | owl:Class | A dataset-level table entity with localized content. |
+
+## Annex B: Property reference
+
+The table is generated from the ontology Turtle. Regenerate with `python3 spec/tools/generate_tables.py` after any ontology change.
+
+| Property | Type | Domain(s) | Range | Definition |
+|----|----|----|----|----|
+| `gloss:abbreviatedFormFor` | owl:ObjectProperty | gloss:Designation | gloss:Designation | This designation is an abbreviated form of the target designation. |
+| `gloss:aboutPath` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Localized path to about-page document. |
+| `gloss:altText` | owl:DatatypeProperty | gloss:NonVerbalEntity | rdf:langString | Localized short alt text for screen readers. |
+| `gloss:caption` | owl:DatatypeProperty | gloss:NonVerbalEntity | rdf:langString | Localized title/caption. |
+| `gloss:characteristic` | owl:DatatypeProperty | gloss:GenericMember | rdf:langString | ISO 704:2022 §5.5.4.2.1 delimiting characteristic — the intension-difference that distinguishes this species from coordinate concepts within the same generic rake. Example (computer mouse by movement detection): mechanical mouse: 'detecting movement by means of rollers' optomechanical mouse: 'detecting movement by means of rollers and light sensors' optical mouse: 'detecting movement by means of light sensors' Without characteristic text, a rake is just a list of narrower concepts, not a coordinated decomposition per §5.5.4.2.1. |
+| `gloss:citationLink` | owl:DatatypeProperty | gloss:Citation | xsd:anyURI | URL link to the source document. |
+| `gloss:citationOriginal` | owl:DatatypeProperty | gloss:Citation | xsd:string | Pre-parsed original citation text. |
+| `gloss:citationRefId` | owl:DatatypeProperty | gloss:CitationRef | xsd:string | Document identifier within the series. |
+| `gloss:citationRefSource` | owl:DatatypeProperty | gloss:CitationRef | xsd:string | Document series or termbase (e.g. ISO, IEC). |
+| `gloss:citationRefVersion` | owl:DatatypeProperty | gloss:CitationRef | xsd:string | Version of the document. |
+| `gloss:classification` | owl:DatatypeProperty | gloss:LocalizedConcept | xsd:string | DATA: Classification of the localized entry (admitted, preferred). |
+| `gloss:compares` | owl:ObjectProperty | skos:Concept | skos:Concept | Comparative: this concept is compared to another. |
+| `gloss:completeness` | owl:ObjectProperty | gloss:PartitiveRelation | skos:Concept | Whether the encoded partitives fitted together constitute the comprehensive (complete) or only some of it (partial). |
+| `gloss:comprehensive` | owl:ObjectProperty | gloss:PartitiveRelation, gloss:GenericRelation | gloss:ConceptRef | The superordinate concept of an n-ary rake. For PartitiveRelation: the whole; for GenericRelation: the genus. Exactly one per relation. |
+| `gloss:conceptRefId` | owl:DatatypeProperty | gloss:ConceptRef | xsd:string | Concept identifier within the registry. |
+| `gloss:conceptRefSource` | owl:DatatypeProperty | gloss:ConceptRef | xsd:string | Registry or vocabulary identifier (e.g. IEC, ISO). |
+| `gloss:conceptRefText` | owl:DatatypeProperty | gloss:ConceptRef | xsd:string | Target designation text for lexical relationships (e.g. close_match, abbreviated_form_for). |
+| `gloss:content` | owl:DatatypeProperty | gloss:Table | xsd:string | Serialized table content (HTML, AsciiDoc, or similar markup). |
+| `gloss:contrasts` | owl:ObjectProperty | skos:Concept | skos:Concept | Comparative: this concept contrasts with another. |
+| `gloss:conversionSystem` | owl:DatatypeProperty | gloss:LocalizedConcept, gloss:Designation, gloss:Pronunciation | xsd:string | ISO 24229 conversion system code. |
+| `gloss:count` | owl:ObjectProperty | gloss:ConceptSystemMember | skos:Concept | ISO 704:2022 member count: exactly_one (single line), at_least_one (1 solid + 1 dashed), multiple (double line). |
+| `gloss:criterion` | owl:DatatypeProperty | gloss:PartitiveRelation | rdf:langString | ISO 12620 coordinate-concept coherence: the subdivision criterion for an n-ary hyperedge. |
+| `gloss:customLocalityName` | owl:DatatypeProperty | gloss:CustomLocality | xsd:string | — |
+| `gloss:customLocalityValue` | owl:DatatypeProperty | gloss:CustomLocality | xsd:string | — |
+| `gloss:datasetDescription` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Localized dataset description. |
+| `gloss:datasetId` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Dataset identifier, unique within the deployment. |
+| `gloss:datasetLanguage` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | ISO 639-2 language code available in this dataset. |
+| `gloss:datasetRef` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Publication reference string (e.g. OIML V 1:2022). |
+| `gloss:datasetRefAlias` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Alternative publication references. |
+| `gloss:datasetStatus` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Dataset lifecycle status: current, superseded, or retired. |
+| `gloss:datasetUrn` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:anyURI | Primary URN for the dataset. |
+| `gloss:datasetUrnAlias` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:anyURI | Additional URN patterns for resolution. |
+| `gloss:datasetYear` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:integer | Publication year. |
+| `gloss:dateType` | owl:ObjectProperty | gloss:ConceptDate | skos:Concept | MANAGEMENT: Kind of governance event: accepted, amended, retired, review, review_decision. |
+| `gloss:dateValue` | owl:DatatypeProperty | gloss:ConceptDate | xsd:dateTime | — |
+| `gloss:deprecatedBy` | owl:ObjectProperty | skos:Concept | skos:Concept | — |
+| `gloss:deprecates` | owl:ObjectProperty | skos:Concept | skos:Concept | Lifecycle: this concept deprecates another. |
+| `gloss:description` | owl:DatatypeProperty | gloss:NonVerbalEntity | rdf:langString | Localized long description (aria-describedby). |
+| `gloss:designationRelationshipContent` | owl:DatatypeProperty | gloss:DesignationRelationship | xsd:string | Free-text description of the designation relationship. |
+| `gloss:designationRelationshipType` | owl:ObjectProperty | gloss:DesignationRelationship | skos:Concept | The type of designation relationship. |
+| `gloss:domain` | owl:DatatypeProperty | gloss:LocalizedConcept | xsd:anyURI | Per-language domain URI reference. |
+| `gloss:ellipsis` | owl:DatatypeProperty | gloss:ConceptRef | xsd:boolean | When true, this ConceptRef represents a known gap — a member position that exists but whose target is unidentified. The renderer shows '…​' at this position. Mutually exclusive with all other fields. Used in sequential hyperedges where gap position matters, and for hyperedges where the author wants to explicitly mark that more members exist beyond completeness: partial. |
+| `gloss:eventDescription` | owl:DatatypeProperty | gloss:ConceptDate | xsd:string | MANAGEMENT: Free-text description of the governance event (e.g., review decision narrative). |
+| `gloss:expression` | owl:DatatypeProperty | gloss:Formula | xsd:string | The formula expression in its source notation (AsciiDoc stem, MathML, etc.). |
+| `gloss:external` | owl:DatatypeProperty | gloss:ConceptRef | xsd:boolean | When true, this ConceptRef references a parenthetical/external concept — one taken as a primitive in the current analysis but not formally defined in this dataset. The renderer shows the text in parentheses: (text). No separate concept file required. Mutually exclusive with source/id. Used in hyperedge members and binary relationships for ISO 704:2022 parenthetic-term notation. |
+| `gloss:fieldOfApplication` | owl:DatatypeProperty | gloss:Expression | xsd:string | Subject field in which the designation is used. |
+| `gloss:format` | owl:DatatypeProperty | gloss:FigureImage | xsd:string | Image format (svg, png, jpg, webp, avif, gif). |
+| `gloss:gender` | owl:ObjectProperty | gloss:GrammarInfo | skos:Concept | Grammatical gender (m, f, n, c). |
+| `gloss:geographicalArea` | owl:DatatypeProperty | gloss:Designation | xsd:string | ISO 3166-1 alpha-2 country code. |
+| `gloss:hasAnnotation` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:DetailedDefinition | Editorial annotations about the definition or entry — distinct from notes, which supplement the concept. |
+| `gloss:hasChildSection` | owl:TransitiveProperty | gloss:Section | gloss:Section | Hierarchical containment — parent section contains child sections. Transitive: selecting a parent section includes all descendants. This enables cascading membership at any depth (Part \> Section \> Subsection). |
+| `gloss:hasCitationLocality` | owl:ObjectProperty | gloss:Citation | gloss:Locality | Locality within the cited document. |
+| `gloss:hasCitationRef` | owl:ObjectProperty | gloss:Citation | gloss:CitationRef | Structured inner reference (source + id + optional version). |
+| `gloss:hasCustomLocality` | owl:ObjectProperty | gloss:Citation | gloss:CustomLocality | Custom name-value locality pairs. |
+| `gloss:hasDate` | owl:ObjectProperty | gloss:Concept, gloss:LocalizedConcept | gloss:ConceptDate | MANAGEMENT: Governance date/event — applicable at concept and localization levels. |
+| `gloss:hasDefaultOrdering` | owl:ObjectProperty | gloss:DatasetRegister | skos:Concept | Default concept ordering method for the dataset. |
+| `gloss:hasDefinition` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:DetailedDefinition | Links a localized concept to a definition. |
+| `gloss:hasDefinitionType` | owl:ObjectProperty | gloss:DetailedDefinition | skos:Concept | ISO 704:2022 §5.3 definition strategy (intensional, extensional, partitive, translated). Defaults to intensional when omitted. |
+| `gloss:hasDesignation` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:Designation | Links a localized concept to one of its designations (terms/symbols). |
+| `gloss:hasDesignationRelationship` | owl:ObjectProperty | gloss:Designation | gloss:DesignationRelationship | Links a designation to a designation-level relationship (e.g. abbreviated_form_for, short_form_for). |
+| `gloss:hasDomain` | owl:ObjectProperty | gloss:Concept | gloss:Reference | Links a concept to a domain (subject area) classification. |
+| `gloss:hasEntryStatus` | owl:ObjectProperty | gloss:LocalizedConcept | skos:Concept | Localized entry lifecycle status (valid, not_valid, superseded, retired). |
+| `gloss:hasExample` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:DetailedDefinition | Links a localized concept to a concept-level illustrative example. |
+| `gloss:hasFalseFriend` | owl:ObjectProperty | skos:Concept | skos:Concept | Lexical: this concept has a false friend in another language. |
+| `gloss:hasGeneric` | owl:ObjectProperty | gloss:GenericRelation | gloss:GenericMember | A generic member (species) of a GenericRelation. |
+| `gloss:hasGenericRelation` | owl:ObjectProperty | gloss:Concept | gloss:GenericRelation | DATA: ISO 704 §5.5.4.1 generic relation on a managed concept. Concept-level only. Per-file storage under relations/`<id>`/. |
+| `gloss:hasGrammarInfo` | owl:ObjectProperty | gloss:Expression | gloss:GrammarInfo | — |
+| `gloss:hasHomograph` | owl:ObjectProperty | skos:Concept | skos:Concept | Lexical: this concept has a homograph in another entry. |
+| `gloss:hasHyperedge` | owl:ObjectProperty | gloss:ConceptSystem | gloss:AbstractHyperedge | An n-ary hyperedge belonging to this concept system. |
+| `gloss:hasLocality` | owl:ObjectProperty | gloss:Reference | gloss:Locality | — |
+| `gloss:hasLocalization` | owl:ObjectProperty | gloss:Concept | gloss:LocalizedConcept | Links a managed concept to one of its language-specific localizations. |
+| `gloss:hasMember` | owl:ObjectProperty | gloss:PartitiveRelation, gloss:GenericRelation | gloss:ConceptSystemMember | DATA: Uniform wire-name for any n-ary relation member. Type-discriminated on the relation. |
+| `gloss:hasNonVerbalRep` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:NonVerbalRepresentation | Links a localized concept to a non-verbal representation resource. |
+| `gloss:hasNote` | owl:ObjectProperty | gloss:Concept, gloss:LocalizedConcept, gloss:AbstractNaryRelation, gloss:LocalizedConcept | rdf:langString | Free-form localized note. Used on concepts, localizations, and (new) n-ary relations. |
+| `gloss:hasParentSection` | owl:TransitiveProperty | gloss:Section | gloss:Section | Inverse of hasChildSection. Transitive: a section inherits membership from all its ancestors. Used for upward traversal in SPARQL queries. |
+| `gloss:hasPartitive` | owl:ObjectProperty | gloss:PartitiveRelation | gloss:PartitiveMember | A partitive member of a relation. ISO 704 requires two or more. Equivalent to gloss:hasMember on the Partitive wire type. |
+| `gloss:hasPartitiveRelation` | owl:ObjectProperty | gloss:Concept | gloss:PartitiveRelation | DATA: ISO 704 partitive relation on a managed concept. Concept-level only — relations are not localized. Per-file storage under relations/`<id>`/. |
+| `gloss:hasPronunciation` | owl:ObjectProperty | gloss:Designation | gloss:Pronunciation | — |
+| `gloss:hasReference` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:Reference | DATA: Typed concept reference at the localization level. |
+| `gloss:hasRelatedConcept` | owl:ObjectProperty | gloss:Concept, gloss:LocalizedConcept | gloss:RelatedConcept | DATA: Typed binary semantic relationship — applicable at concept and localization levels. |
+| `gloss:hasRootConcept` | owl:ObjectProperty | gloss:ConceptSystem | gloss:ConceptRef | A top-level concept in this system (no superordinate). |
+| `gloss:hasScopedExample` | owl:ObjectProperty | gloss:DetailedDefinition | gloss:DetailedDefinition | Links a definition, note, or annotation to a scoped example nested inside it (VIM 1993 style). Distinct from gloss:hasExample, which links a LocalizedConcept to a concept-level example. MECE: concept- level examples use hasExample; definition/note-scoped examples use hasScopedExample. |
+| `gloss:hasSection` | owl:ObjectProperty | gloss:DatasetRegister | gloss:Section | Top-level section in the dataset’s hierarchical section tree. |
+| `gloss:hasSource` | owl:ObjectProperty | gloss:Concept, gloss:LocalizedConcept, gloss:Designation, gloss:DetailedDefinition, gloss:NonVerbalRepresentation | gloss:ConceptSource | DATA: Bibliographic source — applicable at concept, localization, designation, definition, and non-verbal representation levels. |
+| `gloss:hasStatus` | owl:ObjectProperty | gloss:Concept | skos:Concept | Concept lifecycle status (draft, valid, superseded, etc.). |
+| `gloss:hasSubfigure` | owl:ObjectProperty | gloss:Figure | gloss:Figure | Recursive composite subfigure. |
+| `gloss:hasSystemMember` | owl:ObjectProperty | gloss:ConceptSystem | gloss:ConceptRef | A concept in this concept system. |
+| `gloss:hasSystemType` | owl:ObjectProperty | gloss:ConceptSystem | skos:Concept | The ISO 12620 A.7.1 type of the concept system. |
+| `gloss:hasTermType` | owl:ObjectProperty | gloss:Designation | skos:Concept | ISO 12620 term type classification. |
+| `gloss:identifier` | owl:DatatypeProperty | gloss:Concept | xsd:string | The management identifier for the concept. |
+| `gloss:image` | owl:DatatypeProperty, owl:ObjectProperty | gloss:GraphicalSymbol, gloss:Figure | xsd:anyURI | URI to the graphical symbol image. |
+| `gloss:isAbsent` | owl:DatatypeProperty | gloss:Designation | xsd:boolean | The designation is explicitly absent for this concept in this language. |
+| `gloss:isAcronym` | owl:DatatypeProperty | gloss:Abbreviation | xsd:boolean | — |
+| `gloss:isAdjective` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:boolean | — |
+| `gloss:isAdverb` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:boolean | — |
+| `gloss:isDelimiting` | owl:DatatypeProperty | gloss:ConceptSystemMember | xsd:boolean | ISO 704 delimiting member (bold 3x-width line). When true, this member behaves like a delimiting characteristic distinguishing the comprehensive from coordinate concepts. |
+| `gloss:isInitialism` | owl:DatatypeProperty | gloss:Abbreviation | xsd:boolean | — |
+| `gloss:isInternational` | owl:DatatypeProperty | gloss:Designation | xsd:boolean | Whether the designation is valid across all languages/regions. |
+| `gloss:isLocalizationOf` | owl:ObjectProperty | gloss:LocalizedConcept | gloss:Concept | Links a localized concept back to its managed concept. |
+| `gloss:isNoun` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:boolean | — |
+| `gloss:isParticiple` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:boolean | — |
+| `gloss:isPreposition` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:boolean | — |
+| `gloss:isTruncation` | owl:DatatypeProperty | gloss:Abbreviation | xsd:boolean | — |
+| `gloss:isVerb` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:boolean | — |
+| `gloss:language` | owl:DatatypeProperty | gloss:LocalizedConcept, gloss:Designation, gloss:Pronunciation | xsd:string | DATA: ISO 639 three-character language code. Cascades: L10n → Designation → Pronunciation. |
+| `gloss:languageOrder` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Preferred display order for languages. |
+| `gloss:latexForm` | owl:DatatypeProperty | gloss:Formula | xsd:string | LaTeX rendering of the formula expression for downstream typesetting. |
+| `gloss:lineageSimilarity` | owl:DatatypeProperty | gloss:LocalizedConcept | xsd:integer | Similarity percentage to the lineage source. |
+| `gloss:localityType` | owl:DatatypeProperty | gloss:Locality | xsd:string | Type of locality: section, clause, page, etc. |
+| `gloss:logo` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:anyURI | Relative path to the dataset logo image. |
+| `gloss:modification` | owl:DatatypeProperty | gloss:ConceptSource | xsd:string | How the concept was modified from the source. |
+| `gloss:normativeStatus` | owl:ObjectProperty | gloss:Designation | skos:Concept | Normative status of a designation (preferred, admitted, deprecated, superseded). Preferred designations SHOULD also be typed as iso-thes:PreferredTerm; others as iso-thes:SimpleNonPreferredTerm. |
+| `gloss:number` | owl:ObjectProperty | gloss:GrammarInfo | skos:Concept | Grammatical number (singular, dual, plural). |
+| `gloss:owner` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | Owning organization (e.g. ISO, IEC, OIML). |
+| `gloss:partOfSpeech` | owl:DatatypeProperty | gloss:GrammarInfo | xsd:string | Part of speech classification (ISO 12620 / TBX: noun, verb, adj, adverb, preposition, participle). |
+| `gloss:prefix` | owl:DatatypeProperty | gloss:Expression | xsd:string | — |
+| `gloss:presence` | owl:ObjectProperty | gloss:ConceptSystemMember | skos:Concept | ISO 704:2022 member presence: required (solid line) or optional (dashed line). Whether the member must exist or may exist. |
+| `gloss:pronunciationContent` | owl:DatatypeProperty | gloss:Pronunciation | xsd:string | Phonetic or transcribed text. |
+| `gloss:pronunciationCountry` | owl:DatatypeProperty | gloss:Pronunciation | xsd:string | ISO 3166-1 alpha-2 country code. |
+| `gloss:pronunciationLanguage` | owl:DatatypeProperty | gloss:Pronunciation | xsd:string | ISO 639 three-character language code. |
+| `gloss:pronunciationScript` | owl:DatatypeProperty | gloss:Pronunciation | xsd:string | ISO 15924 four-letter script code. |
+| `gloss:pronunciationSystem` | owl:DatatypeProperty | gloss:Pronunciation | xsd:string | ISO 24229 conversion system code or simple identifier (e.g. IPA). |
+| `gloss:providedBy` | owl:ObjectProperty | — | — | The subject external concept is provided by the object concept. |
+| `gloss:provides` | owl:ObjectProperty | — | — | The subject concept provides substance for the object external concept. |
+| `gloss:ref` | owl:ObjectProperty | gloss:ConceptSystemMember | gloss:ConceptRef | The ConceptRef identifying the target concept of an n-ary member. |
+| `gloss:refId` | owl:DatatypeProperty | gloss:Reference | xsd:string | Item identifier within the collection (document ID, concept ID). |
+| `gloss:refLink` | owl:DatatypeProperty | gloss:Reference | xsd:anyURI | URL link to the source document or concept. |
+| `gloss:refType` | owl:DatatypeProperty | gloss:Reference | xsd:string | Type qualifier: local, designation, urn, domain. |
+| `gloss:refVersion` | owl:DatatypeProperty | gloss:Reference | xsd:string | Version of the item or collection. |
+| `gloss:referenceFrom` | owl:DatatypeProperty | gloss:Locality | xsd:string | Starting point of the locality reference. |
+| `gloss:referenceTo` | owl:DatatypeProperty | gloss:Locality | xsd:string | Ending point of the locality reference (for ranges). |
+| `gloss:register` | owl:DatatypeProperty | gloss:Designation | xsd:string | Register or usage level of the designation (ISO 12620 / TBX-Linguist: colloquial_register, neutral_register, technical_register, in_house_register, bench_level_register, slang_register, vulgar_register). |
+| `gloss:relatedConceptBroader` | owl:ObjectProperty | skos:Concept | skos:Concept | Associative: related concept with broader scope. |
+| `gloss:relatedConceptNarrower` | owl:ObjectProperty | skos:Concept | skos:Concept | Associative: related concept with narrower scope. |
+| `gloss:relationshipContent` | owl:DatatypeProperty | gloss:RelatedConcept | xsd:string | Free-text description of the relationship. |
+| `gloss:relationshipRef` | owl:ObjectProperty | gloss:RelatedConcept | gloss:ConceptRef | Reference for the related concept (source + id). |
+| `gloss:relationshipTarget` | owl:DatatypeProperty | gloss:DesignationRelationship | xsd:string | The target designation text that this designation relates to. |
+| `gloss:relationshipType` | owl:ObjectProperty | gloss:RelatedConcept | skos:Concept | The type of relationship between concepts. |
+| `gloss:release` | owl:DatatypeProperty | gloss:LocalizedConcept | xsd:string | Release version of this localized concept. |
+| `gloss:representationRef` | owl:DatatypeProperty | gloss:NonVerbalRepresentation | xsd:anyURI | URI to the external resource. |
+| `gloss:representationText` | owl:DatatypeProperty | gloss:NonVerbalRepresentation | xsd:string | Alt text or description of the representation. |
+| `gloss:representationType` | owl:DatatypeProperty | gloss:NonVerbalRepresentation | xsd:string | Type of representation: image, table, or formula. |
+| `gloss:reviewType` | owl:DatatypeProperty | gloss:LocalizedConcept | xsd:string | Type of review for the localized entry (editorial or substantive). |
+| `gloss:role` | owl:DatatypeProperty | gloss:FigureImage | xsd:string | Variant role (vector, raster, dark, light, print). |
+| `gloss:script` | owl:DatatypeProperty | gloss:LocalizedConcept, gloss:Designation, gloss:Pronunciation | xsd:string | ISO 15924 four-letter script code. |
+| `gloss:sectionId` | owl:DatatypeProperty | gloss:Section | xsd:string | Section identifier used in concept references and URL routing. |
+| `gloss:sectionName` | owl:DatatypeProperty | gloss:Section | xsd:string | Localized section title. |
+| `gloss:sectionOrdering` | owl:ObjectProperty | gloss:Section | skos:Concept | Per-section ordering override; if absent, inherits dataset default. |
+| `gloss:sequentiallyRelated` | owl:ObjectProperty | skos:Concept | skos:Concept | Associative spatiotemporal: sequential relationship. |
+| `gloss:shortFormFor` | owl:ObjectProperty | gloss:Designation | gloss:Designation | This designation is a short form of the target designation. |
+| `gloss:source` | owl:DatatypeProperty | gloss:Reference | xsd:string | Collection identifier (document series, termbase, vocabulary). |
+| `gloss:sourceId` | owl:DatatypeProperty | gloss:ConceptSource | xsd:string | Optional stable identifier for the source, used by inline `{{cite:id}}` references. Local to the concept; must be unique within the concept’s sources list. |
+| `gloss:sourceOrigin` | owl:ObjectProperty | gloss:ConceptSource | gloss:Citation | The bibliographic citation from which this concept was sourced. |
+| `gloss:sourceRepo` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:anyURI | URL of the source repository. |
+| `gloss:sourceStatus` | owl:ObjectProperty | gloss:ConceptSource | skos:Concept | Status relative to source: identical, modified, etc. |
+| `gloss:sourceType` | owl:ObjectProperty | gloss:ConceptSource | skos:Concept | Type of source: authoritative or lineage. |
+| `gloss:sourcedFrom` | owl:ObjectProperty | gloss:ConceptSource | gloss:Citation | Citations to the documents that this source was itself sourced from. Only valid on lineage sources; authoritative sources are terminal. When present, status and modification describe how origin relates to these upstream sources. |
+| `gloss:spatiallyRelated` | owl:ObjectProperty | skos:Concept | skos:Concept | Associative spatiotemporal: spatial relationship. |
+| `gloss:src` | owl:DatatypeProperty | gloss:FigureImage | xsd:string | Image filename relative to images/ directory. |
+| `gloss:supersededBy` | owl:ObjectProperty | skos:Concept | skos:Concept | — |
+| `gloss:supersedes` | owl:ObjectProperty | skos:Concept | skos:Concept | Lifecycle: this concept supersedes another. |
+| `gloss:supersedesDataset` | owl:DatatypeProperty | gloss:DatasetRegister | xsd:string | ID of the dataset edition that this one supersedes. |
+| `gloss:tag` | owl:DatatypeProperty | gloss:Concept | xsd:string | Organizational tag for grouping and filtering concepts (not rendered as a terminological domain). |
+| `gloss:temporallyRelated` | owl:ObjectProperty | skos:Concept | skos:Concept | Associative spatiotemporal: temporal relationship. |
+| `gloss:term` | owl:DatatypeProperty | gloss:Reference | xsd:string | Term text when referencing a concept. |
+| `gloss:text` | owl:DatatypeProperty | gloss:LetterSymbol, gloss:GraphicalSymbol | xsd:string | Textual representation of a letter or graphical symbol. |
+| `gloss:uri` | owl:DatatypeProperty | gloss:Concept | xsd:anyURI | Optional URI for the managed concept. |
+| `gloss:urn` | owl:DatatypeProperty | gloss:Reference, gloss:NonConceptEntity | xsd:anyURI | Direct URN reference. On gloss:Reference: a URN identifying the target concept for cross-dataset resolution. On gloss:NonConceptEntity: an optional canonical URN for cross-dataset figure/table/formula resolution. Enables `{{fig:urn:…​}}` inline mentions to route via the deployment’s uriPatterns — same cascade as concept URN resolution. |
+| `gloss:usageInfo` | owl:DatatypeProperty | gloss:Expression | xsd:string | Disambiguation context for homonymous designations. |
+
+## Annex C: SKOS profile
+
+GLOSS defines a formal profile of SKOS per the W3C Profiles Vocabulary. The machine-readable profile description is published at spec/profiles/profile.ttl; its content is reproduced here in prose.
+
+### Profile identification
+
+- **Profile IRI**: `https://www.glossarist.org/ontologies/profile/skos`
+
+- **Base vocabularies**: SKOS 2009 + SKOS-XL 2008
+
+- **Artifacts of record**: glossarist.ttl (ontology), gloss-shacl.ttl (constraints)
+
+
+### Constraints imposed on SKOS usage (SHACL-expressed)
+
+- Concepts are dual-typed: a GLOSS concept instance MUST declare both `gloss:Concept` (or a subclass) and `skos:Concept` (shape `ConceptShape`).
+
+- Designations are `skosxl:Label` resources (`gloss:Designation` subclass); preferred and non-preferred terms link via `skosxl:prefLabel` / `skosxl:altLabel`, each label carrying exactly one `skosxl:literalForm`.
+
+- Preferred labels per language derive from preferred designations; a localization SHOULD expose its preferred designation as a `skosxl:prefLabel`.
+
+- Enumeration-valued properties (`gloss:hasStatus`, `gloss:hasEntryStatus`, `gloss:normativeStatus`, `gloss:hasTermType`, `gloss:sourceType`, `gloss:sourceStatus`, `gloss:dateType`, grammar values, ordering methods, completeness/presence/count) MUST reference `skos:Concept` individuals in the corresponding ConceptScheme (`sh:valuesFrom`).
+
+
+### Extensions beyond SKOS (lossless round-trip requires them)
+
+- Per-language localization structure (`gloss:LocalizedConcept`) — SKOS has no concept/localization distinction.
+
+- Designation grammar and types (`gloss:GrammarInfo`, `gloss:hasTermType`), pronunciation, register.
+
+- Claim-level source citations (`gloss:ConceptSource` → `gloss:Citation`) with lineage semantics.
+
+- N-ary partitive structure (`gloss:PartitiveRelation`) with presence × count and completeness.
+
+- Non-verbal definitions (`gloss:NonVerbalRepresentation`, figures/tables/formulas).
+
+- Register governance (`gloss:ConceptDate`, entry status, review type, release).
+
+
+### Mapping semantics
+
+- **GLOSS → SKOS is total and lossless**: preferred labels map from preferred designations, hierarchies from generic relations, notes from definitions.
+
+- **SKOS → GLOSS is partial by design**: plain SKOS labels cannot carry grammar, normative status, or provenance; importers MAY create GLOSS records with default statuses and MUST NOT invent provenance.
+
+
+### Validating against the profile
+
+SKOS-only consumers (e.g. SPARQL endpoints over GLOSS registers) see standard SKOS data; profile validators use the published shapes graph. Data that is SKOS-only (no `gloss:` types) is outside the profile’s target class set and produces no shape violations — validators MUST check the targeted-node census, not merely the violation count, when asserting that data exercises the profile.
+
+
+## Annex D: Status of this document
+
+This is a working draft of GLOSS 1.0, generated against concept-model v3 artifacts (41 classes, 169 properties, 46 shapes). The class and property annexes are mechanically generated from the ontology; the normative sections are maintained by hand. Feedback goes to glossarist/concept-model and glossarist/docs issues.

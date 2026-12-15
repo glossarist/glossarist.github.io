@@ -1,0 +1,112 @@
+---
+title: "The Register Platform for Terminology — Whitepaper"
+description: Working-draft whitepaper on the vocabulary register landscape and the Glossarist register platform (working draft).
+---
+
+# The Register Platform for Terminology — Whitepaper
+
+::: info
+
+**Status.** This document is a working draft, pending owner review. Every quantitative claim is either live-verified against the production deployment on 2026-11-28 (marked **live**) or sourced from the repository evidence pack (marked **repo**). Nothing here is final; claims that could not yet be verified are stated as such.
+
+:::
+
+## 1. The landscape: many registers, no shared infrastructure
+
+This whitepaper is about terminology registers: the multilingual, ISO 10241-1-style collections of concept entries — concepts, designations per language, definitions, sources, relations — that standards bodies, terminology committees, and vocabulary publishers build, review, publish, and maintain. Each publisher maintains its register authoritatively, but the serving, querying, and procedure layers around the content are rebuilt per project. In aggregate the field is a wall of differently-typed registers with no shared infrastructure beneath them; the joint statement of the JSI roundtable parties (BIPM, CIE, IEC, ISO, and the DCC parties) documents the same picture across their registers:
+
+| Party | Their register | What they lack today |
+|----|----|----|
+| BIPM | SI Reference Point / SIDF (units, constants; Turtle + PIDs) | No API, no SPARQL, no MCP, no editing-procedure surface |
+| CIE | e-ILV (lighting vocabulary) | Static PDF/website; the data is already a Glossarist dataset (cie-eilv) |
+| IEC | IEV / Electropedia, IEC CDD | Nascent Open Data API; CDD closed at cdd.iec.ch (OpenCDD is the open engine) |
+| ISO | OBP, ISO/IEC SMART info model, ISO 80000 | OBP closed/paywalled; no dereferenceable concept IRIs |
+| DCC parties | refType register (calibration references) | No register backend at all |
+| Part 2 parties | VC / Recognized Entities / UNTP | No register engine with verifiable-credential binding exists anywhere |
+
+Each party maintains authoritative content. None of them operates the same serving layer, and none of them can point a machine at another party’s register and query it. The cost of that gap is paid twice: by the publishers, who each rebuild delivery infrastructure, and by consumers — translators, terminologists, standardizers, software and AI agents — who must integrate every register separately.
+
+The same assessment questions recur at every register: do the identifiers fulfil FAIR; how are the vocabularies linked; can a machine query an entry and cite it back to its clause? A live deployment exists that answers them today ([5. Evidence](#5-evidence)).
+
+## 2. What the platform is: a register engine with item-class plugins
+
+The Glossarist platform is a **register engine plus item-class plugins**, following ISO 19135-1:2015 (Ed. 2): a register is a managed collection of items of a declared item class, governed by a registration procedure (submitter, register manager, control body, register owner), with identifiers, status lifecycle, and provenance as engine properties — not per-project code.
+
+The engine is generic; the item classes are plugins:
+
+| Item class | Domain | Status |
+|----|----|----|
+| 1 — Glossary entries | ISO 10241-1 terminological entries: concepts, designations per language, definitions, sources, relations (GLOSS model, SHACL-validated, SKOS-compatible) | **Production** — OIML VIM/VIML and CIE ILV tenants live |
+| 2 — Units and quantities | Units, quantities, symbols as register items (IEC 62720 IRDI identifiers; QUDT/OM typing; sibling data already modeled in unitsdb and isq-smart) | **Scheduled** — plugin design queued (P3) |
+| 3 — Data-category / reference types | CDD-style reference-type registers via federation (OpenCDD CDDAL→JSON-LD bridges) | **Scheduled** — federation target (P3/Q1 2027) |
+| 4 — Recognized entities + verifiable credentials | UNTP-style recognized entities with VC binding as a source/attestation type (ML-DSA proof suites) | **Scheduled** — 2027 |
+
+Because the classes are plugins, a party that joins with a units register and a party that joins with a vocabulary register get the same engine services: identifiers, content negotiation, query, agent access, catalog, provenance, procedure — and one cross-register query surface that joins them.
+
+## 3. The machine surface
+
+Everything below is served by the production deployment at https://vocab.oimlsmart.org (**live**, verified 2026-11-28 unless noted).
+
+**Content negotiation.** Every route negotiates representation: JSON-LD by default, Turtle, TBX, CSV, plain JSON on the REST surface; ETag/304 conditional GET (RFC 7232 weak comparison), `Vary: Accept` discipline, CORS open, RFC 9457 Problem Details errors. Concept IRIs negotiate at the identifier level: `GET /id/{register}/concept/{uuid}` returns a 303 to the per-concept artifact in the representation the `Accept` header selects (**live**: JSON-LD request → `…concepts/r21-2007-46.jsonld`; Turtle request → `.ttl`).
+
+**FAIR identifiers.** Concepts carry dereferenceable `/id` IRIs. Persistence hardening (canonical IRI decision, 301 aliases, w3id.org permalinks) is queued as an owner decision (P0) — stated here honestly: the IRIs dereference today, the permalink layer is not cut over yet.
+
+**SPARQL subset with published coverage.** A read-only SPARQL 1.1 subset endpoint (`/sparql`, cost-limited: 4 s wall clock, 200 000 solution ceiling) served by the roll-our-own glossarist-sparql engine. Coverage is published against a 26-item read-surface denominator, not asserted: the deployed endpoint self-reports 0.69 (**live**, from `/conformance`); live probing on 2026-11-28 confirms the deployed surface (SELECT/ASK/CONSTRUCT, BGP/OPTIONAL/UNION/VALUES, FILTER with `regex`/`lang`/`str`/`bound`, `>=`, unary `!`, DISTINCT, ORDER BY, LIMIT/OFFSET) and confirms the gaps (BIND, MINUS, EXISTS, subqueries, `⇐`, aggregates, GRAPH, DESCRIBE are rejected with Problem Details). The 0.1.x engine release closes four of those gaps (21/26 = 81%, glossarist-sparql#19–#21, **repo**) and its redeploy is queued; SPARQL UPDATE is out of scope permanently — writes belong to the register procedure. The SPARQL cookbook (https://github.com/glossarist/docs/blob/main/cookbook/sparql-cookbook.md) documents every query live-verified against the endpoint.
+
+**Agent access.** `/mcp` speaks Model Context Protocol over Streamable HTTP (**live**: initializes under both protocol 2025-06-18 and 2026-07-28; server `glossarist-mcp` 0.2.0) with seven read tools: `list_registers`, `search_concepts`, `search_concepts_semantic`, `get_concept`, `get_lineage`, `list_editions`, `resolve_citation`. An agent can be pointed at the register and answer terminology questions with clause-level citations without any custom integration.
+
+**Catalog and provenance.** `/dcat` serves a DCAT 3 catalog — 13 datasets (**live**: OIML VIM 1984–2012, VIML 1968–2022, oiml-complete, CIE S 017:2011 and CIE S 017:2020) with distributions and rights; `/prov` serves PROV-O build provenance (activity/entity/agent). `/openapi.json` (OpenAPI 3.1, 21 paths) and `/asyncapi.json` (AsyncAPI 3.0) describe the machine surface itself; `/llms-full.txt` gives agents a single-index entry point.
+
+**Validation.** The GLOSS ontology and 46 SHACL shapes are published with conneg at `/ontologies/gloss` and `/ontologies/gloss-shacl` (**live**: 46 `sh:NodeShape` entries counted in the served artifact), and ingest is shape-gated with honest statuses (pass / vacuous-pass / validator-unavailable).
+
+**Semantic search.** Designation-level vector search (`/v1/search?semantic=true`) over per-language Vectorize namespaces (Workers AI bge-m3, 1024-dim; 12,365 designation vectors, **repo**), cross-lingual by default and verified live: an English query returns French designations (**live**: "measurement uncertainty" → "incertitude de mesure", score 0.62). Recipes in the semantic cookbook (https://github.com/glossarist/docs/blob/main/cookbook/semantic-cookbook.md).
+
+## 4. Governance
+
+**ISO 19135 / FERIN procedure.** The platform targets ISO 19135-1:2015 register procedure, made executable through the FERIN schema: register-spec configuration is schema-checked, roles and proposal lifecycle map to the standard’s submitter / register manager / control body / register owner model. The machine-readable conformance self-check is published at `/conformance` — twelve ISO-19135-style classes with pass / partial / untested / not-implemented statuses and evidence links (**live**; schema `https://glossarist.org/schemas/conformance-1.json`). The proposal/approval workflow class is honestly `not-implemented` today and scheduled (editorial workflow, P2): writes return through git, they are not yet served as a proposal API.
+
+**Git as the single source of truth.** Datasets are git repositories; the served deployment is a projection (ingest → versioned R2 artifacts + D1 index). Authoritative content lives where the SDO’s own governance can see it — PR history, review, and rights stay with the data owner. The platform never becomes the system of record.
+
+**Rights statements.** Every DCAT catalog, dataset, and distribution carries `dct:rights` (**live**): "© OIML/BIML. Vocabulary content © OIML/BIML; VIM/VIML vocabulary text © JCGM/BIPM/ISO as applicable." Licensing terms beyond the © statements are an owner decision and are deliberately not asserted. A formal permission record per register is planned in this docs channel.
+
+## 5. Evidence
+
+**Production tenant.** https://vocab.oimlsmart.org serves 13 registers / 10,246 concepts (**live**, 2026-11-28: OIML VIM 1984–2012 edition series, VIML 1968–2022, oiml-complete with 6,031 concepts in five languages (eng/fra/deu/spa/pol), plus the CIE ILV tenants cie-2011 (1,448) and cie-2020 (1,347)). The CIE registers are served from the same engine — cross-tenant SPARQL joining CIE and OIML concepts in one query is live and covered by a golden case (**live**).
+
+**Golden suite.** The end-to-end golden suite runs against the live deployment on every deploy gate and was executed against production for this document: **32 cases, 32 pass, 0 fail** (**live**, 2026-11-28, `node scripts/golden.mjs https://vocab.oimlsmart.org`) — including French-language search, cross-tenant SPARQL, refusal cases (empty query, syntax error, SPARQL DELETE refusal, format-not-offered), ETag/304, MCP initialize and tools/list, DCAT in both RDF representations, and conformance-report presence.
+
+**Latency.** Published measurements, 2026-11-27 (**repo**, glossarist-server/docs/EVIDENCE.md): `/v1/search` warm 15–23 ms (29.9 s isolated cold start + hydration); `/sparql` warm 18–33 ms over the full 8,177-concept OIML corpus (16.1 s hydrating 11 aggregates from R2 on a cold isolate). Corroborated end-to-end from a client on 2026-11-28: search 71–89 ms warm; SPARQL cold-hydration 5.9–9.0 s on this session’s isolates. Lazy per-register hydration is queued to cut the cold path.
+
+**Honest coverage reporting.** Gaps are published, not papered over: the `/conformance` report marks semantic-search `untested` (its golden cases exist and pass — the self-report is queued for refresh), SPARQL coverage is a published fraction against a defined denominator, and lineage coverage is **0** — edition supersession is not yet modeled in the datasets, so the lineage endpoints report empty rather than fabricating chains. A browser curation queue surfaces the same honesty to editors (**live**: oiml-complete — 0 invalid, 6,031 missing translations, 6,031 without sources; **repo**).
+
+**Track record.** NLnet/NGI0 funding (breviter, 2021–22, public page) and Ribose’s standing service to ISO/TC 12 and IEC/TC 25 (isq-smart) — **repo**, owner-provided. The same stack already runs the ommisa production RAG service (citation-grounded answers over ~900 OIML documents, 9.3M words, 10 languages; **repo**). The toolchain precedent is public: the isotc211-glossary CI build went from 42 minutes to 71 seconds on the Glossarist pipeline (concept-browser 0.7.141, **repo**).
+
+## 6. The ask
+
+Host with us. The offer to each standards body, terminology committee, and vocabulary publisher:
+
+- **Your data, your governance.** Git remains the single source of truth; your register procedure runs FERIN-conformant on top of it. We provide the serving, querying, and procedure layer — deployment, conneg, identifiers, SPARQL, MCP, catalog, provenance, browser.
+
+- **Complementary, not competitive.** The BIPM comparison is the template: everything the SI Reference Point publishes (conneg, PIDs, JSON-LD/Turtle, OWL, PROV-O) plus what it does not have — SPARQL, MCP, full terminological structure, edition lineage, governance procedure, multi-register federation (**repo**, probed 2026-11-26). SIDF keeps its PIDs, governance, and repo; a crosswalk tenant can demonstrate the join without any mirror claim.
+
+- **Days, not quarters.** The tenant pattern is proven three ways in production: OIML (VIM/VIML), CIE (ILV 2011 and 2020 — the data was already a Glossarist dataset), and the same engine serves IEV data (in hand) and ISO 80000 (isq-smart family). A new party’s vocabulary goes live with a site-config and a dataset repo.
+
+- **Edge economics.** One Worker per SDO on Cloudflare’s edge — no JVM farm to operate; reads open, cost-limited, golden-gated on every deploy.
+
+The cross-tenant moment this buys: one query joining OIML VIM and CIE ILV concept entries across registers — live today — extending, as the plugin item classes land, to units typed with IEC 62720 IRDIs and SIDF crosswalks, on the platform we are asking you to share.
+
+## References
+
+- ISO 19135-1:2015, *Geographic information — Procedures for item registration — Part 1: Fundamentals* (Ed. 2)
+
+- FERIN register procedure model — https://ferin.org
+
+- GLOSS 1.0 — the Glossarist ontology specification (this channel, `spec/gloss-1.0.adoc`)
+
+- ISO 19135 conformance mapping of the deployed server (this channel, `spec/conformance-19135.adoc`)
+
+- SPARQL cookbook (this channel, `cookbook/sparql-cookbook.md`); semantic-search cookbook (`cookbook/semantic-cookbook.md`)
+
+- Evidence pack — glossarist-server/docs/EVIDENCE.md; platform roadmap — ROADMAP.md (this channel)
+
+- NLnet/NGI0 — breviter project page (2021–22)
