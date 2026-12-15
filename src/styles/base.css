@@ -214,6 +214,15 @@
   }
 
   /* ---------- Tables (scoped to prose) ---------- */
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.5rem 0;
+  }
+  .table-scroll > table {
+    margin: 0;
+  }
   .prose table {
     display: table;
     border-collapse: collapse;
@@ -314,6 +323,12 @@
     color: var(--g-text-1);
     font-size: 16px;
     line-height: var(--g-content-line-height);
+  }
+  /* Long unbreakable URLs and identifiers must wrap instead of pushing
+     the page wider than phones (e.g. whitepaper source links). Scoped to
+     paragraphs/lists so table cells keep normal word wrapping. */
+  .prose :is(p, li) {
+    overflow-wrap: anywhere;
   }
 
   /* ---------- Prose: scroll-margin for heading/section anchor offset ---------- */

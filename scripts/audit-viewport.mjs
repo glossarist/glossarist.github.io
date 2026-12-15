@@ -37,6 +37,7 @@ const pages = [
   '/use-cases/metrology/', '/use-cases/geospatial/', '/use-cases/chemistry/', '/use-cases/standards-bodies/',
   '/model/', '/model/concepts', '/reference/', '/about', '/blog/',
   '/playground/hyperedges/', '/playground/validators/', '/reference/ontology/', '/reference/schema-browser/',
+  '/docs/spec/gloss/', '/docs/spec/conformance-19135/', '/docs/spec/whitepaper/', '/docs/cookbook/sparql/', '/docs/cookbook/semantic/',
 ];
 const viewports = [
   [390, 844], [768, 1024], [1280, 900], [1440, 900],
@@ -104,6 +105,7 @@ const SWEEP_PAGES = [
   '/use-cases/metrology/', '/model/', '/reference/',
   '/platform/', '/host-with-us/', '/readers-guide/',
   '/about', '/blog/', '/playground/validators/', '/playground/hyperedges/',
+  '/docs/spec/gloss/', '/docs/cookbook/sparql/', '/docs/spec/conformance-19135/',
 ];
 const SWEEP_ALLOW = [
   /pre\.astro-code/, // Shiki syntax-theme token colors (github-light/dark palettes)

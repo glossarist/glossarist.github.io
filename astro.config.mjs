@@ -9,6 +9,7 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import rehypeAdmonitions from './scripts/rehype-admonitions.mjs'
+import rehypeTableScroll from './scripts/rehype-table-scroll.mjs'
 
 // ── Legacy URL redirects ──────────────────────────────────────────────
 // The VitePress → Astro migration renamed three route families and dropped
@@ -119,7 +120,7 @@ export default defineConfig({
   build: { format: 'directory' },
   markdown: {
     processor: unified({
-      rehypePlugins: [rehypeAdmonitions],
+      rehypePlugins: [rehypeAdmonitions, rehypeTableScroll],
     }),
     // shikiConfig is deprecated but the unified() factory doesn't expose it yet
     // (only remarkPlugins/rehypePlugins/remarkRehype/gfm/smartypants). Without

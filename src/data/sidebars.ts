@@ -115,6 +115,25 @@ export const sidebars: Record<string, SidebarGroup[]> = {
       ],
     },
   ],
+  '/docs/spec/': [
+    {
+      text: 'Specifications',
+      items: [
+        { text: 'GLOSS 1.0 Ontology', link: '/docs/spec/gloss' },
+        { text: 'ISO 19135 Conformance', link: '/docs/spec/conformance-19135' },
+        { text: 'Whitepaper', link: '/docs/spec/whitepaper' },
+      ],
+    },
+  ],
+  '/docs/cookbook/': [
+    {
+      text: 'Cookbooks',
+      items: [
+        { text: 'SPARQL Cookbook', link: '/docs/cookbook/sparql' },
+        { text: 'Semantic-Search Cookbook', link: '/docs/cookbook/semantic' },
+      ],
+    },
+  ],
   '/docs/core-concepts/': [
     {
       text: 'Core Concepts',
