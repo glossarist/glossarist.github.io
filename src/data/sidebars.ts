@@ -119,6 +119,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
     {
       text: 'Specifications',
       items: [
+        { text: 'Overview', link: '/docs/spec/' },
         { text: 'GLOSS 1.0 Ontology', link: '/docs/spec/gloss' },
         { text: 'ISO 19135 Conformance', link: '/docs/spec/conformance-19135' },
         { text: 'Whitepaper', link: '/docs/spec/whitepaper' },
@@ -129,6 +130,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
     {
       text: 'Cookbooks',
       items: [
+        { text: 'Overview', link: '/docs/cookbook/' },
         { text: 'SPARQL Cookbook', link: '/docs/cookbook/sparql' },
         { text: 'Semantic-Search Cookbook', link: '/docs/cookbook/semantic' },
       ],
