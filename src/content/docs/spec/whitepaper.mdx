@@ -7,7 +7,7 @@ description: Working-draft whitepaper on the vocabulary register landscape and t
 
 ::: info
 
-**Status.** This document is a working draft, pending owner review. Every quantitative claim is either live-verified against the production deployment on 2026-11-28 (marked **live**) or sourced from the repository evidence pack (marked **repo**). Nothing here is final; claims that could not yet be verified are stated as such.
+**Status.** This document is a working draft, pending owner review. Every quantitative claim is either live-verified against the production deployment on 2026-12-17 (marked **live**) or sourced from the repository evidence pack (marked **repo**). Nothing here is final; claims that could not yet be verified are stated as such.
 
 :::
 
@@ -37,33 +37,33 @@ The engine is generic; the item classes are plugins:
 | Item class | Domain | Status |
 |----|----|----|
 | 1 — Glossary entries | ISO 10241-1 terminological entries: concepts, designations per language, definitions, sources, relations (GLOSS model, SHACL-validated, SKOS-compatible) | **Production** — OIML VIM/VIML and CIE ILV tenants live |
-| 2 — Units and quantities | Units, quantities, symbols as register items (IEC 62720 IRDI identifiers; QUDT/OM typing; sibling data already modeled in unitsdb and isq-smart) | **Scheduled** — plugin design queued (P3) |
+| 2 — Units and quantities | Units, quantities, symbols as register items (IEC 62720 IRDI identifiers; QUDT/OM typing; unitsdb + isq-smart aligned) | **Production** — units tenant live (si-units, si-quantities) and the SIDF crosswalk tenant (si-reference) |
 | 3 — Data-category / reference types | CDD-style reference-type registers via federation (OpenCDD CDDAL→JSON-LD bridges) | **Scheduled** — federation target (P3/Q1 2027) |
-| 4 — Recognized entities + verifiable credentials | UNTP-style recognized entities with VC binding as a source/attestation type (ML-DSA proof suites) | **Scheduled** — 2027 |
+| 4 — Recognized entities + verifiable credentials | UNTP-style recognized entities with VC binding as a source/attestation type (Ed25519 live; ML-DSA PoC vector-tested) | **Production** — recognized-entity class live (`/v1/entities`, `/v1/keys`, `/v1/registers/{id}/verify`) |
 
 Because the classes are plugins, a party that joins with a units register and a party that joins with a vocabulary register get the same engine services: identifiers, content negotiation, query, agent access, catalog, provenance, procedure — and one cross-register query surface that joins them.
 
 ## 3. The machine surface
 
-Everything below is served by the production deployment at https://vocab.oimlsmart.org (**live**, verified 2026-11-28 unless noted).
+Everything below is served by the production deployment at https://vocab.oimlsmart.org (**live**, verified 2026-12-17 unless noted).
 
 **Content negotiation.** Every route negotiates representation: JSON-LD by default, Turtle, TBX, CSV, plain JSON on the REST surface; ETag/304 conditional GET (RFC 7232 weak comparison), `Vary: Accept` discipline, CORS open, RFC 9457 Problem Details errors. Concept IRIs negotiate at the identifier level: `GET /id/{register}/concept/{uuid}` returns a 303 to the per-concept artifact in the representation the `Accept` header selects (**live**: JSON-LD request → `…concepts/r21-2007-46.jsonld`; Turtle request → `.ttl`).
 
-**FAIR identifiers.** Concepts carry dereferenceable `/id` IRIs. Persistence hardening (canonical IRI decision, 301 aliases, w3id.org permalinks) is queued as an owner decision (P0) — stated here honestly: the IRIs dereference today, the permalink layer is not cut over yet.
+**FAIR identifiers.** Concepts carry dereferenceable `/id` IRIs on the canonical base (`vocab.oimlsmart.org`) with 303 content negotiation; the legacy www→vocab 301 and the w3id.org permalink PR remain owner-gated. Stated honestly: the IRIs dereference today, the permalink layer is not cut over yet.
 
-**SPARQL subset with published coverage.** A read-only SPARQL 1.1 subset endpoint (`/sparql`, cost-limited: 4 s wall clock, 200 000 solution ceiling) served by the roll-our-own glossarist-sparql engine. Coverage is published against a 26-item read-surface denominator, not asserted: the deployed endpoint self-reports 0.69 (**live**, from `/conformance`); live probing on 2026-11-28 confirms the deployed surface (SELECT/ASK/CONSTRUCT, BGP/OPTIONAL/UNION/VALUES, FILTER with `regex`/`lang`/`str`/`bound`, `>=`, unary `!`, DISTINCT, ORDER BY, LIMIT/OFFSET) and confirms the gaps (BIND, MINUS, EXISTS, subqueries, `⇐`, aggregates, GRAPH, DESCRIBE are rejected with Problem Details). The 0.1.x engine release closes four of those gaps (21/26 = 81%, glossarist-sparql#19–#21, **repo**) and its redeploy is queued; SPARQL UPDATE is out of scope permanently — writes belong to the register procedure. The SPARQL cookbook (https://github.com/glossarist/docs/blob/main/cookbook/sparql-cookbook.md) documents every query live-verified against the endpoint.
+**SPARQL subset with published coverage.** A read-only SPARQL 1.1 subset endpoint (`/sparql`, cost-limited: 4 s wall clock, 200 000 solution ceiling) served by the glossarist-sparql engine. Coverage is published against a 26-item read-surface denominator: **1.00** (**live**, from `/conformance`) — subqueries, BIND, MINUS, EXISTS, aggregates (COUNT/SUM/MIN/MAX/AVG/SAMPLE/GROUP_CONCAT), GROUP BY/HAVING, property paths, DESCRIBE, and GRAPH/FROM/FROM NAMED over per-register named graphs. SPARQL UPDATE is out of scope permanently — writes belong to the register procedure. The SPARQL cookbook (https://github.com/glossarist/docs/blob/main/cookbook/sparql-cookbook.md) documents every query live-verified against the endpoint.
 
-**Agent access.** `/mcp` speaks Model Context Protocol over Streamable HTTP (**live**: initializes under both protocol 2025-06-18 and 2026-07-28; server `glossarist-mcp` 0.2.0) with seven read tools: `list_registers`, `search_concepts`, `search_concepts_semantic`, `get_concept`, `get_lineage`, `list_editions`, `resolve_citation`. An agent can be pointed at the register and answer terminology questions with clause-level citations without any custom integration.
+**Agent access.** `/mcp` speaks Model Context Protocol over Streamable HTTP (**live**: initializes under both protocol 2025-06-18 and 2026-07-28; server `glossarist-mcp` 0.3.2) with nine read tools: `list_registers`, `search_concepts`, `search_concepts_semantic`, `get_concept`, `get_lineage`, `list_editions`, `resolve_citation`, `resolve_entity`, `ask_register`. An agent can be pointed at the register and answer terminology questions with clause-level citations without any custom integration.
 
-**Catalog and provenance.** `/dcat` serves a DCAT 3 catalog — 13 datasets (**live**: OIML VIM 1984–2012, VIML 1968–2022, oiml-complete, CIE S 017:2011 and CIE S 017:2020) with distributions and rights; `/prov` serves PROV-O build provenance (activity/entity/agent). `/openapi.json` (OpenAPI 3.1, 21 paths) and `/asyncapi.json` (AsyncAPI 3.0) describe the machine surface itself; `/llms-full.txt` gives agents a single-index entry point.
+**Catalog and provenance.** `/dcat` serves a DCAT 3 catalog — 16 datasets (**live**: OIML VIM 1984–2012, VIML 1968–2022, oiml-complete, CIE S 017:2011 and S 017:2020, SI units, ISQ quantities, the SIDF crosswalk si-reference) with distributions and rights; `/prov` serves PROV-O build provenance (activity/entity/agent). `/openapi.json` (OpenAPI 3.1, validated against the 3.1 schema) and `/asyncapi.json` (AsyncAPI 3.0, validator-clean) describe the machine surface itself; `/llms-full.txt` gives agents a single-index entry point.
 
-**Validation.** The GLOSS ontology and 46 SHACL shapes are published with conneg at `/ontologies/gloss` and `/ontologies/gloss-shacl` (**live**: 46 `sh:NodeShape` entries counted in the served artifact), and ingest is shape-gated with honest statuses (pass / vacuous-pass / validator-unavailable).
+**Validation.** The GLOSS ontology and 59 SHACL shapes are published with conneg at `/ontologies/gloss` and `/ontologies/gloss-shacl` (**live**: 59 `sh:NodeShape` entries counted in the served artifact), with the recognized-entity module at `/ontologies/re` and `/ontologies/re-shacl`; ingest is shape-gated with honest statuses (pass / vacuous-pass / validator-unavailable).
 
-**Semantic search.** Designation-level vector search (`/v1/search?semantic=true`) over per-language Vectorize namespaces (Workers AI bge-m3, 1024-dim; 12,365 designation vectors, **repo**), cross-lingual by default and verified live: an English query returns French designations (**live**: "measurement uncertainty" → "incertitude de mesure", score 0.62). Recipes in the semantic cookbook (https://github.com/glossarist/docs/blob/main/cookbook/semantic-cookbook.md).
+**Semantic search.** Definition-grounded vector search (`/v1/search?semantic=true`) over per-language Vectorize namespaces (Workers AI bge-m3, 1024-dim; 15,714 vectors, **repo**), cross-lingual by default: an English query returns French designations (**live**: "measurement uncertainty" → "incertitude de mesure"); "science of measurement" → *metrology* via the definition text.
 
 ## 4. Governance
 
-**ISO 19135 / FERIN procedure.** The platform targets ISO 19135-1:2015 register procedure, made executable through the FERIN schema: register-spec configuration is schema-checked, roles and proposal lifecycle map to the standard’s submitter / register manager / control body / register owner model. The machine-readable conformance self-check is published at `/conformance` — twelve ISO-19135-style classes with pass / partial / untested / not-implemented statuses and evidence links (**live**; schema `https://glossarist.org/schemas/conformance-1.json`). The proposal/approval workflow class is honestly `not-implemented` today and scheduled (editorial workflow, P2): writes return through git, they are not yet served as a proposal API.
+**ISO 19135 / FERIN procedure.** The platform targets ISO 19135-1:2015 register procedure, made executable through the FERIN schema: register-spec configuration is schema-checked, roles and proposal lifecycle map to the standard’s submitter / register manager / control body / register owner model. The machine-readable conformance self-check is published at `/conformance` — twelve ISO-19135-style classes with honest pass/partial statuses and evidence links (**live**; schema `https://glossarist.org/schemas/conformance-1.json`) — including the proposal/approval workflow (pass: proposal API + PR round-trip, `GET/POST /v1/proposals`, terminal-stage PR merge via the git bridge). Only lineage supersession is partial (modeled edges only).
 
 **Git as the single source of truth.** Datasets are git repositories; the served deployment is a projection (ingest → versioned R2 artifacts + D1 index). Authoritative content lives where the SDO’s own governance can see it — PR history, review, and rights stay with the data owner. The platform never becomes the system of record.
 
@@ -71,15 +71,33 @@ Everything below is served by the production deployment at https://vocab.oimlsma
 
 ## 5. Evidence
 
-**Production tenant.** https://vocab.oimlsmart.org serves 13 registers / 10,246 concepts (**live**, 2026-11-28: OIML VIM 1984–2012 edition series, VIML 1968–2022, oiml-complete with 6,031 concepts in five languages (eng/fra/deu/spa/pol), plus the CIE ILV tenants cie-2011 (1,448) and cie-2020 (1,347)). The CIE registers are served from the same engine — cross-tenant SPARQL joining CIE and OIML concepts in one query is live and covered by a golden case (**live**).
+**Production tenant.** https://vocab.oimlsmart.org serves 16 registers / 10,624 concepts (**live**, 2026-12-17): the OIML VIM 1984–2012 edition series, VIML 1968–2022, oiml-complete (6,031 concepts in five languages), the CIE ILV tenants cie-2011 and cie-2020, the SI units/quantities tenants (si-units, si-quantities) and the SIDF crosswalk (si-reference). Cross-tenant SPARQL joining CIE and OIML concepts in one query is live and covered by a golden case (**live**).
 
-**Golden suite.** The end-to-end golden suite runs against the live deployment on every deploy gate and was executed against production for this document: **32 cases, 32 pass, 0 fail** (**live**, 2026-11-28, `node scripts/golden.mjs https://vocab.oimlsmart.org`) — including French-language search, cross-tenant SPARQL, refusal cases (empty query, syntax error, SPARQL DELETE refusal, format-not-offered), ETag/304, MCP initialize and tools/list, DCAT in both RDF representations, and conformance-report presence.
+**Golden suite.** The end-to-end golden suite runs against the live deployment on every deploy gate and was executed against production for this document: **58 cases** (41 deployment-agnostic core + 17 reference-deployment) **pass, 0 fail** (**live**, 2026-12-17, `node scripts/golden.mjs https://vocab.oimlsmart.org`) — including French-language search, cross-tenant SPARQL, refusal cases, ETag/304, MCP, DCAT in both RDF representations, conformance, response SHACL validation, and the suite front-door grid.
 
 **Latency.** Published measurements, 2026-11-27 (**repo**, glossarist-server/docs/EVIDENCE.md): `/v1/search` warm 15–23 ms (29.9 s isolated cold start + hydration); `/sparql` warm 18–33 ms over the full 8,177-concept OIML corpus (16.1 s hydrating 11 aggregates from R2 on a cold isolate). Corroborated end-to-end from a client on 2026-11-28: search 71–89 ms warm; SPARQL cold-hydration 5.9–9.0 s on this session’s isolates. Lazy per-register hydration is queued to cut the cold path.
 
-**Honest coverage reporting.** Gaps are published, not papered over: the `/conformance` report marks semantic-search `untested` (its golden cases exist and pass — the self-report is queued for refresh), SPARQL coverage is a published fraction against a defined denominator, and lineage coverage is **0** — edition supersession is not yet modeled in the datasets, so the lineage endpoints report empty rather than fabricating chains. A browser curation queue surfaces the same honesty to editors (**live**: oiml-complete — 0 invalid, 6,031 missing translations, 6,031 without sources; **repo**).
+**Honest coverage reporting.** Gaps are published, not papered over: SPARQL coverage is a published fraction against a defined denominator, and lineage coverage is **0.29** — only the 675 supersession/equivalent edges the datasets model themselves are reported; nothing is invented. A browser curation queue surfaces the same honesty to editors (**live**: oiml-complete — 0 invalid, 6,031 missing translations, 6,031 without sources; **repo**).
 
 **Track record.** NLnet/NGI0 funding (breviter, 2021–22, public page) and Ribose’s standing service to ISO/TC 12 and IEC/TC 25 (isq-smart) — **repo**, owner-provided. The same stack already runs the ommisa production RAG service (citation-grounded answers over ~900 OIML documents, 9.3M words, 10 languages; **repo**). The toolchain precedent is public: the isotc211-glossary CI build went from 42 minutes to 71 seconds on the Glossarist pipeline (concept-browser 0.7.141, **repo**).
+
+### 5.1 Comparison with the BIPM SI Reference Point (receipt-backed)
+
+Probed against the public SI Reference Point / SIDF endpoints on 2026-11-26 (**repo**, probed) and the production deployment on 2026-12-17 (**live**), each row carries its live evidence URL:
+
+| Capability | BIPM SI Reference Point | Glossarist (live evidence) |
+|----|----|----|
+| Machine API (REST + conneg) | not offered | `/v1/*` JSON-LD default, Turtle/TBX/CSV/JSON — https://vocab.oimlsmart.org/openapi.json |
+| Persistent identifiers | PIDs | `/id/{register}/concept/{uuid}` 303 → artifact — https://vocab.oimlsmart.org/id/cie-2011/concept/17-1 |
+| JSON-LD / Turtle / OWL | Turtle + PIDs | JSON-LD + Turtle ontology, 59 SHACL shapes — https://vocab.oimlsmart.org/ontologies |
+| PROV-O provenance | not offered | `/prov` — https://vocab.oimlsmart.org/prov |
+| SPARQL endpoint | not offered | `/sparql`, 26/26 read surface, cost-limited — https://vocab.oimlsmart.org/sparql |
+| Agent access (MCP) | not offered | `/mcp`, 9 tools — https://vocab.oimlsmart.org/mcp |
+| Terminological model (ISO 10241-1) | units / constants | GLOSS 1.0, 59 shapes — https://vocab.oimlsmart.org/ontologies/gloss-shacl |
+| Edition lineage | not offered | 675 modeled supersession edges (coverage 0.29) — https://vocab.oimlsmart.org/conformance |
+| Editorial procedure (ISO 19135) | not offered | `/conformance` 12 classes, proposal workflow live — https://vocab.oimlsmart.org/conformance |
+| Semantic search / grounded answers | not offered | `/v1/search?semantic=true`, `/v1/ask` — https://vocab.oimlsmart.org/v1/search?q=metrology&semantic=true |
+
 
 ## 6. The ask
 
