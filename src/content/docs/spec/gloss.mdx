@@ -135,6 +135,10 @@ Each register carries a self-describing `gloss:DatasetRegister` (identifier, URN
 
 JSON-LD (canonical context), Turtle, and TBX (ISO 30042) round-trip are lossless projections of the same model. The JSON-LD context types `gloss:caption`, `gloss:altText`, and `gloss:description` as `xsd:string`, and `gloss:criterion` / `gloss:characteristic` as language containers.
 
+### 6.1 Language tags
+
+The RDF language tags (JSON-LD `@language`, Turtle `@eng` / `@fra`) and the dataset's language codes are the ISO 639-3 code the dataset declares, verbatim (e.g. `eng`, `fra`, `deu`). ISO 639-3 codes are valid BCP 47 primary language subtags (registered with IANA), so the tags are well-formed BCP 47; consumers that prefer the shortest subtag (ISO 639-1, e.g. `en`, `fr`) map it at read time and MUST NOT assume the artifacts carry two-letter tags. This is a glossarist profile decision (glossarist-js#157): the two-letter forms are not emitted and no BCP 47 aliases are dual-emitted — one language tag per datum, the dataset's declared ISO 639-3 code.
+
 ## 7. SHACL constraints
 
 The shapes graph is GENERATED from the ontology and the declarative constraint model (ontologies/shapes/shacl-model.yml in glossarist/concept-model); it MUST NOT be hand-edited. Current content:
