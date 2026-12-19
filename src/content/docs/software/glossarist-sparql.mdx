@@ -21,6 +21,7 @@ description: Zero-dependency TypeScript SPARQL 1.1 read engine and dictionary-en
   - Modifiers & aggregates: `ORDER BY`, `LIMIT`, `OFFSET`, `DISTINCT`, `GROUP BY`, `HAVING` (`COUNT`, `SUM`, `MIN`, `MAX`, `AVG`, `SAMPLE`, `GROUP_CONCAT`)
   - **Named graphs** (v0.2.0+): `GRAPH ?g { ... }`, `FROM`, and `FROM NAMED` over per-register named graphs (without a dataset clause, the default graph is the union of all named graphs)
 - **Explicit cost limits instead of runaway queries** — `deadlineMs` and `maxSolutions` abort expensive queries cleanly with `SparqlTimeoutError` or `SparqlCostError`
+- **Mutation-tested engine** — StrykerJS over the parser and evaluator: 69.22% total / 77.40% covered score (2026-12-19), survivors triaged in [docs/mutation-testing.md](https://github.com/glossarist/glossarist-sparql/blob/main/docs/mutation-testing.md)
 
 ## Install
 
