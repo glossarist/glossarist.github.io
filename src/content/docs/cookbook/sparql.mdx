@@ -594,6 +594,49 @@ Provenance: `sparql-cookbook-queries.py`, beside this document, holds the
 twenty queries as executed; running it against the endpoint reproduces the
 row counts.
 
+## 8. External-vocabulary interlinking (QUDT / SIDF)
+
+**Policy.** Glossarist's lane is terminology; QUDT's lane is units. The units
+tenant (`si-units`, `si-quantities`) therefore *maps* to QUDT rather than
+re-stating it: external `qudt:` IRIs stay external, instance data carries the
+QUDT classes as co-types and the QUDT vocabulary URIs as `skos:exactMatch`.
+No QUDT term is copied into the ontology; a local concept's `skos:exactMatch`
+points at the QUDT resource. The units module (`ontologies/units.ttl`) mirrors
+that rule at the model level.
+
+Live shape (verified 2026-12-18 on `/sparql`):
+
+* 126 `qudt:Unit` instances (`si-units`, with `qudt:symbol`)
+* 200 `qudt:QuantityKind` instances (`si-quantities`), 195 with
+  `qudt:hasDimensionVector`
+* 450 `skos:exactMatch` links on quantities — to
+  `http://qudt.org/vocab/quantitykind/<Name>` and
+  `http://si-digital-framework.org/quantities/<CODE>`
+
+Join OIML concepts to typed, QUDT-linked units:
+
+```sparql
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+SELECT ?unit ?symbol ?match WHERE {
+  ?unit a qudt:Unit ; qudt:symbol ?symbol ; skos:exactMatch ?match .
+} ORDER BY ?symbol LIMIT 20
+```
+
+Find a quantity and its QUDT/SIDF matches:
+
+```sparql
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+SELECT ?q ?match WHERE {
+  ?q a qudt:QuantityKind ; skos:prefLabel ?label ; skos:exactMatch ?match .
+  FILTER (lang(?label) = "eng" && regex(?label, "length"))
+} LIMIT 20
+```
+
+**Watch.** The BIPM SI Reference Point release feed is tracked weekly by the
+`watch-bipm-sirp` workflow in glossarist-server (issue opened on a new release).
+
 ---
 
 *Source: [glossarist/docs cookbook/sparql-cookbook.md](https://github.com/glossarist/docs/blob/main/cookbook/sparql-cookbook.md). Queries verified live against production.*

@@ -37,7 +37,7 @@ describe('Blog index /blog', () => {
     expect(exists('dist/blog.html')).toBe(true)
   })
 
-  it('lists all 6 blog posts', () => {
+  it('lists all blog posts', () => {
     const html = readBuilt('dist/blog/index.html')
     for (const slug of [
       '2026-05-27-concept-browser-0.4',
@@ -46,6 +46,12 @@ describe('Blog index /blog', () => {
       '2026-05-27-glossarist-js-0.2',
       '2026-05-27-glossarist-ruby-2.8',
       '2026-07-05-concept-model-v3.1',
+      '2026-07-30-hyperedges-per-file-storage',
+      '2026-07-31-phase1-iso-704-full-coverage',
+      '2026-12-15-glossarist-suite-server-sparql-mcp-term',
+      '2026-12-18-concept-model-v3.3',
+      '2026-12-19-api-stability-and-verification',
+      '2026-12-19-december-releases',
     ]) {
       expect(html, `blog index missing link to ${slug}`).toContain(`href="/blog/${slug}"`)
     }
@@ -64,9 +70,14 @@ describe('Blog post URLs preserve dots', () => {
     expect(exists('dist/blog/2026-07-05-concept-model-v3.1.html')).toBe(true)
   })
 
+  it('renders /blog/2026-12-18-concept-model-v3.3 (dot preserved)', () => {
+    expect(exists('dist/blog/2026-12-18-concept-model-v3.3.html')).toBe(true)
+  })
+
   it('does NOT render the slugified (dot-stripped) variant', () => {
     expect(exists('dist/blog/2026-05-27-concept-browser-04.html')).toBe(false)
     expect(exists('dist/blog/2026-07-05-concept-model-v31.html')).toBe(false)
+    expect(exists('dist/blog/2026-12-18-concept-model-v33.html')).toBe(false)
   })
 })
 

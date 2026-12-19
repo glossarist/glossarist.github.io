@@ -128,13 +128,13 @@ curl -s -X POST https://vocab.oimlsmart.org/mcp -H 'Content-Type: application/js
 
 ```json
 {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2026-07-28","capabilities":{"tools":{}},
- "serverInfo":{"name":"glossarist-mcp","version":"0.2.0"}}}
+ "serverInfo":{"name":"glossarist-mcp","version":"0.3.1"}}}
 ```
 
-(*Live*, 2026-11-28: requests for protocol `2025-06-18` are answered with `2025-06-18`;
-requests for `2026-07-28` are answered with `2026-07-28`.) `tools/list` returns seven
+(*Live*, 2026-12-19: requests for protocol `2025-06-18` are answered with `2025-06-18`;
+requests for `2026-07-28` are answered with `2026-07-28`.) `tools/list` returns nine
 tools: `search_concepts_semantic`, `search_concepts`, `get_concept`, `get_lineage`,
-`list_editions`, `resolve_citation`, `list_registers`.
+`list_editions`, `resolve_citation`, `list_registers`, `resolve_entity`, `ask_register`.
 
 ### 2.2 Semantic search via `tools/call`
 

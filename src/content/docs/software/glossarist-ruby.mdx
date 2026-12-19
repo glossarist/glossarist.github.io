@@ -7,7 +7,7 @@ description: Ruby gem implementing the Glossarist concept model with multi-langu
 
 Ruby gem implementing the [Glossarist concept model](https://github.com/glossarist/concept-model/tree/main) in Ruby. All the entities in the [concept model](/model/) are available as classes and all the attributes are available as methods of those classes. The gem reads and writes Glossarist V2 and V3 datasets, packages them as portable GCR archives, and exports to TBX, SKOS, and Turtle with SHACL validation.
 
-**Current version:** v2.14.19 — synced to [concept-model v3](https://github.com/glossarist/concept-model) on lutaml 0.12.
+**Current version:** v2.14.20 — synced to [concept-model v3](https://github.com/glossarist/concept-model) on lutaml 0.12. (The `gloss:hasMember` emission change for concept-model v3.3 is merged on `main` for the next release.)
 
 ## Install
 
@@ -151,6 +151,7 @@ Recent releases modernize the gem's serialization stack and its documentation:
 
 | Version | Highlights |
 |---------|------------|
+| **2.14.20** | Drop the lutaml 0.12 default-tracking guard — the fix shipped upstream |
 | **2.14.19** | Restore the 0.8 default-tracking contract under lutaml 0.12 |
 | **2.14.18** | lutaml 0.12.x replaces lutaml-model 0.8.x as the serialization engine |
 | **2.14.16** | ManagedConceptCollection phased out of all internal callers (collection APIs stay stable) |

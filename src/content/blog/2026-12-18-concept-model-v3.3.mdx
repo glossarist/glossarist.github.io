@@ -1,0 +1,100 @@
+---
+title: "Concept model v3.3.0: recognized entities and one member link"
+description: "Glossarist concept-model v3.3.0 adds the recognized-entity (re) module — gloss:RecognizedEntity and gloss:Attestation with 16 properties — unifies relation members under gloss:hasMember, and publishes the ontology as four modules with generated SHACL shapes."
+authors:
+  - Ribose
+date: 2026-12-18
+---
+
+{/* byline rendered by BlogLayout */}
+
+[Glossarist concept-model **v3.3.0**](https://github.com/glossarist/concept-model/releases/tag/v3.3.0)
+is released. Three changes define this release: a new **recognized-entity
+module** for the organizations and role holders that registers recognize, **one
+member link** for n-ary relation members, and the ontology split into **four
+modules** with generated SHACL shapes.
+
+## 1. Recognized entities — the `re` module
+
+Glossarist registers increasingly carry a second item class beside concepts:
+role holders and attested organizations that carry verifiable credentials.
+v3.3.0 models them in the `re` module (`ontologies/re.ttl`), whose ontology IRI
+is `https://www.glossarist.org/ontologies/glossarist/re`.
+
+| Class | Description |
+|---|---|
+| `gloss:RecognizedEntity` | A role holder or attested organization recognized by a register's own published procedure configuration. `rdfs:subClassOf gloss:Organization`. |
+| `gloss:Attestation` | A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim: the signed credential plus the envelope fields (proof suite, temporal validity, status list pointer, provenance, recording time). |
+
+`foaf:Organization` and `prov:Organization` stay external — they are aligned
+through the `gloss:Organization` superclass, never restated or imported — and
+the class is `rov:RegisteredOrganization`-aligned.
+
+The module defines 16 properties:
+
+| Group | Properties |
+|---|---|
+| Entity | `entityName`, `entityType`, `entityIdentifier`, `entityCountry`, `entityStatus`, `entityValidFrom`, `entityValidTo`, `recognizedRole`, `hasAttestation` |
+| Attestation | `attestationCredential`, `proofSuite`, `attestationValidFrom`, `attestationValidTo`, `statusList`, `attestationSource`, `recordedAt` |
+
+**Verification is a read model.** The register records attestations verbatim
+and verifies them at read time; it never vouches for a third-party credential.
+At verify time an attestation carrying a status pointer is checked against the
+issuer's live status list — a W3C Bitstring Status List v1.0 or a plain JSON
+status document — and an unreachable or malformed list is reported honestly as
+`status-unavailable`.
+
+The module ships complete: ontology (`ontologies/re.ttl`), SHACL slice
+(`dist/re-shacl.ttl`), JSON Schema (`dist/re.schema.json`), the V3 dataset
+schema fragment (`schemas/v3/recognized-entity.yaml`), LUTAML models
+(`models/re/`), and JSON-LD context entries. It imports only the core module.
+
+## 2. One member link — `gloss:hasMember`
+
+v3.3.0 drops the legacy `gloss:hasPartitive` wire name. Members of any n-ary
+relation — `gloss:PartitiveRelation` and `gloss:GenericRelation` — link via
+**`gloss:hasMember`**, type-discriminated on the relation (concept-model#94).
+One property for both rake families means consumers no longer branch on the
+relation class to follow the member link.
+
+The emitters followed in the same week: glossarist-js 0.4.70 emits
+`gloss:hasMember`, glossarist-ruby's `gloss:hasPartitive` predicate is removed
+on `main` for its next release, and concept-browser 0.8.23 syncs the vendored
+v3.3.0 artifacts. This is the one non-additive change in v3.3.0: a consumer
+that reads `gloss:hasPartitive` must switch to `gloss:hasMember`.
+
+## 3. Four modules, generated shapes
+
+The ontology is now organized in four modules with one-way dependencies:
+
+```
+core ← gloss ← units
+core ← re
+```
+
+`core` carries the deployment-independent register machinery, `gloss` the
+glossary concept domain, `units` the units/quantities model (QUDT-aligned,
+mapping rather than restating `qudt:`), and `re` the recognized-entity domain.
+`ontologies/glossarist.ttl` remains the flattened combination of all four, and
+the validator enforces that the combined artifact equals the union of the
+modules.
+
+The SHACL shapes are generated from a single source of truth
+(`ontologies/shapes/shacl-model.yml` + `exe/generate-shacl`): the combined
+artifact carries **59 `sh:NodeShape` shapes (281 property shapes)**, with
+per-module slices packaged by `exe/package-shacl` and `exe/package-re-shacl`.
+The GLOSS 1.0 class and property annexes track the same source: 54 classes and
+228 properties.
+
+## Try it
+
+- Ontology and shapes on the reference deployment:
+  [vocab.oimlsmart.org/ontologies/gloss](https://vocab.oimlsmart.org/ontologies/gloss)
+  and [/ontologies/re](https://vocab.oimlsmart.org/ontologies/re) (plus
+  `/ontologies/gloss-shacl`, `/ontologies/re-shacl`)
+- Model reference: [Recognized Entities and Attestations](/model/recognized-entities)
+- Specification: [GLOSS 1.0](/docs/spec/gloss)
+- Release tag: [v3.3.0](https://github.com/glossarist/concept-model/releases/tag/v3.3.0)
+- SDKs: [glossarist-js 0.4.70](/docs/software/glossarist-js) ·
+  [glossarist-ruby](/docs/software/glossarist-ruby) ·
+  [Concept Browser 0.8.23](/docs/software/concept-browser)

@@ -1,0 +1,104 @@
+---
+title: "A stability promise for the Glossarist API — and credentials that can be revoked"
+description: "Glossarist Server publishes GET /changelog and an API stability policy, resolves issuer status lists at verify time, validates its Turtle responses against SHACL in the golden suite, and ships clause-aware natural ordering, validated API descriptions, observability traces, and a signed webhook receiver."
+authors:
+  - Ribose
+date: 2026-12-19
+---
+
+{/* byline rendered by BlogLayout */}
+
+The Glossarist serving tier is now something an implementer can point at and
+depend on. This week's changes give [Glossarist Server](/docs/software/glossarist-server)
+a **public API stability policy**, credentials that can be **revoked at verify
+time**, responses that are **checked against the SHACL shapes**, and the
+operability plumbing to keep it honest in production.
+
+## A stability policy, in the API itself
+
+`GET /changelog` is live at
+[vocab.oimlsmart.org/changelog](https://vocab.oimlsmart.org/changelog). It
+serves the policy and the release history in machine-readable form:
+
+> Additive changes within `/v1` are non-breaking and ship continuously;
+> breaking changes require a new API version (`/v2`) with an overlap window.
+> Field names are never reused, and deprecations are listed here with a sunset
+> date before removal.
+
+The OpenAPI document moves to **1.3.0** with the same release. The changelog
+lists the changes that shipped since the last `v1` cut: the changelog itself,
+status-list verification, the recognized-entity ontology routes, the Cloudflare
+webhook receiver, clause-aware natural ordering, and validated API description
+documents.
+
+## Credentials that can be revoked
+
+`POST /v1/registers/{id}/verify` now resolves the issuer's live **status list**
+at verify time instead of trusting a credential that merely parses. Two shapes
+are supported:
+
+- **W3C Bitstring Status List v1.0** — `credentialStatus.statusListCredential`
+  plus `statusListIndex`; the fetched `encodedList` is a GZIP-compressed
+  bitstring (multibase base64url), read LSB-first. `0` is valid; `1` is the
+  declared `statusPurpose` — `revocation` → revoked, `suspension` → suspended.
+- **A plain JSON status document** — `{"statuses": {"<credential id>":
+  "valid" | "suspended" | "revoked"}}` served at the `statusList` URL.
+
+Fetched documents are cached for 60 seconds at the edge — a courtesy, never a
+correctness requirement. An unreachable, malformed, or out-of-range list
+returns `status-unavailable`: the honesty rule holds, and nothing silently
+passes. The verify `summary` now carries `suspended` and `revoked` counters
+beside `verified`.
+
+## Responses checked against the SHACL shapes
+
+The golden suite now validates API output against the vendored shapes: the
+`export-turtle-shacl` case fetches
+`/v1/registers/vim-2012/exports/turtle` and runs the full SHACL shapes graph
+over it (`shacl-conforms`). The ingest runs the same gate over the
+recognized-entity data (`entities.jsonld` × `re-shacl.ttl`) before a build is
+switched live. The suite carries **58 cases** and runs on every deploy.
+
+The recognized-entity ontology module is served alongside the GLOSS artifacts:
+`/ontologies/re` and `/ontologies/re-shacl` (see the
+[concept-model v3.3.0 post](/blog/2026-12-18-concept-model-v3.3)).
+
+## Ordered by clause, not by character
+
+Paged concept and item listings sort by the **clause-aware natural key** of
+the identifier: `1.1 … 1.9, 1.10, 1.11` instead of the lexicographic
+`1.1, 1.10, 1.11, 1.2`. The opaque cursor remains the last row's `uuid`.
+The ingest writes the sort key; a backfill migration filled 11,350 concepts
+and 11,356 items on production with zero NULLs.
+
+## API descriptions that are actually valid
+
+Both machine descriptions are validated in CI: the OpenAPI 3.1 document with
+`@apidevtools/swagger-parser` and the AsyncAPI 3.0 document with
+`@asyncapi/parser`. Turning the validators on found — and this release fixed —
+three defect classes: nested `notFound` response maps, nested `200` response
+maps, and a missing SPDX `license.identifier`. `/openapi.json` and
+`/asyncapi.json` are now structurally valid, not just parseable.
+
+## Operability: traces, webhooks, and a redirect
+
+- **Workers Observability traces** are on for production and staging (100%
+  head sampling). A staging `500` now appears as a trace with its
+  `rootTransactionName` and error status — verified end to end.
+- **Cloudflare Notifications → `POST /hooks/cloudflare-issues`**: the receiver
+  authenticates Cloudflare's `cf-webhook-auth` secret in constant time and
+  de-duplicates deliveries by body SHA-256 over a 15-minute window, refusing a
+  replay with `409 replayed_webhook`. Without the secret configured it answers
+  `503 webhook_unconfigured` honestly.
+- **`www.oimlsmart.org/vocab` → `vocab.oimlsmart.org/vocab`**: the legacy path
+  now answers `301` with the query string preserved; the rest of
+  `www.oimlsmart.org` is untouched.
+
+## Read it live
+
+- [GET /changelog](https://vocab.oimlsmart.org/changelog) — policy and release history
+- [Interactive API docs](https://vocab.oimlsmart.org/docs) — generated live from `/openapi.json`
+- [Conformance report](https://vocab.oimlsmart.org/conformance) and the
+  [ISO 19135 mapping](/docs/spec/conformance-19135) — reconciled to this build
+- [Glossarist Server docs](/docs/software/glossarist-server) ·
+  [contracts](https://github.com/glossarist/glossarist-server/blob/main/docs/contracts.md)
