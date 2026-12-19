@@ -30,6 +30,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
         { text: 'Sources', link: '/model/sources' },
         { text: 'Datasets & Sections', link: '/model/datasets' },
         { text: 'Non-verbal Entities', link: '/model/non-verbal' },
+        { text: 'Recognized Entities', link: '/model/recognized-entities' },
         { text: 'Term Types', link: '/model/term-types' },
         { text: 'Term Formation', link: '/model/term-formation' },
       ],

@@ -7,7 +7,7 @@ description: Statically deployable SPA for browsing terminology datasets with on
 
 A statically deployable single-page application for browsing terminology datasets. Built with Vue 3, TypeScript, and Tailwind CSS. Add new datasets with **zero code changes** — configure `site-config.yml`, build, and deploy to any static host or feed directly into [Glossarist Server](/docs/software/glossarist-server).
 
-**Current version:** v0.8.19 (`@glossarist/concept-browser`).
+**Current version:** v0.8.23 (`@glossarist/concept-browser`).
 
 **Live sites:**
 
@@ -24,7 +24,8 @@ A statically deployable single-page application for browsing terminology dataset
 - **Dataset groups & sections tree** — organize datasets into `lineage`, `topic`, `publisher`, or `curated` groups; navigate hierarchical `register.yaml` sections
 - **RDF / SHACL & bulk exports** — emits SHACL-validated Turtle + JSON-LD per concept, dataset `dcat:Dataset` + `skos:ConceptScheme`, bibliography `bib.ttl`, provenance `prov:Activity`, and single-file CSV/JSON-LD/Turtle downloads
 - **Math rendering & responsive dark/light theme** — KaTeX for AsciiMath (`stem:[...]`), WCAG AA theming with light/dark logo pairs and self-hosted fonts
-- **Optional live server panels** — when backed by [Glossarist Server](/docs/software/glossarist-server), enables live **Ask**, **SPARQL Playground**, **Agents/MCP**, **Conformance**, **Recognized Entities**, and **Proposals** views directly inside the browser
+- **Optional live server panels** — when backed by [Glossarist Server](/docs/software/glossarist-server), enables live **Ask**, **SPARQL Playground** (with shareable `?query=` permalinks and a copy-link action), **Agents/MCP**, **Conformance**, **Recognized Entities**, and **Proposals** views directly inside the browser
+- **Definition types & native wire model** — reads the ISO 704:2022 `definitionType` and the rest of the glossarist 0.4 JSON-LD wire fields natively, with no bridge layer between the browser and the SDK
 
 ## Quick Start (from zero)
 

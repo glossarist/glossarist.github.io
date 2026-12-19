@@ -15,8 +15,41 @@ description: Embeddable <glossarist-term> terminology card web component — dro
 - **Session caching** — fetched concepts cache in `sessionStorage` for the browser session
 - **Reactive attributes** — changing `base`, `register`, `uuid`, or `lang` automatically re-fetches and re-renders
 - **Two builds** — drop-in IIFE bundle (`dist/glossarist-term.iife.js`) that auto-registers `<glossarist-term>`, and typed ESM (`dist/glossarist-term.esm.js`) exporting `GlossaristTerm`
+- **Shipped in the `glossarist` package** — importable as `glossarist/term` since v0.4.70; no separate npm package to track
 
 ## Usage
+
+### From npm — `glossarist/term`
+
+Since `glossarist` v0.4.70 the component ships inside the `glossarist` npm
+package as the `glossarist/term` subpath export. Importing it registers the
+custom element (the module also exports the typed `GlossaristTerm` class):
+
+```sh
+npm install glossarist
+```
+
+```js
+import 'glossarist/term';
+```
+
+```html
+<glossarist-term
+  base="https://vocab.oimlsmart.org"
+  register="vim-2012"
+  uuid="1.6"
+  lang="eng">
+</glossarist-term>
+```
+
+### Script tag — IIFE build
+
+For a page with no build step, the standalone
+[`glossarist/glossarist-term`](https://github.com/glossarist/glossarist-term)
+repo builds `dist/glossarist-term.iife.js` (auto-registers `<glossarist-term>`)
+and `dist/glossarist-term.esm.js`. Clone the repo, run
+`npm install && npm run build`, and serve the IIFE file from your own origin;
+or bundle the ESM build.
 
 ```html
 <script src="/assets/glossarist-term.iife.js"></script>
@@ -28,8 +61,6 @@ description: Embeddable <glossarist-term> terminology card web component — dro
   lang="eng">
 </glossarist-term>
 ```
-
-> **Note on distribution:** `@glossarist/glossarist-term` is built from source today (first npm release pending). Clone [`glossarist/glossarist-term`](https://github.com/glossarist/glossarist-term), run `npm install && npm run build`, and serve `dist/glossarist-term.iife.js` from your own origin or bundle the ESM build.
 
 ## Attributes
 
@@ -43,5 +74,6 @@ description: Embeddable <glossarist-term> terminology card web component — dro
 ## Links
 
 - [GitHub repository](https://github.com/glossarist/glossarist-term)
+- [glossarist-js](/docs/software/glossarist-js) — the npm package that ships the `glossarist/term` subpath export
 - [Glossarist Server](/docs/software/glossarist-server) — the API backend that feeds `<glossarist-term>` cards
 - [Concept Browser](/docs/software/concept-browser) — full standalone terminology site

@@ -1,0 +1,100 @@
+---
+title: "December releases across the Glossarist suite"
+description: "glossarist-js 0.4.70 ships the <glossarist-term> web component as the glossarist/term subpath export; concept-browser 0.8.23 adds shareable SPARQL query permalinks and native wire-model reads; glossarist-sparql 0.2.1, glossarist-mcp 0.3.2, and glossarist-ruby 2.14.20 round out the month."
+authors:
+  - Ribose
+date: 2026-12-19
+---
+
+{/* byline rendered by BlogLayout */}
+
+The model and the server got the headlines this week — see the
+[concept-model v3.3.0](/blog/2026-12-18-concept-model-v3.3) and
+[API stability](/blog/2026-12-19-api-stability-and-verification) posts. The
+SDKs, browser, and query tools shipped alongside them, all synced to the same
+concept model.
+
+## glossarist-js 0.4.70
+
+The JavaScript SDK is the busiest corner of the month:
+
+| Version | What shipped |
+|---|---|
+| **0.4.70** | The `<glossarist-term>` web component exported as the **`glossarist/term`** subpath; `gloss:hasMember` emission for partitive relation members (concept-model v3.3); concept-model artifacts synced to v3.3.0 |
+| **0.4.69** | `DetailedDefinition.type` — the native ISO 704:2022 definition type, with round-trip and RDF `gloss:hasDefinitionType` emission |
+| **0.4.68** | `RelatedConcept` native `sourceId` and `citation` attributes |
+| **0.4.67** | Documentation links to the product page and suite overview |
+
+The `<glossarist-term>` card now installs with the SDK — no second package:
+
+```bash
+npm install glossarist
+```
+
+```js
+import 'glossarist/term';   // registers <glossarist-term>
+```
+
+```html
+<glossarist-term
+  base="https://vocab.oimlsmart.org"
+  register="vim-2012"
+  uuid="1.6"
+  lang="eng">
+</glossarist-term>
+```
+
+The import registers the custom element and exports the typed `GlossaristTerm`
+class. The standalone [glossarist-term](https://github.com/glossarist/glossarist-term)
+repo keeps its IIFE build for script-tag pages with no bundler.
+
+## Concept Browser 0.8.23
+
+- **Shareable SPARQL query permalinks** — the SPARQL Playground reads and
+  writes the query in the URL (`?query=…`), so a query can be linked and
+  reloaded; a copy-link action sits beside the editor.
+- **Native wire model** — all six model-bridge layers are retired: the browser
+  reads glossarist 0.4's native JSON-LD fields directly.
+- **Definition types** — `gl:hasDefinitionType` is mapped and displayed.
+- **concept-model v3.3.0** — the vendored ontology artifacts are synced.
+
+## The rest of the suite
+
+- **glossarist-sparql 0.2.1** — documentation and maintenance on top of 0.2.0,
+  which added named graphs (`GRAPH`, `FROM`, `FROM NAMED` over a multi-graph
+  store) and the `DESCRIBE` closure.
+- **glossarist-mcp 0.3.2** — nine tools over stdio or Streamable HTTP,
+  including `resolve_entity`, `ask_register`, and `search_concepts_semantic`;
+  the MIT license is declared in the package metadata.
+- **glossarist-ruby 2.14.20** — drops the lutaml 0.12 default-tracking guard
+  now that the fix shipped upstream. The `gloss:hasMember` wire change and
+  v3.3.0 artifact sync are merged on `main` for the next release.
+- **glossarist-server** — see the
+  [API stability post](/blog/2026-12-19-api-stability-and-verification).
+
+## Documentation and specifications
+
+- The **GLOSS 1.0 specification** now states the language-tag profile
+  explicitly (§6.1): RDF language tags are the dataset's declared ISO 639-3
+  code verbatim — valid BCP 47, with no two-letter aliases dual-emitted — and
+  the specification builds through Metanorma in CI.
+- The class and property annexes were regenerated against concept-model
+  v3.3.0: **54 classes, 228 properties, 59 SHACL shapes**.
+- The **whitepaper** was refreshed to the current evidence base, with a
+  receipt-backed comparison against the BIPM SI Reference Point.
+- The **SPARQL cookbook** gained an external-vocabulary interlinking section:
+  the units tenant maps to QUDT/SIDF via `skos:exactMatch` (126 `qudt:Unit`
+  instances, 200 `qudt:QuantityKind` instances, 450 exact-match links) rather
+  than restating the vocabulary.
+
+## Get the versions
+
+| Product | Version |
+|---|---|
+| [Concept Browser](/docs/software/concept-browser) | 0.8.23 |
+| [Glossarist JS](/docs/software/glossarist-js) | 0.4.70 |
+| [Glossarist Ruby](/docs/software/glossarist-ruby) | 2.14.20 |
+| [Glossarist SPARQL](/docs/software/glossarist-sparql) | 0.2.1 |
+| [Glossarist MCP](/docs/software/glossarist-mcp) | 0.3.2 |
+| [Glossarist Server](/docs/software/glossarist-server) | 0.1.0 (build `b2026-12-11-v1`) |
+| [Concept model](/model/) | v3.3.0 |

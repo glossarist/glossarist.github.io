@@ -7,7 +7,7 @@ description: JavaScript SDK for Glossarist GCR packages — read, write, validat
 
 JavaScript SDK for reading and writing [Glossarist](https://github.com/glossarist) GCR packages — manages terminology concepts with rich domain models, bidirectional YAML serialization, validation, cross-reference resolution, RDF serializers, and SHACL validation.
 
-**Current version:** v0.4.66 — **fully TypeScript** (source files are `.ts`, compiled `.d.ts` shipped). Full model parity with [glossarist-ruby](/docs/software/glossarist-ruby), synced to [concept-model](https://github.com/glossarist/concept-model); compact quad-direct JSON-LD writing, implicit concept mentions, and Relaton bibliography import.
+**Current version:** v0.4.70 — **fully TypeScript** (source files are `.ts`, compiled `.d.ts` shipped). Full model parity with [glossarist-ruby](/docs/software/glossarist-ruby), synced to [concept-model](https://github.com/glossarist/concept-model) **v3.3.0**; compact quad-direct JSON-LD writing, implicit concept mentions, Relaton bibliography import, ISO 704 definition types, `gloss:hasMember` relation emission, and the `<glossarist-term>` web component shipped as the `glossarist/term` subpath export.
 
 ## Install
 
@@ -65,6 +65,10 @@ fs.writeFileSync('out.gcr', buf);
 
 | Version | Highlights |
 |---------|------------|
+| **0.4.70** | `<glossarist-term>` web component exported as the `glossarist/term` subpath; `gloss:hasMember` for partitive relation members (concept-model v3.3, replacing `gloss:hasPartitive`); concept-model artifacts synced to v3.3.0 (incl. the `re` recognized-entity module) |
+| **0.4.69** | `DetailedDefinition.type` — native ISO 704:2022 definition type (round-trip + RDF `gloss:hasDefinitionType` emission) |
+| **0.4.68** | `RelatedConcept` native `sourceId` and `citation` attributes |
+| **0.4.67** | Documentation: product docs page and suite overview links |
 | **0.4.66** | JSON-LD writer split documented; predicate-reproducibility CI job |
 | **0.4.65** | Compact JSON-LD written directly from quads for flat prefix contexts |
 | **0.4.62** | Relaton records import into `BibliographyData` |
@@ -238,6 +242,25 @@ COMPILED_EXTENSIONS.get('tbx');      // 'tbx.xml'
 isKnownFormat('csv');                // false
 ```
 
+### Embeddable terminology card (`glossarist/term`)
+
+Since v0.4.70 the [`<glossarist-term>`](/docs/software/glossarist-term) web component ships inside the `glossarist` package as the `glossarist/term` subpath export. Importing it registers the custom element:
+
+```js
+import 'glossarist/term';
+```
+
+```html
+<glossarist-term
+  base="https://vocab.oimlsmart.org"
+  register="vim-2012"
+  uuid="1.6"
+  lang="eng">
+</glossarist-term>
+```
+
+The module exports the typed `GlossaristTerm` class and auto-registers `<glossarist-term>` when `customElements` is available. The standalone [`glossarist-term`](https://github.com/glossarist/glossarist-term) repo keeps an IIFE build for script-tag drop-in use without a bundler.
+
 ## Subpath exports
 
 - `glossarist` — main entry (browser-safe: readers, writers, models, validators)
@@ -247,6 +270,7 @@ isKnownFormat('csv');                // false
 - `glossarist/rdf/shacl` — SHACL validator (Node-only deps; isolated since v0.4.15 so it can't leak into browser bundles)
 - `glossarist/validators` — `ValidationRule` framework and built-in rules
 - `glossarist/gcr` — `loadGcr`, `createGcr`, `GcrReader`, `GcrWriter`
+- `glossarist/term` — `<glossarist-term>` embeddable terminology card web component (v0.4.70+)
 
 ## Links
 

@@ -1,0 +1,96 @@
+---
+title: Recognized Entities and Attestations
+description: The recognized-entity (re) module — role holders and attested organizations carrying verifiable-credential attestations, modeled as gloss:RecognizedEntity and gloss:Attestation
+---
+
+# Recognized Entities and Attestations
+
+The **recognized-entity module** (`re`, concept-model v3.3.0) models the second
+item class served by [Glossarist Server](/docs/software/glossarist-server): a
+role holder or attested organization recognized by a register's own published
+procedure configuration, carrying verifiable-credential attestations.
+
+The module lives in `ontologies/re.ttl` and imports only the core module. Its
+ontology IRI is `https://www.glossarist.org/ontologies/glossarist/re`; the
+served artifacts are `/ontologies/re` and `/ontologies/re-shacl`. External
+vocabularies stay external: `foaf:Organization` and `prov:Organization` are
+aligned through the `gloss:Organization` superclass (never restated or
+imported), and the model is `rov:RegisteredOrganization`-aligned.
+
+## Classes
+
+| Class | Description |
+|-------|-------------|
+| `gloss:RecognizedEntity` | A role holder or attested organization recognized by a register's own published procedure configuration. `rdfs:subClassOf gloss:Organization`. |
+| `gloss:Attestation` | A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim: the signed credential plus the envelope fields (proof suite, temporal validity, status list pointer, provenance, recording time). Verification is a read model. |
+
+```turtle
+gloss:RecognizedEntity a owl:Class ;
+  rdfs:subClassOf gloss:Organization .
+
+gloss:Attestation a owl:Class .
+```
+
+## RecognizedEntity properties
+
+| Property | Range | Description |
+|----------|-------|-------------|
+| `gloss:entityName` | `xsd:string` | Display name of the recognized entity. |
+| `gloss:entityType` | `xsd:string` | Entity kind: `organization`, `role-class`, `person`, `laboratory` or `body`. |
+| `gloss:entityIdentifier` | `xsd:string` | External identifier (e.g. ROR, ORCID, accreditation number) where declared. |
+| `gloss:entityCountry` | `xsd:string` | Country where declared (ISO 3166-1 alpha-2). |
+| `gloss:entityStatus` | `xsd:string` | Register-side lifecycle through the procedure: `proposed`, `recognized`, `suspended` or `withdrawn`. |
+| `gloss:entityValidFrom` | `xsd:dateTime` | Start of the entity's register-side validity window. |
+| `gloss:entityValidTo` | `xsd:dateTime` | End of the entity's register-side validity window. |
+| `gloss:recognizedRole` | `xsd:string` | A role the register's published procedure configuration names this entity for. |
+| `gloss:hasAttestation` | `gloss:Attestation` | A verifiable-credential attestation recorded for this entity. |
+
+## Attestation properties
+
+| Property | Range | Description |
+|----------|-------|-------------|
+| `gloss:attestationCredential` | `xsd:string` | The signed credential document, stored verbatim (JSON). |
+| `gloss:proofSuite` | `xsd:string` | Cryptosuite id of the credential proof (e.g. `eddsa-jcs-2023-poc`, `mlds-poc`). |
+| `gloss:attestationValidFrom` | `xsd:dateTime` | Start of the attestation envelope's temporal validity. |
+| `gloss:attestationValidTo` | `xsd:dateTime` | End of the attestation envelope's temporal validity. |
+| `gloss:statusList` | `xsd:anyURI` | URL of the issuer's status list pointer for this attestation. |
+| `gloss:attestationSource` | `xsd:string` | Where the attestation was obtained — provenance, recorded with the attestation. |
+| `gloss:recordedAt` | `xsd:dateTime` | When the register recorded the attestation. |
+
+## Verification is a read model
+
+The register records attestations verbatim and verifies them at read time; it
+never vouches for a third-party credential. At verify time
+(`POST /v1/registers/{id}/verify`) an attestation carrying a status pointer is
+checked against the issuer's live status list:
+
+- **W3C Bitstring Status List v1.0** — `credentialStatus.statusListCredential`
+  plus `statusListIndex`; the fetched document's `encodedList` is a
+  GZIP-compressed bitstring (multibase base64url), read LSB-first, 0 = valid,
+  1 = the `statusPurpose` (`revocation` → revoked, `suspension` → suspended).
+- **Plain JSON status document** — `{"statuses": {"<credential id>": "valid" |
+  "suspended" | "revoked"}}` served at the `statusList` URL.
+
+Unreachable, malformed or out-of-range lists return `status-unavailable` — the
+honesty rule holds. Fetched documents are cached briefly (60 s) at the edge;
+the verify `summary` carries `suspended` and `revoked` counters beside
+`verified`.
+
+## Served surfaces
+
+- **Ontology & shapes:** `/ontologies/re` and `/ontologies/re-shacl`
+  (`gloss:RecognizedEntityShape`, `gloss:AttestationShape`)
+- **REST:** `/v1/entities`, `/v1/entities/{uuid}`,
+  `POST /v1/registers/{id}/attestations`, `POST /v1/registers/{id}/credentials/entity`,
+  `POST /v1/registers/{id}/verify`
+- **Schemas:** `schemas/v3/recognized-entity.yaml` and `dist/re.schema.json`
+  (concept-model); LUTAML models in `models/re/`
+- **Grounded answers & agents:** the MCP `resolve_entity` tool resolves a
+  recognized entity and its attestation status
+
+## See Also
+
+- [Concepts](/model/concepts) — the concept item class the `re` module sits beside
+- [Sources](/model/sources) — citations and provenance
+- [GLOSS 1.0 specification](/docs/spec/gloss) — the ontology specification (class and property annexes include the `re` classes)
+- [Glossarist Server](/docs/software/glossarist-server) — `/v1/entities`, attestation recording, and verify-time status resolution

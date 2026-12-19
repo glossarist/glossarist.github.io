@@ -69,6 +69,7 @@ Recent additive v3 releases extend the concept model with **dataset-aware struct
 | **[Hyperedges](/model/hyperedges)** | Per-file n-ary decompositions (`relations/<id>/<slug>.yaml`) for [Partitive](/model/partitive-relations), [Generic](/model/generic-relations), and [Sequential](/model/sequential-relations) concept systems (ISO 704:2022 §5.5.4–5.5.5) |
 | **[Dataset register & sections](/model/datasets)** | Self-describing datasets with hierarchical sections, transitive membership, and ordering method (systematic / mixed / alphabetical) |
 | **[Non-verbal entities](/model/non-verbal)** | Dataset-level `Figure`, `Table`, `Formula` with localized captions, alt text, image variants, and subfigures |
+| **[Recognized entities](/model/recognized-entities)** | The `re` module: `RecognizedEntity` and `Attestation` for role holders carrying verifiable-credential attestations (v3.3.0) |
 | **[Designation relationships](/model/designations#designation-relationships)** | First-class `DesignationRelationship` class for designation-level links (e.g. `abbreviated_form_for`) |
 | **Scoped examples** | `examples` on `DetailedDefinition` for VIM 1993-style nested examples (MECE with concept-level `examples`) |
 | **Annotations** | Editorial `annotations` field on `LocalizedConcept`, distinct from notes |
@@ -125,6 +126,7 @@ puts concept.localizations['eng'].definition
 - [Sources](/model/sources) — Authoritative source hierarchy and provenance
 - [Datasets & sections](/model/datasets) — DatasetRegister, hierarchical sections, ordering, bibliography
 - [Non-verbal entities](/model/non-verbal) — Figure, Table, Formula as dataset-level resources
+- [Recognized entities](/model/recognized-entities) — RecognizedEntity, Attestation, and the `re` module
 - [Term Types](/model/term-types) — ISO 12620 term type classifications
 - [YAML Schemas](/model/schemas/) — V2 and V3 schema overview and examples
 - [YAML Schema Browser](/reference/schema-browser) — Interactive JSON Schema definitions

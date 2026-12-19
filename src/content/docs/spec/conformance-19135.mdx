@@ -7,13 +7,13 @@ description: The deployed Glossarist register server mapped to ISO 19135-1:2015 
 
 ::: info
 
-**Status.** This document is a working draft, pending owner review. It maps the **deployed** server surface to ISO 19135-1:2015 (Ed. 2) register-procedure concepts. The source of truth for every status in this document is the machine-readable report served live at https://vocab.oimlsmart.org/conformance (schema: `https://glossarist.org/schemas/conformance-1.json`); this document was reconciled against it on 2026-11-28 (build `b2026-11-27-v1`). Where the self-report and observed behavior diverge, both are stated.
+**Status.** This document is a working draft, pending owner review. It maps the **deployed** server surface to ISO 19135-1:2015 (Ed. 2) register-procedure concepts. The source of truth for every status in this document is the machine-readable report served live at https://vocab.oimlsmart.org/conformance (schema: `https://glossarist.org/schemas/conformance-1.json`); this document was reconciled against it on 2026-12-19 (build `b2026-12-11-v1`). Where the self-report and observed behavior diverge, both are stated.
 
 :::
 
 ## 1. Introduction
 
-ISO 19135-1:2015 defines the procedure for registering items: a register owner delegates operation to a register manager, submitters propose items, a control body adjudicates, and items carry identifiers and a status lifecycle. The Glossarist register platform implements the **serving** side of that procedure as machine surfaces — catalog, retrieval, negotiation, identifiers, ontology publication, query, agent access, provenance, exports — with the **procedure** side (proposal workflow) following the FERIN schema and scheduled for delivery.
+ISO 19135-1:2015 defines the procedure for registering items: a register owner delegates operation to a register manager, submitters propose items, a control body adjudicates, and items carry identifiers and a status lifecycle. The Glossarist register platform implements the **serving** side of that procedure as machine surfaces — catalog, retrieval, negotiation, identifiers, ontology publication, query, agent access, provenance, exports — and the **procedure** side (proposal workflow) as the `/v1/proposals` API, following the FERIN role and state-machine schema.
 
 This document presents the deployed surface as conformance classes (cc) and requirement classes (rc), so that an assessor — or a program — can verify each claim against the live deployment. It is the prose twin of the machine report at `/conformance`; the machine report is authoritative and refreshes on every deploy.
 
@@ -23,13 +23,13 @@ This document presents the deployed surface as conformance classes (cc) and requ
 
 - Each requirement class (`rc-…`) states one testable requirement. The abstract test for every rc is an HTTP interaction with the production deployment; no private interface is involved.
 
-- Statuses are copied from the live `/conformance` report (2026-11-28) and are re-checked by the golden suite on every deploy (32 cases, 32 pass / 0 fail against production, 2026-11-28). `untested` in the report means the deployed build has not yet claimed the class — observed behavior is documented alongside.
+- Statuses are copied from the live `/conformance` report (2026-12-19, build `b2026-12-11-v1`) and are re-checked by the golden suite on every deploy (58 cases as of this revision). `untested` in the report means the deployed build has not yet claimed the class — observed behavior is documented alongside.
 
 - Gaps are stated, never papered over: `partial` classes list what is missing; `not-implemented` classes link to their roadmap item.
 
 ## 3. Class map
 
-Live report status per class (https://vocab.oimlsmart.org/conformance, 2026-11-28):
+Live report status per class (https://vocab.oimlsmart.org/conformance, 2026-12-19):
 
 | Class id | Family | Status | Here |
 |----|----|----|----|
@@ -38,12 +38,12 @@ Live report status per class (https://vocab.oimlsmart.org/conformance, 2026-11-2
 | conneg | Content negotiation | pass | [cc-conneg — Content negotiation](#cc-conneg--content-negotiation) |
 | identifiers | Dereferenceable concept IRIs | pass | [cc-identifiers — Dereferenceable concept IRIs](#cc-identifiers--dereferenceable-concept-iris) |
 | ontology-publication | Ontology + shapes with conneg | pass | [cc-ontology-publication — Ontology and validation shapes](#cc-ontology-publication--ontology-and-validation-shapes) |
-| sparql-subset | SPARQL 1.1 read subset | partial | [cc-sparql-subset — SPARQL 1.1 read subset](#cc-sparql-subset--sparql-11-read-subset) |
+| sparql-subset | SPARQL 1.1 read subset | pass | [cc-sparql-subset — SPARQL 1.1 read subset](#cc-sparql-subset--sparql-11-read-subset) |
 | lineage-supersession | Edition supersession | partial | [cc-lineage-supersession — Edition supersession chains](#cc-lineage-supersession--edition-supersession-chains) |
 | agent-interface | MCP endpoint | pass | [cc-agent-interface — Model Context Protocol endpoint](#cc-agent-interface--model-context-protocol-endpoint) |
 | build-provenance | PROV-O build provenance | pass | [cc-build-provenance — Build provenance](#cc-build-provenance--build-provenance) |
-| proposal-workflow | Proposal/approval procedure | not-implemented | [cc-proposal-workflow — Proposal/approval procedure](#cc-proposal-workflow--proposalapproval-procedure) |
-| semantic-search | Semantic/cross-lingual search | untested | [cc-semantic-search — Semantic / cross-lingual designation search](#cc-semantic-search--semantic--cross-lingual-designation-search) |
+| proposal-workflow | Proposal/approval procedure | pass | [cc-proposal-workflow — Proposal/approval procedure](#cc-proposal-workflow--proposalapproval-procedure) |
+| semantic-search | Semantic/cross-lingual search | pass | [cc-semantic-search — Semantic / cross-lingual designation search](#cc-semantic-search--semantic--cross-lingual-designation-search) |
 | bulk-export | Bulk lossless exports | pass | [cc-bulk-export — Bulk lossless exports](#cc-bulk-export--bulk-lossless-exports) |
 
 ## 4. Conformance classes
@@ -54,21 +54,21 @@ Live report status per class (https://vocab.oimlsmart.org/conformance, 2026-11-2
 
 A register under ISO 19135 is itself an item that must be catalogued. The platform publishes a DCAT 3 catalog covering the catalog record, every register as `dcat:Dataset`, and every bulk representation as `dcat:Distribution`, each carrying `dct:rights`.
 
-- rc-register-catalog-1 — `GET /dcat` MUST return a DCAT 3 catalog in the representation negotiated from `Accept` (JSON-LD default; Turtle offered). *Test*: `curl -sH 'Accept: text/turtle' https://vocab.oimlsmart.org/dcat`. (**Live**: 13 datasets — OIML VIM 1984–2012, VIML 1968–2022, oiml-complete, CIE S 017:2011/2020.)
+- rc-register-catalog-1 — `GET /dcat` MUST return a DCAT 3 catalog in the representation negotiated from `Accept` (JSON-LD default; Turtle offered). *Test*: `curl -sH 'Accept: text/turtle' https://vocab.oimlsmart.org/dcat`. (**Live**: 16 datasets — OIML VIM 1984–2012 (6), VIML 1968–2022 (4), oiml-complete, CIE S 017:2011/2020, and the three SI tenant registers.)
 
 - rc-register-catalog-2 — every dataset and distribution MUST carry `dct:rights` stating the © holder. (**Live**: "© OIML/BIML. Vocabulary content © OIML/BIML; VIM/VIML vocabulary text © JCGM/BIPM/ISO as applicable.")
 
-- rc-register-catalog-3 — the dataset set served at `/dcat` MUST equal the register set served at `/v1/registers`. (**Live**: 13 = 13, 2026-11-28.)
+- rc-register-catalog-3 — the dataset set served at `/dcat` MUST equal the register set served at `/v1/registers`. (**Live**: 16 = 16, 2026-12-19.)
 
 ### cc-concept-retrieval — Concept retrieval over REST
 
 **Report status:** pass. **Evidence:** https://vocab.oimlsmart.org/openapi.json
 
-The register content is retrievable item-by-item and as cursor-paginated collections.
+The register content is retrievable item-by-item and as cursor-paginated collections. Paged concept and item listings sort by the clause-aware natural key of the identifier (`1.1 … 1.9, 1.10`); the opaque cursor is the last row's `uuid`.
 
 - rc-concept-retrieval-1 — `GET /v1/registers`, `/v1/registers/{id}/concepts`, and `GET /v1/concepts/{uuid}?register=` MUST serve the register catalog, item collections, and full entries. (**Live**, golden cases `registers-catalog`.)
 
-- rc-concept-retrieval-2 — every route MUST be described in the served OpenAPI 3.1 document. (**Live**: 21 paths, 5 schemas.)
+- rc-concept-retrieval-2 — every route MUST be described in the served OpenAPI 3.1 document, and the document MUST validate as OpenAPI 3.1. (**Live**: 46 paths, 20 schemas; validated in CI with `@apidevtools/swagger-parser`.)
 
 - rc-concept-retrieval-3 — unknown items MUST yield RFC 9457 Problem Details, and API paths that 404 MUST stay JSON (golden cases `unknown-concept-404`, `api-404-stays-json`).
 
@@ -86,51 +86,51 @@ The register content is retrievable item-by-item and as cursor-paginated collect
 
 **Report status:** pass. **Evidence:** https://vocab.oimlsmart.org/id/oiml-complete/concept/r21-2007-46
 
-- rc-identifiers-1 — each item MUST have a dereferenceable IRI of the form `/id/{register}/concept/{uuid}` resolving with 303 See Other. (**Live**: 303 → `https://oimlsmart.github.io/vocab/data/oiml-complete/concepts/r21-2007-46.jsonld`.)
+- rc-identifiers-1 — each item MUST have a dereferenceable IRI of the form `/id/{register}/concept/{uuid}` resolving with 303 See Other. (**Live**: 303 → `https://vocab.oimlsmart.org/vocab/data/oiml-complete/concepts/r21-2007-46.jsonld`.)
 
 - rc-identifiers-2 — the 303 target MUST be selected by `Accept` at the identifier level. (**Live**: `Accept: text/turtle` → `…r21-2007-46.ttl`.)
 
-- rc-identifiers-3 (planned) — permanent permalink resolution (canonical IRI decision, 301 aliases, w3id.org) is queued as an owner decision (roadmap P0); FAIR A1.2 persistence is currently carried by the git-hosted dataset repos. Not yet met; stated here rather than claimed.
+- rc-identifiers-3 (partial) — permanent permalink resolution (canonical IRI decision, w3id.org) is queued as an owner decision (roadmap P0). The legacy `www.oimlsmart.org/vocab` path now 301s to `https://vocab.oimlsmart.org<same path>` (query preserved), and `oimlsmart.github.io/vocab` chains to it; the w3id.org permalink remains owner-gated and FAIR A1.2 persistence is carried by the git-hosted dataset repos.
 
 ### cc-ontology-publication — Ontology and validation shapes
 
 **Report status:** pass. **Evidence:** https://vocab.oimlsmart.org/ontologies/gloss
 
-- rc-ontology-publication-1 — the GLOSS ontology MUST be published with conneg at `/ontologies/gloss` (JSON-LD, Turtle). (**Live**, golden cases `ontologies-gloss-jsonld`, `ontologies-gloss-turtle`.)
+- rc-ontology-publication-1 — the GLOSS ontology MUST be published with conneg at `/ontologies/gloss` (JSON-LD, Turtle) together with the recognized-entity module (`/ontologies/re`). (**Live**, golden cases `ontologies-gloss-jsonld`, `ontologies-gloss-turtle`; `re` artifacts published from the concept-model v3.3.0 SSOT.)
 
-- rc-ontology-publication-2 — the SHACL shape artifact MUST be published with conneg at `/ontologies/gloss-shacl`. (**Live**: 46 `sh:NodeShape` entries counted in the served artifact; golden cases `ontologies-gloss-shacl-jsonld`, `ontologies-gloss-shacl-turtle`.)
+- rc-ontology-publication-2 — the SHACL shape artifacts MUST be published with conneg at `/ontologies/gloss-shacl` and `/ontologies/re-shacl`. (**Live**: 59 `sh:NodeShape` entries in the served GLOSS shapes artifact (281 property shapes); the recognized-entity slice carries `gloss:RecognizedEntityShape` and `gloss:AttestationShape`; golden cases `ontologies-gloss-shacl-jsonld`, `ontologies-gloss-shacl-turtle`, `ontologies-re-shacl-turtle`.)
 
-- rc-ontology-publication-3 — ingest MUST be shape-gated with honest validation statuses (pass / vacuous-pass / validator-unavailable). (**Repo**, glossarist-server/docs/EVIDENCE.md.)
+- rc-ontology-publication-3 — ingest MUST be shape-gated with honest validation statuses (pass / vacuous-pass / validator-unavailable). (**Repo**, glossarist-server/docs/EVIDENCE.md.) The golden suite validates Turtle API responses against the vendored shapes (`export-turtle-shacl` → `shacl-conforms`).
 
 ### cc-sparql-subset — SPARQL 1.1 read subset
 
-**Report status:** partial. **Report evidence:** `/sparql — coverage 0.69 of the defined 26-item read surface; target ≥0.85`.
+**Report status:** pass. **Evidence:** `/sparql — coverage 1.00 of the defined 26-item read surface`.
 
 The endpoint serves a read-only SPARQL 1.1 subset with engine-level cost limits (4 s wall clock, 200 000 solutions). Coverage is published against a defined 26-item read-surface denominator — a fraction, never an adjective.
 
-- rc-sparql-subset-1 — supported: query forms SELECT/ASK/CONSTRUCT; patterns BGP/OPTIONAL/UNION/VALUES; FILTER with `regex`, `lang`, `str`, `datatype`, `bound`, comparisons, logical operators; DISTINCT; ORDER BY; LIMIT/OFFSET; PREFIX/BASE. (**Live probe**, 2026-11-28: ASK returns SPARQL-JSON `boolean`; CONSTRUCT returns Turtle; `>=` and unary `!` evaluate; golden case `sparql-select` with real-binding assertions.)
+- rc-sparql-subset-1 — supported: query forms `SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`; patterns BGP/`OPTIONAL`/`UNION`/`VALUES`/`BIND`/`MINUS`/sub-`SELECT`; `FILTER` with `regex`, `lang`, `str`, `datatype`, `bound`, comparisons, logical operators; `DISTINCT`; `ORDER BY`; `LIMIT`/`OFFSET`; `GROUP BY`/`HAVING` and aggregates (`COUNT`, `SUM`, `MIN`, `MAX`, `AVG`, `SAMPLE`, `GROUP_CONCAT`); property paths (`/`, `|`, `^`, `*`, `+`, `?`); named graphs (`GRAPH ?g { … }`, `FROM`, `FROM NAMED` over per-register named graphs); `PREFIX`/`BASE`. (**Live**, golden case `sparql-select` with real-binding assertions; 1.00 of the 26-item read surface since glossarist-sparql 0.2.0.)
 
-- rc-sparql-subset-2 — not supported by the deployed build, each rejected with Problem Details: BIND, MINUS, EXISTS/NOT EXISTS, subqueries, `⇐` (lexing gap; `>=` works), COALESCE/IF, GRAPH/FROM, DESCRIBE, aggregates, property paths, parenthesized order expressions (`ORDER BY DESC(?x)` fails; the bare `ORDER BY DESC ?x` form works). (**Live probe**, 2026-11-28.) Do not use them against the production endpoint yet.
+- rc-sparql-subset-2 — unsupported features MUST be refused honestly with Problem Details rather than returning wrong answers. **Live probe**, 2026-12-19: SPARQL UPDATE is refused with 400; the endpoint is read-only by design (golden case `sparql-write-refusal`).
 
-- rc-sparql-subset-3 — coverage arithmetic MUST be honest: the report currently publishes 0.69 (18/26); the corrected pre-Wave-1 figure is 17/26 = 65% (the earlier count double-counted one row — glossarist-server/docs/EVIDENCE.md), and the 0.1.x engine release implements subqueries, BIND, MINUS, EXISTS/NOT EXISTS for 21/26 = 81% (glossarist-sparql#19–#21) with redeploy queued. This document stays consistent with the live report and flags the refresh; the number in the report is expected to move to 0.81 on redeploy.
+- rc-sparql-subset-3 — coverage arithmetic MUST be honest: the report publishes 1.00 (26/26) — the earlier 0.69 → 0.81 progression tracked subqueries, `BIND`/`MINUS`/`EXISTS`, property paths, and `DESCRIBE`; named graphs (`GRAPH`/`FROM`/`FROM NAMED`) since glossarist-sparql 0.2.0 closed the surface. History is kept in glossarist-server/docs/EVIDENCE.md.
 
-- rc-sparql-subset-4 — SPARQL UPDATE MUST NOT be implemented; the endpoint is read-only permanently, and write attempts are refused (golden case `sparql-write-refusal`). Writes belong to the register procedure ([cc-proposal-workflow — Proposal/approval procedure](#cc-proposal-workflow--proposalapproval-procedure)).
+- rc-sparql-subset-4 — SPARQL UPDATE MUST NOT be implemented; the endpoint is read-only permanently, and write attempts are refused. Writes belong to the register procedure ([cc-proposal-workflow — Proposal/approval procedure](#cc-proposal-workflow--proposalapproval-procedure)).
 
 ### cc-lineage-supersession — Edition supersession chains
 
-**Report status:** partial. **Report evidence:** `/v1/editions — lineage coverage 0 (reported honestly; dataset-side modeling pending)`.
+**Report status:** partial. **Report evidence:** `/v1/editions — lineage coverage 0.2898 (reported honestly; dataset-side modeling pending)`.
 
 - rc-lineage-supersession-1 — the platform MUST model and serve edition supersession (`/v1/concepts/{uuid}/lineage`, `/v1/editions`, MCP `get_lineage`) where the dataset models it.
 
-- rc-lineage-supersession-2 — where the dataset does not model supersession, the endpoints MUST report empty coverage honestly and never fabricate chains. (**Live**: lineage coverage 0 — the OIML edition supersession is not yet modeled in the datasets; populating it is tracked in the tenant roadmap and would turn this class from honest-0 to demonstrated.)
+- rc-lineage-supersession-2 — where the dataset does not model supersession, the endpoints MUST report empty coverage honestly and never fabricate chains. (**Live**: lineage coverage 0.29 on 2026-12-19 — the dataset-side modeling is partially populated; raising it is tracked in [oimlsmart/vocab#166](https://github.com/oimlsmart/vocab/issues/166).)
 
 ### cc-agent-interface — Model Context Protocol endpoint
 
 **Report status:** pass. **Evidence:** https://vocab.oimlsmart.org/mcp
 
-- rc-agent-interface-1 — `POST /mcp` MUST speak JSON-RPC 2.0 / MCP Streamable HTTP: `initialize`, `tools/list`, `tools/call`. (**Live**: `initialize` negotiates protocol 2025-06-18 and also echoes 2026-07-28; `serverInfo` = `glossarist-mcp` 0.2.0; golden cases `mcp-initialize`, `mcp-tools-list`.)
+- rc-agent-interface-1 — `POST /mcp` MUST speak JSON-RPC 2.0 / MCP Streamable HTTP: `initialize`, `tools/list`, `tools/call`. (**Live**: `initialize` negotiates protocol 2025-06-18 and also echoes 2026-07-28; `serverInfo` = `glossarist-mcp` 0.3.1; golden cases `mcp-initialize`, `mcp-tools-list`.)
 
-- rc-agent-interface-2 — the tool list MUST be schema-described. (**Live**: 7 tools with JSON-Schema input descriptions — `list_registers`, `search_concepts`, `search_concepts_semantic`, `get_concept`, `get_lineage`, `list_editions`, `resolve_citation`.)
+- rc-agent-interface-2 — the tool list MUST be schema-described. (**Live**: 9 tools with JSON-Schema input descriptions — `list_registers`, `search_concepts`, `search_concepts_semantic`, `get_concept`, `get_lineage`, `list_editions`, `resolve_citation`, `resolve_entity`, `ask_register`.)
 
 - rc-agent-interface-3 — agents MUST get refusal behavior, not silent success, on malformed input. (**Repo**: refusal golden pattern; schema-validated tool arguments.)
 
@@ -140,33 +140,29 @@ The endpoint serves a read-only SPARQL 1.1 subset with engine-level cost limits 
 
 - rc-build-provenance-1 — the served content MUST carry a PROV-O provenance record (activity/entity/agent) at `/prov`. (**Live**, golden case `prov-jsonld`.)
 
-- rc-build-provenance-2 — the deployment MUST expose its build identity. (**Live**: `/conformance` reports `build: b2026-11-27-v1` from the D1 build metadata.)
+- rc-build-provenance-2 — the deployment MUST expose its build identity. (**Live**: `/conformance` reports `build: b2026-12-11-v1` from the D1 build metadata.)
 
 ### cc-proposal-workflow — Proposal/approval procedure
 
-**Report status:** not-implemented. **Evidence:** roadmap \#45.
+**Report status:** pass. **Evidence:** https://vocab.oimlsmart.org/v1/proposals
 
-This is the ISO 19135 procedure core — submitter proposes, control body adjudicates, register manager registers — served as a machine surface.
+The ISO 19135 procedure core — submitter proposes, control body adjudicates, register manager registers — served as a machine surface.
 
-- rc-proposal-workflow-1 (planned) — FERIN schema-checked register-spec configuration in the platform.
+- rc-proposal-workflow-1 — the register's editorial workflow (FERIN `x-glossarist.stateMachine`, roles, identities) MUST be configurable per register. (**Live**: `GET`/`PUT /v1/registers/{id}/workflow`; the proposal state machine and role gates are read from that config at request time.)
 
-- rc-proposal-workflow-2 (planned) — roles (submitter / register manager / control body / register owner) with authenticated proposal API (`/v1/proposals`), review queues, and vote windows.
+- rc-proposal-workflow-2 — roles (submitter / register manager / control body / register owner) with an authenticated proposal API (`/v1/proposals`, transitions, event log). (**Live**: `GET`/`POST /v1/proposals`, `GET /v1/proposals/{id}`, `POST /v1/proposals/{id}/{transition}`; identity gates: admin token or OIDC subjects declared in the register config.)
 
-- rc-proposal-workflow-3 (planned) — proposal round-trip to the git SSOT: an approved proposal becomes a PR against the dataset repo, keeping git authoritative.
-
-Today, writes return through git alone: the dataset repos' own PR flow is the procedure of record, and the platform is a read projection. Nothing above is deployed; it is scheduled (editorial workflow, P2) and listed here so the gap is on the record.
+- rc-proposal-workflow-3 — an approved proposal MUST round-trip to the git SSOT: the terminal-stage publish transition merges the proposal's PR and records `published_sha` (live PR merges additionally need `GH_TOKEN`), keeping git authoritative. (**Live**; the sweep reconciles proposal state with its PR.)
 
 ### cc-semantic-search — Semantic / cross-lingual designation search
 
-**Report status:** untested (self-report lags; see below). **Report evidence:** roadmap \#36.
+**Report status:** pass. **Evidence:** golden cases `semantic-search` + `semantic-cross-lingual` (run on every deploy); cross-lingual verified 2026-11-28.
 
-- rc-semantic-search-1 — `GET /v1/search?q=…&semantic=true[&lang=][&limit=]` MUST return vector-ranked designation hits with register, uuid, lang, designation, identifier, and score. (**Live**, 2026-11-28: English query "measurement uncertainty" with `lang=fra` returns French designations — top hit "incertitude de mesure", vim-1993 §3.9, score 0.6174.)
+- rc-semantic-search-1 — `GET /v1/search?q=…&semantic=true[&lang=][&limit=]` MUST return vector-ranked designation hits with register, uuid, lang, designation, identifier, and score. (**Live**: English query "measurement uncertainty" with `lang=fra` returns French designations — top hit "incertitude de mesure", vim-1993 §3.9, score 0.6174.)
 
 - rc-semantic-search-2 — cross-lingual retrieval MUST work by default (namespace fan-out when `lang` is omitted). (**Live**: French query "réplicabilité des mesures" without `lang` returns related-but-not-literal French designations — "Répétabilité des mesurages", "reproductibilité de mesure".)
 
 - rc-semantic-search-3 — missing `q` MUST yield Problem Details 400 `query_required`. (**Live**.)
-
-Observed status note: the deployed self-report still marks this class `untested` with a roadmap pointer, while the golden suite already carries `semantic-search` and `semantic-cross-lingual` cases and both pass against production (32/32 run, 2026-11-28), and the probes above succeed. The recipes are published in this channel (cookbook/semantic-cookbook.md). The class is expected to move to `pass` at the next report refresh; this document records both facts.
 
 ### cc-bulk-export — Bulk lossless exports
 
@@ -174,11 +170,11 @@ Observed status note: the deployed self-report still marks this class `untested`
 
 - rc-bulk-export-1 — each register MUST offer full-corpus exports in the negotiated representations (JSON-LD, Turtle, CSV; TBX, GCR via the toolchain). (**Live**; conneg per rc-conneg-1.)
 
-- rc-bulk-export-2 — exports MUST be lossless projections of the register items, suitable as interchange artifacts for downstream consumers (the concept-browser build consumes the same emitted tree — output-tree parity is gated by checklist, **repo**).
+- rc-bulk-export-2 — exports MUST be lossless projections of the register items, suitable as interchange artifacts for downstream consumers (the concept-browser build consumes the same emitted tree — output-tree parity is gated by checklist, **repo**). The Turtle export is validated against the vendored SHACL shapes by the golden suite (`export-turtle-shacl`).
 
 ## 5. Reporting and refresh
 
-The machine report at `/conformance` is generated from the deployed build (`generatedAt` + `build` stamped in the document), self-reported, and re-checked by the golden suite on every deploy; `untested`/`not-implemented` entries link to their roadmap issues. This prose mapping is reconciled against the report at each revision of this document; divergences discovered by live probing are recorded inside the affected class (today: [cc-sparql-subset — SPARQL 1.1 read subset](#cc-sparql-subset--sparql-11-read-subset), [cc-semantic-search — Semantic / cross-lingual designation search](#cc-semantic-search--semantic--cross-lingual-designation-search)) until the report refreshes.
+The machine report at `/conformance` is generated from the deployed build (`generatedAt` + `build` stamped in the document), self-reported, and re-checked by the golden suite on every deploy (58 cases at this revision); `untested`/`not-implemented` entries link to their roadmap issues. This prose mapping is reconciled against the report at each revision of this document; divergences discovered by live probing are recorded inside the affected class until the report refreshes.
 
 Assessment of a third party against this document requires only HTTP: every abstract test is a request against the deployment named in the class header.
 

@@ -27,12 +27,17 @@ vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
 | Ask | `/v1/ask` | Natural-language answers grounded in register entries, with citations |
 | SPARQL | `/sparql` | Read-only SPARQL 1.1 over the whole corpus, named graphs per register |
 | Agents | `/mcp` · `/llms.txt` | [Glossarist MCP](/docs/software/glossarist-mcp) over Streamable HTTP + AI discovery indexes |
-| Trust | `/v1/keys` · `/conformance` | Verifiable entry/entity credentials, self-checked conformance classes |
+| Trust | `/v1/keys` · `/conformance` | Verifiable entry/entity credentials (with issuer status-list resolution), self-checked conformance classes |
 | Catalog & provenance | `/dcat` · `/prov` | DCAT 3 catalogue, PROV-O build provenance |
-| Ontology & shapes | `/ontologies/gloss` | Bundled GLOSS OWL + SHACL validation shapes |
+| Ontology & shapes | `/ontologies/gloss` · `/ontologies/re` | Bundled GLOSS and recognized-entity (`re`) OWL ontologies + SHACL validation shapes (`/ontologies/gloss-shacl`, `/ontologies/re-shacl`) |
+| API stability | `/changelog` | Public API changelog and `/v1` additive-change stability policy |
+| Operations | `/hooks/cloudflare-issues` | Cloudflare Notifications webhook receiver (secret-checked, 15-minute body-hash replay window) |
 
 Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON),
 cache-validated (ETag/304), CORS-open, and errors are RFC 9457 Problem Details.
+Paged concept and item listings sort by the clause-aware natural key of the
+identifier; the golden suite validates Turtle API responses against the vendored
+SHACL shapes, including the recognized-entity module.
 
 ## Configuration
 
