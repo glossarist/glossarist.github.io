@@ -126,7 +126,7 @@ Concept-level typed relationships (`gloss:RelatedConcept`) cover the ISO 10241-1
 
 Where membership, completeness, and per-member presence matter as a single invariant (ISO 704:2022 rake notation), the n-ary forms are normative:
 
-- `gloss:PartitiveRelation` / `gloss:GenericRelation` — one comprehensive (`gloss:ConceptRef`), two or more members (`gloss:ConceptSystemMember` subclasses), an optional `completeness` (`complete` / `partial`), and an optional multilingual `criterion`.
+- `gloss:PartitiveRelation` / `gloss:GenericRelation` — one comprehensive (`gloss:ConceptRef`), two or more members (`gloss:ConceptSystemMember` subclasses) linked via `gloss:hasMember`, an optional `completeness` (`complete` / `partial`), and an optional multilingual `criterion`.
 
 - Members (`gloss:PartitiveMember`, `gloss:GenericMember`) carry the `ref`, an ISO 704 `presence` (`required` / `optional`), a `count` (`exactly_one`, `compulsory_at_least_one`, `multiple`), and `isDelimiting`. The combination presence=`optional` with count=`compulsory_at_least_one` is vacuous and rejected by shape.
 
@@ -142,6 +142,10 @@ Non-verbal content (images, tables, formulas) exists at two levels sharing the `
 
 Each register carries a self-describing `gloss:DatasetRegister` (identifier, URN, reference, year, status, ordering method, language order, owner, source repository, logo, supersedes link) and a hierarchical `gloss:Section` tree (`gloss:hasChildSection` is transitive; membership is its transitive closure).
 
+### 5.9 Recognized entities (re module)
+
+The `re` module (concept-model v3.3.0) adds the second item class beside concepts: `gloss:RecognizedEntity` — a role holder or attested organization recognized by a register's own published procedure configuration (`rdfs:subClassOf gloss:Organization`; aligned with `foaf:Organization` / `prov:Organization` through the superclass, `rov:RegisteredOrganization`-aligned) — and `gloss:Attestation`, a verifiable-credential attestation recorded verbatim (credential, proof suite, temporal validity, status-list pointer, provenance, recording time). The module's ontology IRI is `https://www.glossarist.org/ontologies/glossarist/re`; its SHACL slice (`gloss:RecognizedEntityShape`, `gloss:AttestationShape`) is served at `/ontologies/re-shacl`. Verification is a read model: the register records attestations verbatim and resolves the issuer's status list at verify time.
+
 ## 6. Serializations
 
 JSON-LD (canonical context), Turtle, and TBX (ISO 30042) round-trip are lossless projections of the same model. The JSON-LD context types `gloss:caption`, `gloss:altText`, and `gloss:description` as `xsd:string`, and `gloss:criterion` / `gloss:characteristic` as language containers.
@@ -154,9 +158,9 @@ The RDF language tags (JSON-LD `@language`, Turtle `@eng` / `@fra`) and the data
 
 The shapes graph is GENERATED from the ontology and the declarative constraint model (ontologies/shapes/shacl-model.yml in glossarist/concept-model); it MUST NOT be hand-edited. Current content:
 
-- 46 `sh:NodeShape` declarations covering all 41 GLOSS classes, plus non-GLOSS targets (`foaf:Image`) and subject-of targets;
+- 59 `sh:NodeShape` declarations covering all 54 GLOSS classes, plus non-GLOSS targets (`foaf:Image`) and subject-of targets;
 
-- 199 property shapes derived from OWL domains/ranges plus declared cardinalities, value schemes, and enumerations;
+- 281 property shapes derived from OWL domains/ranges plus declared cardinalities, value schemes, and enumerations;
 
 - 4 SPARQL constraints: lineage-only `gloss:sourcedFrom`; the vacuous presence/count combination rejection; external-concept definition coherence (`sh:Warning`); partitive-relation ownership cross-reference (`sh:Warning`);
 
@@ -168,7 +172,8 @@ Every OWL property whose `rdfs:domain` includes a shaped class appears as a prop
 |----|----|
 | Source (SSOT) | concept-model `ontologies/shapes/glossarist.shacl.ttl` |
 | Publishing artifact (canonical Turtle) | `dist/gloss-shacl.ttl` + sha256, refreshed by `exe/package-shacl` |
-| Serving location (planned) | https://vocab.oimlsmart.org/ontologies/gloss-shacl |
+| Recognized-entity slice | `dist/re-shacl.ttl`, refreshed by `exe/package-re-shacl` |
+| Serving locations | https://vocab.oimlsmart.org/ontologies/gloss-shacl · https://vocab.oimlsmart.org/ontologies/re-shacl |
 | Namespace | `https://www.glossarist.org/ontologies/` |
 
 Artifact publication
