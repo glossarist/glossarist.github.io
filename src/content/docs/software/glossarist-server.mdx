@@ -32,6 +32,7 @@ vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
 | Ontology & shapes | `/ontologies/gloss` · `/ontologies/re` | Bundled GLOSS and recognized-entity (`re`) OWL ontologies + SHACL validation shapes (`/ontologies/gloss-shacl`, `/ontologies/re-shacl`) |
 | API stability | `/changelog` | Public API changelog and `/v1` additive-change stability policy |
 | OAuth discovery | `/.well-known/oauth-protected-resource/mcp` | RFC 9728 OAuth Protected Resource Metadata for `/mcp` — authorization server = configured `OIDC_ISSUER` (404 `oauth_not_configured` when unset) |
+| Product webhooks | `/admin/events` · outbox | Signed (`X-Glossarist-Signature: t=…,v1=…`, ±300 s replay window) deliveries of `proposal.state-changed`, `register.build-published`, and `catalog.updated` from a D1 outbox with 24 h exponential-backoff retries |
 | Operations | `/hooks/cloudflare-issues` | Cloudflare Notifications webhook receiver (secret-checked, 15-minute body-hash replay window) |
 
 Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON),
