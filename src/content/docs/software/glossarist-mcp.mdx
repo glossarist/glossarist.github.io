@@ -23,6 +23,8 @@ description: Model Context Protocol server exposing authoritative Glossarist ter
 | `resolve_entity` | — | Yes | Resolves a recognized organization/control-body entity and its attestation status |
 | `ask_register` | — | Yes | Answers a natural-language question strictly from retrieved register entries with citations |
 
+All nine tools are **read-only**. Write-capable tools are governed by `WriteGuard` — an explicit required-role check per tool and an audit row for every allowed or denied decision; no write tool ships until it is guard-wired.
+
 ## Use Locally Over `stdio`
 
 Point `glossarist-mcp` at any `dist/data` directory produced by [Concept Browser](/docs/software/concept-browser):
