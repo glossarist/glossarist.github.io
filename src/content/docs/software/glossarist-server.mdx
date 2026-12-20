@@ -24,7 +24,7 @@ vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
 | Interactive API docs | `/docs` | Zero-CDN API explorer generated live from `/openapi.json` |
 | FAIR identifiers | `/id/{register}/concept/{uuid}` | Dereferenceable IRIs, content-negotiated (303) |
 | REST API | `/v1/*` | Registers, editions, concepts, relations, lineage, citations, exports |
-| Ask | `/v1/ask` | Natural-language answers grounded in register entries, with citations |
+| Ask | `/v1/ask` | Natural-language answers grounded in register entries, with citations — one-hop concept-graph expansion (typed relations, edition lineage, hyperedges) with `?graph=off` as the flat-RAG control |
 | SPARQL | `/sparql` | Read-only SPARQL 1.1 over the whole corpus, named graphs per register |
 | Agents | `/mcp` · `/llms.txt` | [Glossarist MCP](/docs/software/glossarist-mcp) over Streamable HTTP + AI discovery indexes |
 | Trust | `/v1/keys` · `/conformance` | Verifiable entry/entity credentials (with issuer status-list resolution), self-checked conformance classes |
