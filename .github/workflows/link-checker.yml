@@ -1,46 +1,35 @@
 name: Link Checker
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-  workflow_dispatch:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
 
 permissions:
   contents: read
   pull-requests: write
+  actions: read
 
 jobs:
   link_checker:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Checkout concept-model
-        uses: actions/checkout@v7
+      - name: Download site artifact
+        uses: actions/download-artifact@v8
         with:
-          repository: glossarist/concept-model
-          path: concept-model
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
+          name: site-dist
+          path: dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Restore lychee cache
         uses: actions/cache@v6
         with:
           path: .lycheecache
-          key: cache-lychee-${{ github.sha }}
+          key: cache-lychee-${{ github.event.workflow_run.head_sha }}
           restore-keys: cache-lychee-
 
       - name: Check if site was built
@@ -49,7 +38,7 @@ jobs:
             echo "Error: dist directory not created"
             exit 1
           fi
-          echo "Site built successfully"
+          echo "Site artifact downloaded"
           ls -la dist/
 
       - name: Link Checker
@@ -74,7 +63,7 @@ jobs:
           retention-days: 30
 
       - name: Comment PR with results
-        if: failure() && github.event_name == 'pull_request'
+        if: failure() && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0] != null
         uses: actions/github-script@v9
         with:
           script: |
@@ -87,7 +76,7 @@ jobs:
             }
 
             github.rest.issues.createComment({
-              issue_number: context.issue.number,
+              issue_number: ${{ github.event.workflow_run.pull_requests[0].number }},
               owner: context.repo.owner,
               repo: context.repo.repo,
               body: comment
