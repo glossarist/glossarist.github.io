@@ -18,6 +18,7 @@ export default tseslint.config(
       '.astro/**',
       'node_modules/**',
       'public/**',
+      'concept-model/**',
       'src/components/HomePage.vue.bak',
     ],
   },
