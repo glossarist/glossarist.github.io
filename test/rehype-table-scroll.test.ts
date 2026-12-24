@@ -1,8 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import rehypeTableScroll from '../scripts/rehype-table-scroll.mjs'
 
-function treeWith(children: unknown[]) {
-  return { type: 'root', children } as any
+type HastNode = {
+  type: string
+  tagName?: string
+  properties?: { className?: string[]; [key: string]: unknown }
+  children?: HastNode[]
+}
+
+function treeWith(children: HastNode[]): HastNode {
+  return { type: 'root', children }
 }
 
 const table = {

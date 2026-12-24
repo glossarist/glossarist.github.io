@@ -5,14 +5,14 @@ import { translations, LOCALES, type Locale } from '../src/i18n/translations'
 describe('i18n translations', () => {
   it('every locale defines every key', () => {
     const reference = Object.keys(translations.eng).sort()
-    for (const code of LOCALES.map(l => l.code)) {
+    for (const code of LOCALES.map((l) => l.code)) {
       const keys = Object.keys(translations[code]).sort()
       expect(keys, `locale ${code} is missing keys`).toEqual(reference)
     }
   })
 
   it('translation values are non-empty strings', () => {
-    for (const code of LOCALES.map(l => l.code)) {
+    for (const code of LOCALES.map((l) => l.code)) {
       for (const [key, value] of Object.entries(translations[code])) {
         expect(typeof value, `${code}.${key} must be string`).toBe('string')
         expect(value.length, `${code}.${key} must be non-empty`).toBeGreaterThan(0)
@@ -30,12 +30,12 @@ describe('i18n translations', () => {
 
   it('LOCALES has exactly 4 entries', () => {
     expect(LOCALES.length).toBe(4)
-    const codes = LOCALES.map(l => l.code)
+    const codes = LOCALES.map((l) => l.code)
     expect(codes).toEqual(['eng', 'fra', 'zho-Hans', 'zho-Hant'])
   })
 
   it('every LOCALE has a unique native label', () => {
-    const natives = LOCALES.map(l => l.nativeLabel)
+    const natives = LOCALES.map((l) => l.nativeLabel)
     expect(new Set(natives).size).toBe(natives.length)
   })
 })

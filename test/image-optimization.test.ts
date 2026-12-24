@@ -35,7 +35,7 @@ describe('Image optimization invariants (TODO 14)', () => {
 
     for (const page of pages) {
       const html = readFileSync(page, 'utf-8')
-      const imgSrcs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map(m => m[1])
+      const imgSrcs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1])
       for (const src of imgSrcs) {
         if (checked.has(src)) continue
         checked.add(src)
@@ -63,8 +63,8 @@ describe('Image optimization invariants (TODO 14)', () => {
     // Report mode: log missing dimensions but don't fail.
     // TODO: tighten once images are properly sized.
     const html = readBuilt('dist/index.html')
-    const imgs = [...html.matchAll(/<img[^>]+>/g)].map(m => m[0])
-    const rasterImgs = imgs.filter(img => !img.includes('.svg'))
+    const imgs = [...html.matchAll(/<img[^>]+>/g)].map((m) => m[0])
+    const rasterImgs = imgs.filter((img) => !img.includes('.svg'))
     for (const img of rasterImgs) {
       if (img.includes('logo') || img.includes('favicon')) continue
       if (!img.match(/\swidth\s*=/) || !img.match(/\sheight\s*=/)) {

@@ -1,4 +1,3 @@
-/* global console */
 // Emits the spoke repository via the newsmlg2 library API.
 // Source posts are MDX, while newsmlg2's loadMarkdownPosts only reads
 // YYYY-MM-DD-*.md / .adoc, so we materialize stripped .md copies in a

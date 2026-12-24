@@ -46,7 +46,10 @@ describe('no fragile relative imports (TODO.refactor/05)', () => {
     for (const rel of files) {
       allOffenders.push(...checkFile(rel))
     }
-    expect(allOffenders, `relative imports that should use aliases (@components/@layouts/@data/@/):\n${allOffenders.join('\n')}`).toEqual([])
+    expect(
+      allOffenders,
+      `relative imports that should use aliases (@components/@layouts/@data/@/):\n${allOffenders.join('\n')}`,
+    ).toEqual([])
   })
 
   it('configured aliases cover the directories src/ uses', () => {

@@ -6,10 +6,24 @@ vi.mock('../../src/data/useOntologyData', () => ({
   useOntologyData: () => ({
     schema: ref({
       ontology: { iri: 'g', label: 'Glossarist' },
-      classes: { 'gloss:Concept': { compact: 'gloss:Concept', label: 'Concept', comment: '', subClassOf: null, children: [] } },
+      classes: {
+        'gloss:Concept': {
+          compact: 'gloss:Concept',
+          label: 'Concept',
+          comment: '',
+          subClassOf: null,
+          children: [],
+        },
+      },
       properties: {},
       shapes: {},
-      stats: { classCount: 1, objectPropertyCount: 0, datatypePropertyCount: 0, shapeCount: 0, annotationPropertyCount: 0 },
+      stats: {
+        classCount: 1,
+        objectPropertyCount: 0,
+        datatypePropertyCount: 0,
+        shapeCount: 0,
+        annotationPropertyCount: 0,
+      },
     }),
     taxonomies: ref({}),
     loaded: ref(true),

@@ -36,7 +36,7 @@ function detectInitialLocale(): Locale {
 }
 
 function isLocale(value: string): value is Locale {
-  return LOCALES.some(l => l.code === value)
+  return LOCALES.some((l) => l.code === value)
 }
 
 const current = ref<Locale>(detectInitialLocale())
@@ -60,9 +60,13 @@ export function useI18n() {
 /** Map our internal locale codes to BCP 47 / HTML lang attribute values. */
 export function toBcp47(locale: Locale): string {
   switch (locale) {
-    case 'eng': return 'en'
-    case 'fra': return 'fr'
-    case 'zho-Hans': return 'zh-Hans'
-    case 'zho-Hant': return 'zh-Hant'
+    case 'eng':
+      return 'en'
+    case 'fra':
+      return 'fr'
+    case 'zho-Hans':
+      return 'zh-Hans'
+    case 'zho-Hant':
+      return 'zh-Hant'
   }
 }

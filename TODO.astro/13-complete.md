@@ -36,25 +36,25 @@ TODO.astro/00 through TODO.astro/12 is implemented and verified.
 
 ### Test coverage (212 tests in 17 files, all passing)
 
-| File | Tests | What it covers |
-|---|---|---|
-| `format.test.ts` | 12 | Date/author formatters |
-| `projects.test.ts` | 14 | Software project metadata |
-| `standards.test.ts` | 9 | ISO/W3C standards list |
-| `useOntologyData.test.ts` | 4 | Vue composable (mocked fetch) |
-| `scripts.test.ts` | 13 | Build pipeline integration |
-| `rehype-admonitions.test.ts` | 10 | Admonition AST transformation |
-| `components/HomePage.smoke.test.ts` | 3 | Mount without crash |
-| `components/OntologyBrowser.smoke.test.ts` | 2 | Mount with stub schema |
-| `components/SchemaReference.smoke.test.ts` | 2 | Mount with stub schema |
-| `components/YamlSchemas.smoke.test.ts` | 2 | Mount with stub schema |
-| `components/RelationshipTypes.test.ts` | 3 | Mount with mocked taxonomy |
-| `astro-components.test.ts` | 10 | ModelLanding + LogoMerge + ReleaseDownloader |
-| `nav-highlighting.test.ts` | 22 | Active state for every section |
-| `layouts.test.ts` | 22 | BaseLayout/DocLayout/BlogLayout structure |
-| `sidebar-outline.test.ts` | 15 | Section detection + heading filter |
-| `pages.test.ts` | 29 | All routes + URL dot preservation + broken-link gate |
-| `theme-search.test.ts` | 33 | Theme toggle + search UI + Shiki dual theme |
+| File                                       | Tests | What it covers                                       |
+| ------------------------------------------ | ----- | ---------------------------------------------------- |
+| `format.test.ts`                           | 12    | Date/author formatters                               |
+| `projects.test.ts`                         | 14    | Software project metadata                            |
+| `standards.test.ts`                        | 9     | ISO/W3C standards list                               |
+| `useOntologyData.test.ts`                  | 4     | Vue composable (mocked fetch)                        |
+| `scripts.test.ts`                          | 13    | Build pipeline integration                           |
+| `rehype-admonitions.test.ts`               | 10    | Admonition AST transformation                        |
+| `components/HomePage.smoke.test.ts`        | 3     | Mount without crash                                  |
+| `components/OntologyBrowser.smoke.test.ts` | 2     | Mount with stub schema                               |
+| `components/SchemaReference.smoke.test.ts` | 2     | Mount with stub schema                               |
+| `components/YamlSchemas.smoke.test.ts`     | 2     | Mount with stub schema                               |
+| `components/RelationshipTypes.test.ts`     | 3     | Mount with mocked taxonomy                           |
+| `astro-components.test.ts`                 | 10    | ModelLanding + LogoMerge + ReleaseDownloader         |
+| `nav-highlighting.test.ts`                 | 22    | Active state for every section                       |
+| `layouts.test.ts`                          | 22    | BaseLayout/DocLayout/BlogLayout structure            |
+| `sidebar-outline.test.ts`                  | 15    | Section detection + heading filter                   |
+| `pages.test.ts`                            | 29    | All routes + URL dot preservation + broken-link gate |
+| `theme-search.test.ts`                     | 33    | Theme toggle + search UI + Shiki dual theme          |
 
 ### Acceptance gate (all green)
 

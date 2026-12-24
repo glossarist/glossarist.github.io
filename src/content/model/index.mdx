@@ -3,7 +3,6 @@ title: Concept Model
 description: The Glossarist concept model — a self-contained, technology-neutral information model for structured terminology management
 ---
 
-
 # The Glossarist Concept Model
 
 A self-contained information model for terminology management, aligned with ISO 10241-1, 704, 30042, 12620, and 25964 — designed to handle everything from simple glossaries to complex multilingual concept systems, with interoperability across multiple technology ecosystems.
@@ -16,7 +15,7 @@ Every Glossarist concept is a **ManagedConcept** — a language-independent enti
 
 ![Concept-Term interaction cycle](/images/model/concept-term-cycle.png)
 
-The model separates *what a concept is* (its identity, lifecycle, relationships) from *how it is expressed* (terms, abbreviations, symbols in different languages). This separation lets you maintain concept-level relationships (broader, narrower, equivalent) independently of language-specific terminology.
+The model separates _what a concept is_ (its identity, lifecycle, relationships) from _how it is expressed_ (terms, abbreviations, symbols in different languages). This separation lets you maintain concept-level relationships (broader, narrower, equivalent) independently of language-specific terminology.
 
 ## Authoring concepts in YAML
 
@@ -24,37 +23,37 @@ Concepts are authored in structured YAML files. The V3 schema consolidates all l
 
 ```yaml
 # concepts/3.1.1.1.yaml
-termid: "3.1.1.1"
-termid_uuid: "a1b2c3d4-..."
+termid: '3.1.1.1'
+termid_uuid: 'a1b2c3d4-...'
 status: valid
 tags: [geometry, foundational]
 
 eng:
   terms:
     - type: expression
-      designation: "entity"
+      designation: 'entity'
       normative_status: preferred
   definition:
-    - content: "A concrete or abstract thing that exists, has existed, or can exist"
+    - content: 'A concrete or abstract thing that exists, has existed, or can exist'
       examples:
-        - content: "A bank account, a transaction, a customer"
+        - content: 'A bank account, a transaction, a customer'
       notes:
-        - content: "Includes objects, concepts, and relationships"
+        - content: 'Includes objects, concepts, and relationships'
   sources:
     - type: authoritative
-      origin: "ISO 19107:2003, 4.5"
+      origin: 'ISO 19107:2003, 4.5'
       status: identical
 
 fra:
   terms:
     - type: expression
-      designation: "entité"
+      designation: 'entité'
       normative_status: preferred
   definition:
-    - content: "chose concrète ou abstraite qui existe, a existé ou peut exister"
+    - content: 'chose concrète ou abstraite qui existe, a existé ou peut exister'
   sources:
     - type: authoritative
-      origin: "ISO 19107:2003, 4.5"
+      origin: 'ISO 19107:2003, 4.5'
       status: identical
 ```
 
@@ -64,46 +63,46 @@ See the [YAML Schema Reference](/reference/schema-browser) for complete field do
 
 Recent additive v3 releases extend the concept model with **dataset-aware structure**, **non-verbal entities**, and **per-file n-ary hyperedges** — without renaming any existing URI:
 
-| Addition | What it adds |
-|---|---|
-| **[Hyperedges](/model/hyperedges)** | Per-file n-ary decompositions (`relations/<id>/<slug>.yaml`) for [Partitive](/model/partitive-relations), [Generic](/model/generic-relations), and [Sequential](/model/sequential-relations) concept systems (ISO 704:2022 §5.5.4–5.5.5) |
-| **[Dataset register & sections](/model/datasets)** | Self-describing datasets with hierarchical sections, transitive membership, and ordering method (systematic / mixed / alphabetical) |
-| **[Non-verbal entities](/model/non-verbal)** | Dataset-level `Figure`, `Table`, `Formula` with localized captions, alt text, image variants, and subfigures |
-| **[Recognized entities](/model/recognized-entities)** | The `re` module: `RecognizedEntity` and `Attestation` for role holders carrying verifiable-credential attestations (v3.3.0) |
-| **[Designation relationships](/model/designations#designation-relationships)** | First-class `DesignationRelationship` class for designation-level links (e.g. `abbreviated_form_for`) |
-| **Scoped examples** | `examples` on `DetailedDefinition` for VIM 1993-style nested examples (MECE with concept-level `examples`) |
-| **Annotations** | Editorial `annotations` field on `LocalizedConcept`, distinct from notes |
-| **Inline mentions** | `ConceptSource#id` enables cite mentions in running text; fig mentions for figures (see [Sources](/model/sources#inline-citations)) |
-| **Tags** | Free-form `tags` array on concepts for grouping and filtering (distinct from terminological `domains`) |
-| **54 relationship types** | MECE SKOS taxonomy covering ISO 10241-1, ISO 19135, ISO 25964, SKOS, ISO 12620, and TBX |
-| **Canonical prefixes** | `ontologies/prefixes.ttl` is the single source of truth for prefix bindings (`skosxl:` is canonical) |
-| **16 core SKOS taxonomies** | Including `ordering-method` and `concept-reference-type` (23 taxonomy files total with units/reference) |
+| Addition                                                                       | What it adds                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[Hyperedges](/model/hyperedges)**                                            | Per-file n-ary decompositions (`relations/<id>/<slug>.yaml`) for [Partitive](/model/partitive-relations), [Generic](/model/generic-relations), and [Sequential](/model/sequential-relations) concept systems (ISO 704:2022 §5.5.4–5.5.5) |
+| **[Dataset register & sections](/model/datasets)**                             | Self-describing datasets with hierarchical sections, transitive membership, and ordering method (systematic / mixed / alphabetical)                                                                                                      |
+| **[Non-verbal entities](/model/non-verbal)**                                   | Dataset-level `Figure`, `Table`, `Formula` with localized captions, alt text, image variants, and subfigures                                                                                                                             |
+| **[Recognized entities](/model/recognized-entities)**                          | The `re` module: `RecognizedEntity` and `Attestation` for role holders carrying verifiable-credential attestations (v3.3.0)                                                                                                              |
+| **[Designation relationships](/model/designations#designation-relationships)** | First-class `DesignationRelationship` class for designation-level links (e.g. `abbreviated_form_for`)                                                                                                                                    |
+| **Scoped examples**                                                            | `examples` on `DetailedDefinition` for VIM 1993-style nested examples (MECE with concept-level `examples`)                                                                                                                               |
+| **Annotations**                                                                | Editorial `annotations` field on `LocalizedConcept`, distinct from notes                                                                                                                                                                 |
+| **Inline mentions**                                                            | `ConceptSource#id` enables cite mentions in running text; fig mentions for figures (see [Sources](/model/sources#inline-citations))                                                                                                      |
+| **Tags**                                                                       | Free-form `tags` array on concepts for grouping and filtering (distinct from terminological `domains`)                                                                                                                                   |
+| **54 relationship types**                                                      | MECE SKOS taxonomy covering ISO 10241-1, ISO 19135, ISO 25964, SKOS, ISO 12620, and TBX                                                                                                                                                  |
+| **Canonical prefixes**                                                         | `ontologies/prefixes.ttl` is the single source of truth for prefix bindings (`skosxl:` is canonical)                                                                                                                                     |
+| **16 core SKOS taxonomies**                                                    | Including `ordering-method` and `concept-reference-type` (23 taxonomy files total with units/reference)                                                                                                                                  |
 
 ## Standards alignment
 
 Every entity in the Glossarist model maps to established international standards:
 
-| Standard | Role in Glossarist |
-|----------|-------------------|
-| **ISO 10241-1** | Terminology entries in standardized vocabularies — concept structure, designations, sources |
-| **ISO 704** | Principles and methods — concept systems, definitions, term formation rules |
-| **ISO 30042 / TBX** | Terminology markup framework — data exchange format |
-| **ISO 12620** | Data category registry — term type classifications |
-| **ISO 25964** | Thesauri — hierarchical and mapping relationships (BTG/NTG, BTP/NTP, BTI/NTI) |
-| **OWL 2 / SHACL** | Formal model definition — the concept model is expressed as an OWL ontology with SHACL shapes for validation and Semantic Web interoperability |
-| **SKOS / SKOS-XL** | Knowledge organization — concept schemes and reified labels for linked data mapping |
+| Standard            | Role in Glossarist                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ISO 10241-1**     | Terminology entries in standardized vocabularies — concept structure, designations, sources                                                    |
+| **ISO 704**         | Principles and methods — concept systems, definitions, term formation rules                                                                    |
+| **ISO 30042 / TBX** | Terminology markup framework — data exchange format                                                                                            |
+| **ISO 12620**       | Data category registry — term type classifications                                                                                             |
+| **ISO 25964**       | Thesauri — hierarchical and mapping relationships (BTG/NTG, BTP/NTP, BTI/NTI)                                                                  |
+| **OWL 2 / SHACL**   | Formal model definition — the concept model is expressed as an OWL ontology with SHACL shapes for validation and Semantic Web interoperability |
+| **SKOS / SKOS-XL**  | Knowledge organization — concept schemes and reified labels for linked data mapping                                                            |
 
 ## Processing with code
 
 ### JavaScript (glossarist-js)
 
 ```js
-import { loadGcr, readConcepts } from 'glossarist';
+import { loadGcr, readConcepts } from 'glossarist'
 
-const concepts = readConcepts('./geolexica-v2/');
-concepts.forEach(c => {
-  console.log(c.id, c.primaryDesignation('eng'));
-});
+const concepts = readConcepts('./geolexica-v2/')
+concepts.forEach((c) => {
+  console.log(c.id, c.primaryDesignation('eng'))
+})
 ```
 
 ### Ruby (glossarist-ruby)

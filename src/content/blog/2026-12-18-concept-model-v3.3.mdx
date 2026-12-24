@@ -1,6 +1,6 @@
 ---
-title: "Concept model v3.3.0: recognized entities and one member link"
-description: "Glossarist concept-model v3.3.0 adds the recognized-entity (re) module — gloss:RecognizedEntity and gloss:Attestation with 16 properties — unifies relation members under gloss:hasMember, and publishes the ontology as four modules with generated SHACL shapes."
+title: 'Concept model v3.3.0: recognized entities and one member link'
+description: 'Glossarist concept-model v3.3.0 adds the recognized-entity (re) module — gloss:RecognizedEntity and gloss:Attestation with 16 properties — unifies relation members under gloss:hasMember, and publishes the ontology as four modules with generated SHACL shapes.'
 authors:
   - Ribose
 date: 2026-12-18
@@ -21,10 +21,10 @@ role holders and attested organizations that carry verifiable credentials.
 v3.3.0 models them in the `re` module (`ontologies/re.ttl`), whose ontology IRI
 is `https://www.glossarist.org/ontologies/glossarist/re`.
 
-| Class | Description |
-|---|---|
-| `gloss:RecognizedEntity` | A role holder or attested organization recognized by a register's own published procedure configuration. `rdfs:subClassOf gloss:Organization`. |
-| `gloss:Attestation` | A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim: the signed credential plus the envelope fields (proof suite, temporal validity, status list pointer, provenance, recording time). |
+| Class                    | Description                                                                                                                                                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gloss:RecognizedEntity` | A role holder or attested organization recognized by a register's own published procedure configuration. `rdfs:subClassOf gloss:Organization`.                                                                                               |
+| `gloss:Attestation`      | A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim: the signed credential plus the envelope fields (proof suite, temporal validity, status list pointer, provenance, recording time). |
 
 `foaf:Organization` and `prov:Organization` stay external — they are aligned
 through the `gloss:Organization` superclass, never restated or imported — and
@@ -32,10 +32,10 @@ the class is `rov:RegisteredOrganization`-aligned.
 
 The module defines 16 properties:
 
-| Group | Properties |
-|---|---|
-| Entity | `entityName`, `entityType`, `entityIdentifier`, `entityCountry`, `entityStatus`, `entityValidFrom`, `entityValidTo`, `recognizedRole`, `hasAttestation` |
-| Attestation | `attestationCredential`, `proofSuite`, `attestationValidFrom`, `attestationValidTo`, `statusList`, `attestationSource`, `recordedAt` |
+| Group       | Properties                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entity      | `entityName`, `entityType`, `entityIdentifier`, `entityCountry`, `entityStatus`, `entityValidFrom`, `entityValidTo`, `recognizedRole`, `hasAttestation` |
+| Attestation | `attestationCredential`, `proofSuite`, `attestationValidFrom`, `attestationValidTo`, `statusList`, `attestationSource`, `recordedAt`                    |
 
 **Verification is a read model.** The register records attestations verbatim
 and verifies them at read time; it never vouches for a third-party credential.

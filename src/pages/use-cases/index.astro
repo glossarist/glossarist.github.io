@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content'
 import BaseLayout from '@layouts/BaseLayout.astro'
 
 const indexEntry = await getEntry('useCases', 'index')
-const { Content, headings } = indexEntry ? await render(indexEntry) : { Content: null, headings: [] }
+const { Content } = indexEntry ? await render(indexEntry) : { Content: null }
 
 const cases = (await getCollection('useCases'))
   .filter(c => c.id !== 'index')

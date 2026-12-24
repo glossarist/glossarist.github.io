@@ -47,20 +47,17 @@ export interface ConceptRef {
 
 export type NormativeStatus = 'preferred' | 'admitted' | 'deprecated'
 
-export type PartitivePresence = typeof PARTITIVE_PRESENCE_VALUES[number]
+export type PartitivePresence = (typeof PARTITIVE_PRESENCE_VALUES)[number]
 
-export type PartitiveCount = typeof PARTITIVE_COUNT_VALUES[number]
+export type PartitiveCount = (typeof PARTITIVE_COUNT_VALUES)[number]
 
-export type HyperedgeWireType =
-  | 'partitive_relation'
-  | 'generic_relation'
-  | 'sequential_relation'
+export type HyperedgeWireType = 'partitive_relation' | 'generic_relation' | 'sequential_relation'
 
-export type Completeness = typeof COMPLETENESS_VALUES[number]
+export type Completeness = (typeof COMPLETENESS_VALUES)[number]
 
-export type DetailedDefinitionType = typeof DEFINITION_TYPE.VALUES[number]
+export type DetailedDefinitionType = (typeof DEFINITION_TYPE.VALUES)[number]
 
-export type DesignationRelationshipType = typeof DESIGNATION_RELATIONSHIP_TYPES[number]
+export type DesignationRelationshipType = (typeof DESIGNATION_RELATIONSHIP_TYPES)[number]
 
 // ─────────────────────────────────────────────────────────────────────
 // Sources + dates
@@ -76,13 +73,13 @@ export interface ConceptSourceOrigin {
 }
 
 export interface ConceptSourceYaml {
-  type?: string  // authoritative | lineage | original | modification | ...
+  type?: string // authoritative | lineage | original | modification | ...
   origin?: string | ConceptSourceOrigin
   date?: string
 }
 
 export interface DateEventYaml {
-  type: string  // accepted | deprecated | superseded | last-reviewed | ...
+  type: string // accepted | deprecated | superseded | last-reviewed | ...
   date: string
   source?: string
 }
@@ -98,12 +95,12 @@ export interface DesignationGrammarYaml {
 }
 
 export interface DesignationYaml {
-  type?: string  // expression | abbreviation | symbol | appellation | ...
+  type?: string // expression | abbreviation | symbol | appellation | ...
   designation?: string
   normative_status?: NormativeStatus
-  term_type?: string  // ISO 12620 §A.2.1 enumeration (see Term Types page)
+  term_type?: string // ISO 12620 §A.2.1 enumeration (see Term Types page)
   grammar?: DesignationGrammarYaml
-  geographical_area?: string  // ISO 3166 country code
+  geographical_area?: string // ISO 3166 country code
   pronunciation?: string
   dates?: DateEventYaml[]
   notes?: string[]
@@ -113,12 +110,7 @@ export interface DesignationYaml {
 // Definition + supplementary information (ISO 704:2022 §6)
 // ─────────────────────────────────────────────────────────────────────
 
-export type SupplementaryInfoKind =
-  | 'context'
-  | 'encyclopaedic'
-  | 'explanation'
-  | 'note'
-  | 'other'
+export type SupplementaryInfoKind = 'context' | 'encyclopaedic' | 'explanation' | 'note' | 'other'
 
 export interface DetailedDefinitionYaml {
   type?: DetailedDefinitionType
@@ -136,7 +128,7 @@ export interface NoteYaml {
 export interface ExampleYaml {
   kind?: 'context' | 'example'
   content: string
-  non_verbal?: string  // path to a figure
+  non_verbal?: string // path to a figure
   sources?: ConceptSourceYaml[]
 }
 
@@ -145,9 +137,9 @@ export interface ExampleYaml {
 // ─────────────────────────────────────────────────────────────────────
 
 export interface LocalizedConceptYaml {
-  language?: string  // ISO 639-3
-  script?: string    // ISO 15924
-  system?: string    // ISO 24229
+  language?: string // ISO 639-3
+  script?: string // ISO 15924
+  system?: string // ISO 24229
   terms?: DesignationYaml[]
   definition?: DetailedDefinitionYaml[]
   notes?: NoteYaml[]
@@ -165,10 +157,10 @@ export interface LocalizedConceptYaml {
 // ─────────────────────────────────────────────────────────────────────
 
 export interface RelatedYaml {
-  type: string  // validated against RELATED_TYPE_ENUM in playground
+  type: string // validated against RELATED_TYPE_ENUM in playground
   ref?: ConceptRef
   content?: string
-  target?: string  // designation-level relationships use target (text), not ref
+  target?: string // designation-level relationships use target (text), not ref
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -215,7 +207,7 @@ export interface ManagedConceptDatesYaml {
 export interface ManagedConceptYaml {
   termid?: string
   identifier?: string
-  status?: string  // valid | retired | superseded | external | ...
+  status?: string // valid | retired | superseded | external | ...
   uri?: string
   /**
    * Per-language data, keyed by ISO 639-3 code. The canonical form.
@@ -254,7 +246,7 @@ export type ConceptYaml = ManagedConceptYaml
  * the const arrays (<2KB total).
  */
 export const RELATED_TYPE_ENUM = RELATIONSHIP_TYPES as readonly string[]
-export type RelatedType = typeof RELATIONSHIP_TYPES[number]
+export type RelatedType = (typeof RELATIONSHIP_TYPES)[number]
 export const RELATED_TYPE_SET: ReadonlySet<string> = new Set(RELATED_TYPE_ENUM)
 
 /**
@@ -262,22 +254,50 @@ export const RELATED_TYPE_SET: ReadonlySet<string> = new Set(RELATED_TYPE_ENUM)
  * A separate SDK enum — these belong to designations, not to concepts.
  */
 export const DESIGNATION_RELATION_ENUM = DESIGNATION_RELATIONSHIP_TYPES as readonly string[]
-export type DesignationRelationType = typeof DESIGNATION_RELATIONSHIP_TYPES[number]
+export type DesignationRelationType = (typeof DESIGNATION_RELATIONSHIP_TYPES)[number]
 
 /**
  * The ISO 12620 §A.2.1 term_type enumeration.
  * Source: see /model/term-types.
  */
 export const TERM_TYPE_ENUM = [
-  'expression', 'symbol', 'abbreviation', 'acronym', 'initialism', 'clipped_term',
-  'full_form', 'short_form', 'transliterated_form', 'transcribed_form', 'truncation', 'variant',
-  'formula', 'equation', 'logical_expression', 'mathematical_expression',
-  'reference_symbol', 'figure_symbol', 'graphic_symbol', 'letter_symbol', 'roman_numeral',
-  'code', 'common_name', 'entry_term', 'internationalism', 'international_scientific_term',
-  'part_number', 'phrase', 'phraseological_unit', 'scientific_name', 'shortcut', 'sku',
-  'standard_text', 'synonym', 'synonymous_phrase',
+  'expression',
+  'symbol',
+  'abbreviation',
+  'acronym',
+  'initialism',
+  'clipped_term',
+  'full_form',
+  'short_form',
+  'transliterated_form',
+  'transcribed_form',
+  'truncation',
+  'variant',
+  'formula',
+  'equation',
+  'logical_expression',
+  'mathematical_expression',
+  'reference_symbol',
+  'figure_symbol',
+  'graphic_symbol',
+  'letter_symbol',
+  'roman_numeral',
+  'code',
+  'common_name',
+  'entry_term',
+  'internationalism',
+  'international_scientific_term',
+  'part_number',
+  'phrase',
+  'phraseological_unit',
+  'scientific_name',
+  'shortcut',
+  'sku',
+  'standard_text',
+  'synonym',
+  'synonymous_phrase',
 ] as const
 
-export type TermType = typeof TERM_TYPE_ENUM[number]
+export type TermType = (typeof TERM_TYPE_ENUM)[number]
 
 export const TERM_TYPE_SET: ReadonlySet<string> = new Set(TERM_TYPE_ENUM)

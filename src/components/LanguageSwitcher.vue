@@ -26,22 +26,40 @@ const open = ref(false)
  */
 const NAV_LABELS: Partial<Record<Locale, Record<string, string>>> = {
   fra: {
-    'Model': 'Modèle', 'Reference': 'Référence', 'Software': 'Logiciel',
-    'Docs': 'Documentation', 'Playground': 'Terrain de jeu',
-    'Use Cases': "Cas d'usage", 'Blog': 'Blog', 'About': 'À propos',
-    "Reader's Guide": 'Guide du lecteur', 'Resources': 'Ressources',
+    Model: 'Modèle',
+    Reference: 'Référence',
+    Software: 'Logiciel',
+    Docs: 'Documentation',
+    Playground: 'Terrain de jeu',
+    'Use Cases': "Cas d'usage",
+    Blog: 'Blog',
+    About: 'À propos',
+    "Reader's Guide": 'Guide du lecteur',
+    Resources: 'Ressources',
   },
   'zho-Hans': {
-    'Model': '概念模型', 'Reference': '参考', 'Software': '软件',
-    'Docs': '文档', 'Playground': '练习场',
-    'Use Cases': '使用案例', 'Blog': '博客', 'About': '关于',
-    "Reader's Guide": '读者指南', 'Resources': '资源',
+    Model: '概念模型',
+    Reference: '参考',
+    Software: '软件',
+    Docs: '文档',
+    Playground: '练习场',
+    'Use Cases': '使用案例',
+    Blog: '博客',
+    About: '关于',
+    "Reader's Guide": '读者指南',
+    Resources: '资源',
   },
   'zho-Hant': {
-    'Model': '概念模型', 'Reference': '參考', 'Software': '軟件',
-    'Docs': '文件', 'Playground': '練習場',
-    'Use Cases': '使用案例', 'Blog': '部落格', 'About': '關於',
-    "Reader's Guide": '讀者指南', 'Resources': '資源',
+    Model: '概念模型',
+    Reference: '參考',
+    Software: '軟件',
+    Docs: '文件',
+    Playground: '練習場',
+    'Use Cases': '使用案例',
+    Blog: '部落格',
+    About: '關於',
+    "Reader's Guide": '讀者指南',
+    Resources: '資源',
   },
 }
 
@@ -51,7 +69,7 @@ function swapNavText(locale: Locale): void {
   if (!map) return
   // Target dropdown parent buttons + plain links by their CSS class
   const navEls = document.querySelectorAll<HTMLElement>('.nav-dropdown-btn, .nav-plain-link')
-  navEls.forEach(el => {
+  navEls.forEach((el) => {
     // Replace the first non-empty text node (before any SVG child)
     for (const child of el.childNodes) {
       if (child.nodeType === Node.TEXT_NODE && child.textContent && child.textContent.trim()) {
@@ -73,7 +91,7 @@ watch(current, (locale: Locale) => {
   swapNavText(locale)
 })
 
-function pick(locale: typeof locales[number]['code']) {
+function pick(locale: (typeof locales)[number]['code']) {
   setLocale(locale)
   open.value = false
 }
@@ -89,9 +107,19 @@ function pick(locale: typeof locales[number]['code']) {
       @click="open = !open"
       @mouseenter="open = true"
     >
-      <span class="lang-flag" aria-hidden="true">{{ locales.find(l => l.code === current)?.flag }}</span>
-      <span class="lang-current">{{ locales.find(l => l.code === current)?.nativeLabel }}</span>
-      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" :class="{ 'lang-chevron-open': open }">
+      <span class="lang-flag" aria-hidden="true">{{
+        locales.find((l) => l.code === current)?.flag
+      }}</span>
+      <span class="lang-current">{{ locales.find((l) => l.code === current)?.nativeLabel }}</span>
+      <svg
+        width="10"
+        height="10"
+        viewBox="0 0 12 12"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        :class="{ 'lang-chevron-open': open }"
+      >
         <path d="M3 4.5L6 7.5L9 4.5" />
       </svg>
     </button>
@@ -134,7 +162,9 @@ function pick(locale: typeof locales[number]['code']) {
   font-size: 0.8125rem;
   color: var(--g-text-2, #495057);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 .lang-btn:hover {
   border-color: var(--g-brand, #0d9488);
@@ -150,12 +180,16 @@ function pick(locale: typeof locales[number]['code']) {
 /* Phones: the header cannot fit the full locale name next to the logo,
    search, theme, and menu controls — the flag alone identifies it. */
 @media (max-width: 639px) {
-  .lang-current { display: none; }
+  .lang-current {
+    display: none;
+  }
 }
 .lang-chevron-open {
   transform: rotate(180deg);
 }
-svg { transition: transform 0.15s; }
+svg {
+  transition: transform 0.15s;
+}
 
 .lang-menu {
   position: absolute;

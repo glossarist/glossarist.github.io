@@ -1,6 +1,6 @@
 ---
 title: Definitions
-description: "ISO 704:2022 §6 definition types — intensional, extensional, partitive, translated. How Glossarist models DetailedDefinition.type. Plus §6.5 deficient definitions (circular, inaccurate, negative) and how validators catch them."
+description: 'ISO 704:2022 §6 definition types — intensional, extensional, partitive, translated. How Glossarist models DetailedDefinition.type. Plus §6.5 deficient definitions (circular, inaccurate, negative) and how validators catch them.'
 ---
 
 # Definitions
@@ -11,12 +11,12 @@ A definition provides the essential characteristics that distinguish a concept f
 
 Glossarist's `DetailedDefinition.type` discriminator:
 
-| `type` | ISO 704 § | When to use |
-|--------|----------|-------------|
-| `intensional` *(default)* | §6.4.3 | Most definitions. State the immediate superordinate concept + delimiting characteristics. |
-| `extensional` | §6.4.5 | Enumerate ALL subordinate concepts under one criterion of subdivision (only when the list is finite, complete, and each subordinate is well-known). |
-| `partitive` | §6.4.5.5 (analogue) | List the parts that constitute the whole — the definitional counterpart of a `PartitiveHyperedge`. |
-| `translated` | Glossarist extension | Definition translated from another language's definition (preserves provenance for multi-language datasets). |
+| `type`                    | ISO 704 §            | When to use                                                                                                                                         |
+| ------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intensional` _(default)_ | §6.4.3               | Most definitions. State the immediate superordinate concept + delimiting characteristics.                                                           |
+| `extensional`             | §6.4.5               | Enumerate ALL subordinate concepts under one criterion of subdivision (only when the list is finite, complete, and each subordinate is well-known). |
+| `partitive`               | §6.4.5.5 (analogue)  | List the parts that constitute the whole — the definitional counterpart of a `PartitiveHyperedge`.                                                  |
+| `translated`              | Glossarist extension | Definition translated from another language's definition (preserves provenance for multi-language datasets).                                        |
 
 When `type` is omitted, the definition is treated as `intensional` — no migration needed for existing data.
 
@@ -38,14 +38,14 @@ definition:
 
 ISO 704 §6.4.3 lays down ten writing rules. The load-bearing ones for Glossarist adopters:
 
-| Rule | What it requires |
-|------|------------------|
-| §6.4.3.1 | State essential characteristics only — no encyclopaedic detail |
-| §6.4.3.2 | Define exactly one concept — no hidden definitions |
-| §6.4.3.3 | Describe the concept, not the words in the designation |
+| Rule     | What it requires                                                                                                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| §6.4.3.1 | State essential characteristics only — no encyclopaedic detail                                                                                                                                             |
+| §6.4.3.2 | Define exactly one concept — no hidden definitions                                                                                                                                                         |
+| §6.4.3.3 | Describe the concept, not the words in the designation                                                                                                                                                     |
 | §6.4.3.4 | Don't include characteristics that belong to the generic superordinate (genus already carries them — see [inheritance principle](/model/generic-relations#inheritance-principle-iso-7042022-55421-note-1)) |
-| §6.4.3.5 | Generic-relation definitions name the genus + delimiting characteristic |
-| §6.4.3.6 | Partitive-relation definitions describe one level only (no recursive "a has part b, b is part of a") |
+| §6.4.3.5 | Generic-relation definitions name the genus + delimiting characteristic                                                                                                                                    |
+| §6.4.3.6 | Partitive-relation definitions describe one level only (no recursive "a has part b, b is part of a")                                                                                                       |
 
 ## Extensional definitions (§6.4.5)
 
@@ -85,12 +85,12 @@ Marks a definition that has been translated from another language's definition r
 ```yaml
 definition:
   - type: translated
-    content: "A measurement result is composed of a measured quantity value and a measurement uncertainty."
+    content: 'A measurement result is composed of a measured quantity value and a measurement uncertainty.'
     sources:
       - type: lineage
         origin:
-          ref: { source: VIM, id: "2.9" }
-        modification: "translated from eng → fra"
+          ref: { source: VIM, id: '2.9' }
+        modification: 'translated from eng → fra'
 ```
 
 ## Deficient definitions to avoid (§6.5)
@@ -117,7 +117,7 @@ A definition that describes what a concept is **not**, rather than what it is. P
 ## YAML authoring
 
 ```yaml
-termid: "112-02-09"
+termid: '112-02-09'
 status: valid
 localizations:
   eng:
@@ -133,7 +133,7 @@ localizations:
         sources:
           - type: authoritative
             origin:
-              ref: { source: VIM, id: "112-02-09" }
+              ref: { source: VIM, id: '112-02-09' }
 ```
 
 Multiple definitions are permitted (e.g. an intensional primary + a partitive supplementary):
@@ -141,9 +141,9 @@ Multiple definitions are permitted (e.g. an intensional primary + a partitive su
 ```yaml
 definition:
   - type: intensional
-    content: "A pointing device comprising…"
+    content: 'A pointing device comprising…'
   - type: partitive
-    content: "Composed of a mouse ball, two rollers, …"
+    content: 'Composed of a mouse ball, two rollers, …'
 ```
 
 ## Validation

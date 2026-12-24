@@ -1,6 +1,7 @@
 # 01 — Hyperedge SVG correctness audit
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
@@ -14,8 +15,9 @@ User flagged (twice): "The diagrams you have some of them are wrongly drawn (the
 **Files**: `public/images/hyperedge-computer-mouse.svg` line 120, `public/images/hyperedge-vehicle.svg` line 142
 
 The wire-format preview shows:
+
 ```yaml
-- ref: { source: EXAMPLE, id: "mechanical-mouse" }
+- ref: { source: EXAMPLE, id: 'mechanical-mouse' }
   characteristic: { eng: detecting movement by rollers }
 ```
 
@@ -40,6 +42,7 @@ Bold 3x-width = is_delimiting (behaves like a delimiting characteristic per ISO 
 **File**: `public/images/hyperedge-partitive.svg`
 
 The fixed version uses three multiplicities:
+
 - measured quantity value — `required · exactly_one`
 - measurement uncertainty — `required · multiple`
 - measurement procedure — `optional · exactly_one`
@@ -47,15 +50,17 @@ The fixed version uses three multiplicities:
 But per VIM, a measurement result has ONE measurement uncertainty (possibly expressed as a set of components, but the concept itself is singular). `count: multiple` is semantically off.
 
 Better mapping per VIM 2.9:
+
 - measured quantity value (VIM 2.10) — required, exactly_one
 - measurement uncertainty (VIM 2.26) — required, exactly_one
 
-Adding a third member to demonstrate MECE breadth: a measurement result MAY also reference a measurement procedure (VIM 2.6), but this is a *reference* not a *part*. Per strict VIM, the rake has 2 members.
+Adding a third member to demonstrate MECE breadth: a measurement result MAY also reference a measurement procedure (VIM 2.6), but this is a _reference_ not a _part_. Per strict VIM, the rake has 2 members.
 
 **Fix options** (pick one):
+
 - A. Strict VIM accuracy: 2 members only (measured quantity value + measurement uncertainty, both `required · exactly_one`). Loses MECE breadth demonstration.
 - B. Keep 3 members but make measurement uncertainty `required · exactly_one` (matching VIM); add a third member with `required · at_least_one` to demonstrate the at_least_one notation. Find a member that legitimately needs `at_least_one` per VIM 2.9.
-- C. Use a different comprehensive concept that legitimately demonstrates 3 distinct multiplicities. e.g. *human body* with parts head (1), limbs (multiple), appendix (optional).
+- C. Use a different comprehensive concept that legitimately demonstrates 3 distinct multiplicities. e.g. _human body_ with parts head (1), limbs (multiple), appendix (optional).
 
 **Recommendation**: Option B — keep VIM measurement result but make the multiplicities accurate. The measurement result reference is well-known; the example preserves continuity.
 

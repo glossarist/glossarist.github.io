@@ -1,11 +1,13 @@
 # 19 — Extract SEO concerns from BaseLayout into a dedicated module
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
 
 `BaseLayout.astro` currently builds:
+
 - Page title + description
 - Canonical URL
 - hreflang alternates
@@ -37,10 +39,10 @@ src/layouts/
 export interface SeoData {
   title: string
   description: string
-  path: string  // Astro.url.pathname
+  path: string // Astro.url.pathname
   siteUrl?: URL
   type?: 'website' | 'article'
-  publishedAt?: string  // ISO date for articles
+  publishedAt?: string // ISO date for articles
   breadcrumbs?: BreadcrumbItem[]
 }
 
@@ -52,8 +54,12 @@ export interface BreadcrumbItem {
 
 ```ts
 // src/layouts/seo/index.ts
-export function buildHeadTags(data: SeoData): HeadTag[] { /* ... */ }
-export function buildJsonLd(data: SeoData): object { /* ... */ }
+export function buildHeadTags(data: SeoData): HeadTag[] {
+  /* ... */
+}
+export function buildJsonLd(data: SeoData): object {
+  /* ... */
+}
 ```
 
 `BaseLayout.astro` becomes:

@@ -20,10 +20,9 @@ export function exists(rel: string): boolean {
   const direct = join(root, rel)
   const asDir = join(root, rel.replace(/\.html$/, '/index.html'))
   const asFile = join(root, rel.replace(/\/index\.html$/, '.html'))
-  return [direct, asDir, asFile].some(p => existsSync(p))
+  return [direct, asDir, asFile].some((p) => existsSync(p))
 }
 
 // Read a built file as raw Buffer (for non-text checks like file existence).
 export { existsSync, readdirSync, readFileSync }
 export { join, root }
-

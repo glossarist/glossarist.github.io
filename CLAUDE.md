@@ -113,12 +113,14 @@ Pagefind index generated at build time in `dist/pagefind/`. Search UI wired into
 ### Images
 
 Static images live in `public/images/`:
+
 - `desktop/` — Screenshots for desktop app docs
 - `model/` — UML diagrams from concept-model repo
 
 ## Build pipeline
 
 `npm run build` chains:
+
 1. `node scripts/generate-ontology-data.mjs` — TTL → JSON taxonomies
 2. `node scripts/generate-ontology-schema.mjs` — Ontology schema JSON
 3. `node scripts/copy-schemas.mjs` — Copy YAML schemas from concept-model
@@ -130,6 +132,7 @@ All scripts are framework-agnostic — they read from `concept-model/` (cloned i
 ## Testing
 
 Vitest with jsdom environment. Tests in `test/`:
+
 - `test/format.test.ts`, `projects.test.ts`, `standards.test.ts` — Data utilities
 - `test/useOntologyData.test.ts` — Vue composable with mocked fetch
 - `test/scripts.test.ts` — Integration tests on build output JSON shapes
@@ -140,6 +143,7 @@ Coverage: `npm run test:coverage`.
 ## Deployment
 
 GitHub Actions workflow (`.github/workflows/build.yml`):
+
 - Triggers on push to `main` branch
 - Checks out this repo + concept-model repo (data source)
 - Node 24, `npm ci && npm run build`

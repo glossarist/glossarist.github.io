@@ -1,6 +1,7 @@
 # TODO 16 — Content Translation Strategy: EXECUTION STATUS
 
 ## Status
+
 ◑ Partially executed — strategy documented, directory structure created, one proof-of-concept stub page created.
 
 ## Strategy chosen: Option A — Per-locale content collections
@@ -14,6 +15,7 @@ src/content/
 ```
 
 Astro `i18n` routing will pick the file based on URL prefix:
+
 - `/model/hyperedges` → English
 - `/fr/model/hyperedges` → French
 - `/zh-CN/model/hyperedges` → Simplified Chinese

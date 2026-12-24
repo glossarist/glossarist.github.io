@@ -1,6 +1,7 @@
 # 23 — Architecture Decision Records (ADRs)
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
@@ -39,18 +40,23 @@ Each ADR follows the [MADR template](https://adr.github.io/madr/) (lightweight, 
 # ADR 0001: Use Astro, not VitePress
 
 ## Status
+
 Accepted (2026-07-15)
 
 ## Context
+
 The site was originally VitePress. Migration drivers:
+
 - Vue 3 island hydration (VitePress doesn't support)
 - Content collections with typed schemas
 - Per-page layout flexibility
 
 ## Decision
+
 Migrate to Astro 7.
 
 ## Consequences
+
 - Pros: ...
 - Cons: ...
 - Risks: ...

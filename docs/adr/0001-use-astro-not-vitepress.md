@@ -21,12 +21,14 @@ Migrate to Astro 7. Original VitePress files removed; git history retains them f
 ## Consequences
 
 **Pros**
+
 - Smaller interactive payloads (islands hydrate selectively)
 - Typed content collections catch frontmatter bugs at build
 - MDX enables inline component embedding (used by InlineModal-style figures)
 - Rich plugin ecosystem (`@astrojs/sitemap`, `@astrojs/rss`, `astro-pagefind`)
 
 **Cons**
+
 - Migration cost (one-time)
 - Astro's static-build model means some patterns require client-side workarounds (e.g. language switching via `localStorage`, not server-side Accept-Language routing)
 

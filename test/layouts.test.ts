@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readBuilt, exists, existsSync, readdirSync, readFileSync, join, root } from "./_helpers"
-
+import { readBuilt } from './_helpers'
 
 function extractTag(html: string, tag: 'head' | 'body' | 'header' | 'footer' | 'main'): string {
   const m = html.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))
@@ -16,7 +15,9 @@ describe('BaseLayout', () => {
 
     it('includes viewport meta tag', () => {
       const head = extractTag(readBuilt('dist/index/index.html'), 'head')
-      expect(head).toMatch(/<meta name="viewport"[^>]*content="width=device-width, initial-scale=1"/)
+      expect(head).toMatch(
+        /<meta name="viewport"[^>]*content="width=device-width, initial-scale=1"/,
+      )
     })
 
     it('includes description meta tag', () => {

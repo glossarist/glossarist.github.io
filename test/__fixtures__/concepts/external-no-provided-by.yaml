@@ -1,6 +1,6 @@
 # Test fixture: ExternalConcept with no provided_by edge (dangling)
 # Used by: ValidatorPlayground tests (external-concept-shape rule)
-termid: "ext-qft"
+termid: 'ext-qft'
 status: external
 
 localizations:

@@ -1,6 +1,6 @@
 ---
 title: Hyperedges
-description: "ISO 704:2022 §5.5.4–5.5.5 n-ary concept relations — partitive (whole/part), generic (genus/species), and sequential (ordered) hyperedges with MECE member multiplicity, criterion of subdivision, and per-file storage."
+description: 'ISO 704:2022 §5.5.4–5.5.5 n-ary concept relations — partitive (whole/part), generic (genus/species), and sequential (ordered) hyperedges with MECE member multiplicity, criterion of subdivision, and per-file storage.'
 ---
 
 # Hyperedges
@@ -9,11 +9,11 @@ A **hyperedge** is Glossarist's model for [ISO 704:2022](https://www.iso.org/sta
 
 Glossarist supports three kinds:
 
-| Type | ISO 704 § | Comprehensive means | Members are |
-|------|----------|---------------------|-------------|
-| [`PartitiveHyperedge`](/model/partitive-relations) | §5.5.4.3 | the **whole** | **parts** that fitted together constitute the whole |
-| [`GenericHyperedge`](/model/generic-relations) | §5.5.4.1 | the **genus** | **species** that share the genus |
-| [`SequentialHyperedge`](/model/sequential-relations) | §5.5.5 | the **sequence/process** | **ordered stages** (temporal, causal, spatial, or developmental) |
+| Type                                                 | ISO 704 § | Comprehensive means      | Members are                                                      |
+| ---------------------------------------------------- | --------- | ------------------------ | ---------------------------------------------------------------- |
+| [`PartitiveHyperedge`](/model/partitive-relations)   | §5.5.4.3  | the **whole**            | **parts** that fitted together constitute the whole              |
+| [`GenericHyperedge`](/model/generic-relations)       | §5.5.4.1  | the **genus**            | **species** that share the genus                                 |
+| [`SequentialHyperedge`](/model/sequential-relations) | §5.5.5    | the **sequence/process** | **ordered stages** (temporal, causal, spatial, or developmental) |
 
 All three share the same wire shape, the same MECE member dimensions, and the same validators. They differ only in semantic interpretation of `comprehensive` and `members` (and member array order is significant for `SequentialHyperedge`).
 
@@ -23,64 +23,103 @@ A hyperedge is drawn as a **rake**: a horizontal backline connects the comprehen
 
 ### Partitive hyperedge example
 
-The VIM *measurement result* (2.9) decomposes into three parts. The diagram encodes multiplicity per part:
+The VIM _measurement result_ (2.9) decomposes into three parts. The diagram encodes multiplicity per part:
 
 <figure class="g-figure-light">
   <img src="/images/hyperedge-partitive.svg" alt="Partitive hyperedge diagram" loading="lazy" />
-  <figcaption>Partitive hyperedge — VIM measurement result rake showing three MECE member dimensions.</figcaption>
+  <figcaption>
+    Partitive hyperedge — VIM measurement result rake showing three MECE member dimensions.
+  </figcaption>
 </figure>
-- **Solid line** = required (must exist in every instance)
-- **Dashed line** = optional (exists in some instances only)
-- **Bold 3x-width line** = delimiting (distinguishes the comprehensive from coordinate concepts)
-- **Joined backline** = complete decomposition (all parts encoded)
+- **Solid line** = required (must exist in every instance) - **Dashed line** = optional (exists in
+some instances only) - **Bold 3x-width line** = delimiting (distinguishes the comprehensive from
+coordinate concepts) - **Joined backline** = complete decomposition (all parts encoded)
 
 ### Generalization hyperedge example
 
-The OIML *measurement standard* (5.1) decomposes by **multiple criteria**. Each criterion is a distinct hyperedge on the same genus, and each species carries its delimiting characteristic in a side rectangle per ISO 704:2022 §5.5.4.2.1:
+The OIML _measurement standard_ (5.1) decomposes by **multiple criteria**. Each criterion is a distinct hyperedge on the same genus, and each species carries its delimiting characteristic in a side rectangle per ISO 704:2022 §5.5.4.2.1:
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-generalization.svg" alt="Generalization hyperedge with two criterion groups and delimiting characteristics" loading="lazy" />
-  <figcaption>Generalization hyperedge — OIML measurement standard with two criterion groups (multidimensionality).</figcaption>
+  <img
+    src="/images/hyperedge-generalization.svg"
+    alt="Generalization hyperedge with two criterion groups and delimiting characteristics"
+    loading="lazy"
+  />
+  <figcaption>
+    Generalization hyperedge — OIML measurement standard with two criterion groups
+    (multidimensionality).
+  </figcaption>
 </figure>
-Two hyperedges, same comprehensive, different criteria. Species within one rake are coordinate concepts (share genus + share criterion). Species across rakes are NOT coordinate — they belong to different decompositions.
+Two hyperedges, same comprehensive, different criteria. Species within one rake are coordinate
+concepts (share genus + share criterion). Species across rakes are NOT coordinate — they belong to
+different decompositions.
 
 ### The canonical ISO 704:2022 §5.5.4.2.1 example — computer mouse (generic)
 
-ISO 704:2022 §5.5.4.2.1 uses *computer mouse* as its canonical worked example for **generic relations**. The same genus is decomposed by two distinct criteria of subdivision (multidimensionality, §5.6.3): by means of movement detection (mechanical / optomechanical / optical) and by computer connection (wired / wireless). Each species carries a delimiting characteristic:
+ISO 704:2022 §5.5.4.2.1 uses _computer mouse_ as its canonical worked example for **generic relations**. The same genus is decomposed by two distinct criteria of subdivision (multidimensionality, §5.6.3): by means of movement detection (mechanical / optomechanical / optical) and by computer connection (wired / wireless). Each species carries a delimiting characteristic:
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-computer-mouse.svg" alt="Computer mouse — ISO 704:2022 §5.5.4.2.1 canonical generic example with multidimensionality" loading="lazy" />
-  <figcaption>Generic hyperedge — ISO 704:2022 §5.5.4.2.1 canonical computer-mouse example.</figcaption>
+  <img
+    src="/images/hyperedge-computer-mouse.svg"
+    alt="Computer mouse — ISO 704:2022 §5.5.4.2.1 canonical generic example with multidimensionality"
+    loading="lazy"
+  />
+  <figcaption>
+    Generic hyperedge — ISO 704:2022 §5.5.4.2.1 canonical computer-mouse example.
+  </figcaption>
 </figure>
-The thicker blue and brown backlines distinguish the two criteria. The characteristic rectangles carry the intension-difference that makes each species distinct within its rake.
+The thicker blue and brown backlines distinguish the two criteria. The characteristic rectangles
+carry the intension-difference that makes each species distinct within its rake.
 
 ### The canonical ISO 704:2022 §5.5.4.2.2 example — optomechanical mouse (partitive)
 
-Distinct from §5.5.4.2.1 above. The optomechanical mouse is also used as the canonical **partitive** example — its parts (mouse ball, rollers, infrared emitter/sensor, etc.) are modeled as a PartitiveHyperedge. The five delimiting parts distinguish it from coordinate concepts (*mechanical mouse*, *optical mouse*):
+Distinct from §5.5.4.2.1 above. The optomechanical mouse is also used as the canonical **partitive** example — its parts (mouse ball, rollers, infrared emitter/sensor, etc.) are modeled as a PartitiveHyperedge. The five delimiting parts distinguish it from coordinate concepts (_mechanical mouse_, _optical mouse_):
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-optomechanical-mouse.svg" alt="Optomechanical mouse — ISO 704:2022 §5.5.4.2.2 canonical partitive example" loading="lazy" />
-  <figcaption>Partitive hyperedge — ISO 704:2022 §5.5.4.2.2 canonical optomechanical-mouse example with delimiting parts.</figcaption>
+  <img
+    src="/images/hyperedge-optomechanical-mouse.svg"
+    alt="Optomechanical mouse — ISO 704:2022 §5.5.4.2.2 canonical partitive example"
+    loading="lazy"
+  />
+  <figcaption>
+    Partitive hyperedge — ISO 704:2022 §5.5.4.2.2 canonical optomechanical-mouse example with
+    delimiting parts.
+  </figcaption>
 </figure>
 ### Fictitious example — bicycle (partitive)
 
-A *bicycle* decomposed by physical structure, exercising every MECE dimension:
+A _bicycle_ decomposed by physical structure, exercising every MECE dimension:
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-bicycle.svg" alt="Bicycle partitive hyperedge — fictitious example" loading="lazy" />
-  <figcaption>Partitive hyperedge — fictitious bicycle example exercising every MECE dimension.</figcaption>
+  <img
+    src="/images/hyperedge-bicycle.svg"
+    alt="Bicycle partitive hyperedge — fictitious example"
+    loading="lazy"
+  />
+  <figcaption>
+    Partitive hyperedge — fictitious bicycle example exercising every MECE dimension.
+  </figcaption>
 </figure>
-Bold lines = delimiting (frame, wheel, handlebar distinguish bicycle from unicycle/tricycle/scooter/motorcycle). Double solid lines = `count: multiple` (typically 2 wheels, 2 pedals, 2 brakes). Dashed = `presence: optional` (bell, light). Some optional parts combine both — `optional + multiple` (light: 0, 1, or 2+).
+Bold lines = delimiting (frame, wheel, handlebar distinguish bicycle from
+unicycle/tricycle/scooter/motorcycle). Double solid lines = `count: multiple` (typically 2 wheels, 2
+pedals, 2 brakes). Dashed = `presence: optional` (bell, light). Some optional parts combine both —
+`optional + multiple` (light: 0, 1, or 2+).
 
 ### Fictitious example — vehicle (generic)
 
-A *vehicle* genus with **two distinct criterion groups** — by motive power and by terrain:
+A _vehicle_ genus with **two distinct criterion groups** — by motive power and by terrain:
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-vehicle.svg" alt="Vehicle generic hyperedge — fictitious example with two criterion groups" loading="lazy" />
+  <img
+    src="/images/hyperedge-vehicle.svg"
+    alt="Vehicle generic hyperedge — fictitious example with two criterion groups"
+    loading="lazy"
+  />
   <figcaption>Generic hyperedge — fictitious vehicle example with two criterion groups.</figcaption>
 </figure>
-Each rake is a distinct hyperedge (distinct file under `relations/example-vehicle/`). Species within one rake are coordinate (bicycle and car share "vehicle" + "by motive power"); species across rakes are not (bicycle and boat share the genus but not a criterion).
+Each rake is a distinct hyperedge (distinct file under `relations/example-vehicle/`). Species within
+one rake are coordinate (bicycle and car share "vehicle" + "by motive power"); species across rakes
+are not (bicycle and boat share the genus but not a criterion).
 
 ## How they work
 
@@ -88,29 +127,30 @@ Each rake is a distinct hyperedge (distinct file under `relations/example-vehicl
 
 ISO 704:2022 encodes per-member multiplicity via diagram line notation. Glossarist decomposes this into **three independent axes** (Mutually Exclusive, Collectively Exhaustive):
 
-| Axis | Values | ISO 704 visual encoding |
-|------|--------|------------------------|
-| **Presence** | `required` \| `optional` | Line style (solid vs dashed) |
-| **Count** | `exactly_one` \| `at_least_one` \| `multiple` | Line count (1, 1+1, 2) |
-| **is_delimiting** | `true` \| `false` | Line weight (bold 3x vs normal) |
+| Axis              | Values                                        | ISO 704 visual encoding         |
+| ----------------- | --------------------------------------------- | ------------------------------- |
+| **Presence**      | `required` \| `optional`                      | Line style (solid vs dashed)    |
+| **Count**         | `exactly_one` \| `at_least_one` \| `multiple` | Line count (1, 1+1, 2)          |
+| **is_delimiting** | `true` \| `false`                             | Line weight (bold 3x vs normal) |
 
 These three axes are **independent** — every combination is valid or explicitly rejected. There are 2 × 3 = 6 mathematically possible presence × count combos; **5 valid, 1 rejected**.
 
 The third axis (`is_delimiting`) is modeled differently per leaf class:
+
 - `PartitiveMember` carries `is_delimiting: boolean` (some parts delimit; ISO 704 §5.5.4.2.2)
 - `GenericMember` carries `characteristic: LocalizedString` (every species has one; ISO 704 §5.5.4.2.1)
 - `HyperedgeMember` (abstract base) carries only `presence` × `count` — the shared MECE pair
 
 ### The 5 valid + 1 invalid combinations
 
-| UML | Glossarist model | ISO 704:2022 visual | ISO 704 name |
-|-----|------------------|---------------------|--------------|
-| `1..1` | `required` + `exactly_one` | 1 solid line | compulsory |
-| `0..1` | `optional` + `exactly_one` | 1 dashed line | optional |
-| `2..*` | `required` + `multiple` | 2 solid lines | compulsory multiple |
-| `0..*` | `optional` + `multiple` | 2 dashed lines | optional multiple |
-| `1..*` | `required` + `at_least_one` | 1 solid + 1 dashed | compulsory at-least-one |
-| — | `optional` + `at_least_one` | **INVALID** | — |
+| UML    | Glossarist model            | ISO 704:2022 visual | ISO 704 name            |
+| ------ | --------------------------- | ------------------- | ----------------------- |
+| `1..1` | `required` + `exactly_one`  | 1 solid line        | compulsory              |
+| `0..1` | `optional` + `exactly_one`  | 1 dashed line       | optional                |
+| `2..*` | `required` + `multiple`     | 2 solid lines       | compulsory multiple     |
+| `0..*` | `optional` + `multiple`     | 2 dashed lines      | optional multiple       |
+| `1..*` | `required` + `at_least_one` | 1 solid + 1 dashed  | compulsory at-least-one |
+| —      | `optional` + `at_least_one` | **INVALID**         | —                       |
 
 The invalid combination (`optional` + `at_least_one`) is rejected because if a member is optional (may be zero), the "at least one" constraint is vacuous — it collapses to `(optional, multiple)`. Both the JSON Schema and the Ruby/JS validators reject it with a clear error message.
 
@@ -123,10 +163,18 @@ A flat 5-value enum (`compulsory`, `optional`, `compulsory_multiple`, `optional_
 - **OCP** — validators, schema, and SHACL shapes each check one dimension independently
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-mece-multiplicity.svg" alt="MECE member multiplicity table" loading="lazy" />
-  <figcaption>MECE member multiplicity — all five valid presence × count combinations plus the invalid one.</figcaption>
+  <img
+    src="/images/hyperedge-mece-multiplicity.svg"
+    alt="MECE member multiplicity table"
+    loading="lazy"
+  />
+  <figcaption>
+    MECE member multiplicity — all five valid presence × count combinations plus the invalid one.
+  </figcaption>
 </figure>
-Six combinations mathematically possible; five valid. The invalid one (`optional + at_least_one`) collapses to `optional + multiple` because an optional part has vacuous at-least-one. Both the JSON Schema and the Ruby/JS validators reject it with a clear error message.
+Six combinations mathematically possible; five valid. The invalid one (`optional + at_least_one`)
+collapses to `optional + multiple` because an optional part has vacuous at-least-one. Both the JSON
+Schema and the Ruby/JS validators reject it with a clear error message.
 
 ### Coordinate-concept coherence (ISO 12620)
 
@@ -138,7 +186,7 @@ All members within one hyperedge are **coordinate concepts** — they share the 
 
 ### Criterion of subdivision
 
-The `criterion` field is what makes members coordinate rather than incidentally co-decomposed. OIML V 2-200:2010 *measurement standard* has 6 criterion groups (by realization medium, by calibration role, by governance level, by metrological hierarchy, by reference/working, by travel) — each is a distinct hyperedge, each carries its own criterion.
+The `criterion` field is what makes members coordinate rather than incidentally co-decomposed. OIML V 2-200:2010 _measurement standard_ has 6 criterion groups (by realization medium, by calibration role, by governance level, by metrological hierarchy, by reference/working, by travel) — each is a distinct hyperedge, each carries its own criterion.
 
 Criterion is a localized string — it can carry text in multiple languages:
 
@@ -161,7 +209,10 @@ The concept file no longer carries hyperedges inline. The directory IS the index
 
 <figure class="g-figure-light">
   <img src="/images/hyperedge-per-file-storage.svg" alt="Per-file storage layout" loading="lazy" />
-  <figcaption>Per-file storage layout — concept files alongside relation files under <code>relations/&lt;id&gt;/</code>.</figcaption>
+  <figcaption>
+    Per-file storage layout — concept files alongside relation files under{' '}
+    <code>relations/&lt;id&gt;/</code>.
+  </figcaption>
 </figure>
 Reasons for the move:
 
@@ -183,11 +234,11 @@ status: external
 data:
   identifier: ext-precision-condition
   designations:
-    - designation: "(precision condition of measurement)"
+    - designation: '(precision condition of measurement)'
       type: expression
 related:
   - type: provided_by
-    ref: { source: urn:other-dataset, id: "precision-condition" }
+    ref: { source: urn:other-dataset, id: 'precision-condition' }
 ```
 
 ```yaml
@@ -198,9 +249,9 @@ comprehensive:
   source: EXAMPLE
   id: ext-precision-condition
 members:
-  - ref: { source: VIML, id: "2.20" }
-  - ref: { source: VIML, id: "2.22" }
-  - ref: { source: VIML, id: "2.24" }
+  - ref: { source: VIML, id: '2.20' }
+  - ref: { source: VIML, id: '2.22' }
+  - ref: { source: VIML, id: '2.24' }
 completeness: complete
 criterion: { eng: by precision level }
 ```
@@ -235,7 +286,7 @@ The split is deliberate:
 
 - **`HyperedgeMember` carries only the shared MECE pair (`presence` × `count`).** These are the dimensions every n-ary member has regardless of hyperedge type.
 - **`PartitiveMember` adds `is_delimiting: boolean`** — a partitive-specific flag (ISO 704 §5.5.4.2.2) marking parts that behave like delimiting characteristics. Not all parts delimit, so the flag carries real information; rendered as the bold 3x-width line in source diagrams.
-- **`GenericMember` adds `characteristic: LocalizedString` (required; glossarist-js class property: `delimitingCharacteristic`)** — per ISO 704 §5.5.4.2.1, every species carries at least one delimiting characteristic (the intension-difference from coordinate concepts). Generic members don't get a boolean flag — they get the *text itself*, because the text is the data.
+- **`GenericMember` adds `characteristic: LocalizedString` (required; glossarist-js class property: `delimitingCharacteristic`)** — per ISO 704 §5.5.4.2.1, every species carries at least one delimiting characteristic (the intension-difference from coordinate concepts). Generic members don't get a boolean flag — they get the _text itself_, because the text is the data.
 
 Construction-time validation in `glossarist-js` enforces `delimitingCharacteristic`'s presence and non-emptiness on every `GenericMember`.
 
@@ -250,15 +301,15 @@ type: generic_relation
 status: valid
 comprehensive:
   source: VIML
-  id: "5.1"
+  id: '5.1'
 members:
-  - ref: { source: VIML, id: "5.13" }
+  - ref: { source: VIML, id: '5.13' }
     characteristic:
       eng: material sufficiently homogeneous and stable for a certified property
-  - ref: { source: VIML, id: "3.2" }
+  - ref: { source: VIML, id: '3.2' }
     characteristic:
       eng: assembly of measuring instruments and auxiliary apparatus
-  - ref: { source: VIML, id: "3.6" }
+  - ref: { source: VIML, id: '3.6' }
     characteristic:
       eng: device that reproduces a given quantity value during use
 completeness: complete
@@ -268,8 +319,8 @@ criterion:
 sources:
   - type: authoritative
     origin:
-      ref: { source: OIML, id: "V 2-200:2010" }
-      locality: { type: figure, reference_from: "5.1/Fig.1" }
+      ref: { source: OIML, id: 'V 2-200:2010' }
+      locality: { type: figure, reference_from: '5.1/Fig.1' }
 ```
 
 The `type` field discriminates between `partitive_relation`, `generic_relation`, and `sequential_relation` on the wire.
@@ -296,12 +347,12 @@ two names — one for the wire, one for the code.
 
 ## When to use a hyperedge vs. a binary edge
 
-| Shape | Use when … |
-|-------|-----------|
-| Binary `has_part` / `is_part_of` | Pairwise part-of assertion with no multiplicity or completeness metadata |
-| Binary `broader_generic` / `narrower_generic` | Pairwise genus-species assertion |
-| `PartitiveHyperedge` | One-to-many part-of rake with multiplicity, delimiting parts, completeness, or subdivision criterion |
-| `GenericHyperedge` | One-to-many genus-species rake with criterion groups (e.g. OIML 5.1 has 6) |
+| Shape                                         | Use when …                                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Binary `has_part` / `is_part_of`              | Pairwise part-of assertion with no multiplicity or completeness metadata                             |
+| Binary `broader_generic` / `narrower_generic` | Pairwise genus-species assertion                                                                     |
+| `PartitiveHyperedge`                          | One-to-many part-of rake with multiplicity, delimiting parts, completeness, or subdivision criterion |
+| `GenericHyperedge`                            | One-to-many genus-species rake with criterion groups (e.g. OIML 5.1 has 6)                           |
 
 ISO 704 requires **two or more** members per hyperedge. A single pairwise assertion should always be a binary edge, not a hyperedge.
 

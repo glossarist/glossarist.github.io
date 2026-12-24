@@ -11,18 +11,18 @@ description: ManagedConcept, LocalizedConcept, concept lifecycle, and multi-lang
 
 A `ManagedConcept` is the top-level concept entity in Glossarist. It represents a single concept in the terminology registry. See the [ManagedConcept entity definition](/reference/entity-fields#entity-ManagedConcept) for the authoritative field list.
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `identifier` | string | 1..1 | String identifier for the concept |
-| `uri` | anyURI | 0..1 | URI for the concept |
-| `concept_type` | `general` \| `individual` | 0..1 | General concept vs. individual concept (ISO 704:2022 §5.1) |
-| `status` | [conceptStatus](/reference/entity-fields) | 0..1 | Lifecycle status (`draft`, `submitted`, `not_valid`, `invalid`, `valid`, `superseded`, `retired`, `external`) |
-| `related` | [RelatedConcept](/reference/entity-fields)[] | 0..* | Binary concept relationships (n-ary [Hyperedges](/model/hyperedges) live in per-file storage at `relations/<id>/<slug>.yaml`) |
-| `dates` | [ConceptDate](/reference/entity-fields)[] | 0..* | Governance events |
-| `sources` | [ConceptSource](/model/sources)[] | 0..* | Concept-level sources |
-| `domains` | [Reference](/reference/entity-fields)[] | 0..* | Subject area references (rendered as `<domain>`) |
-| `tags` | string[] | 0..* | Organizational tags for grouping and filtering (not rendered as terminological domains) |
-| `localizations` | [LocalizedConcept](#localizedconcept){} | 0..* | Per-language data (keyed by language code) |
+| Field           | Type                                         | Card. | Description                                                                                                                   |
+| --------------- | -------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `identifier`    | string                                       | 1..1  | String identifier for the concept                                                                                             |
+| `uri`           | anyURI                                       | 0..1  | URI for the concept                                                                                                           |
+| `concept_type`  | `general` \| `individual`                    | 0..1  | General concept vs. individual concept (ISO 704:2022 §5.1)                                                                    |
+| `status`        | [conceptStatus](/reference/entity-fields)    | 0..1  | Lifecycle status (`draft`, `submitted`, `not_valid`, `invalid`, `valid`, `superseded`, `retired`, `external`)                 |
+| `related`       | [RelatedConcept](/reference/entity-fields)[] | 0..\* | Binary concept relationships (n-ary [Hyperedges](/model/hyperedges) live in per-file storage at `relations/<id>/<slug>.yaml`) |
+| `dates`         | [ConceptDate](/reference/entity-fields)[]    | 0..\* | Governance events                                                                                                             |
+| `sources`       | [ConceptSource](/model/sources)[]            | 0..\* | Concept-level sources                                                                                                         |
+| `domains`       | [Reference](/reference/entity-fields)[]      | 0..\* | Subject area references (rendered as `<domain>`)                                                                              |
+| `tags`          | string[]                                     | 0..\* | Organizational tags for grouping and filtering (not rendered as terminological domains)                                       |
+| `localizations` | [LocalizedConcept](#localizedconcept){}      | 0..\* | Per-language data (keyed by language code)                                                                                    |
 
 ### Tags vs domains
 
@@ -32,10 +32,10 @@ A `ManagedConcept` is the top-level concept entity in Glossarist. It represents 
 - **`tags`** — Free-form organizational labels used for filtering, document structuring, and retrieval. Not rendered in terminological output.
 
 ```yaml
-termid: "3.1.1.1"
+termid: '3.1.1.1'
 status: valid
 domains:
-  - { concept_id: "103", ref_type: "domain" }
+  - { concept_id: '103', ref_type: 'domain' }
 tags: [time-scale-units, foundational]
 ```
 
@@ -43,36 +43,36 @@ tags: [time-scale-units, foundational]
 
 Localizations of the concept to different languages. Each language has its own definition, notes, examples, terms, and revision history. See the [LocalizedConcept entity definition](/reference/entity-fields#entity-LocalizedConcept) for the authoritative field list.
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `language` | string | 0..1 | ISO 639 3-letter language code |
-| `script` | string | 0..1 | ISO 15924 4-letter script code |
-| `system` | string | 0..1 | ISO 24229 conversion system code |
-| `designations` | [Designation](/model/designations)[] | 0..* | Terms under which the concept is known |
-| `definition` | [DetailedDefinition](#detaileddefinition)[] | 0..* | Definitions |
-| `notes` | [DetailedDefinition](#detaileddefinition)[] | 0..* | Notes |
-| `annotations` | [DetailedDefinition](#detaileddefinition)[] | 0..* | Editorial annotations (distinct from notes) |
-| `examples` | [DetailedDefinition](#detaileddefinition)[] | 0..* | Concept-level examples |
-| `entry_status` | [entryStatus](/reference/entity-fields) | 0..1 | `not_valid`, `valid`, `superseded`, or `retired` |
-| `classification` | string | 0..1 | `preferred`, `admitted`, or `deprecated` |
-| `domain` | anyURI | 0..1 | URI reference to the subject area |
-| `related` | [RelatedConcept](/reference/entity-fields)[] | 0..* | Per-language concept relationships |
-| `sources` | [ConceptSource](/model/sources)[] | 0..* | Per-language sources |
-| `references` | [Reference](/reference/entity-fields)[] | 0..* | Typed references |
-| `dates` | [ConceptDate](#conceptdate)[] | 0..* | Per-language governance events |
-| `release` | string | 0..1 | Release version |
-| `review_type` | string | 0..1 | `editorial` or `substantive` |
-| `lineage_source_similarity` | integer | 0..1 | Lineage similarity score |
+| Field                       | Type                                         | Card. | Description                                      |
+| --------------------------- | -------------------------------------------- | ----- | ------------------------------------------------ |
+| `language`                  | string                                       | 0..1  | ISO 639 3-letter language code                   |
+| `script`                    | string                                       | 0..1  | ISO 15924 4-letter script code                   |
+| `system`                    | string                                       | 0..1  | ISO 24229 conversion system code                 |
+| `designations`              | [Designation](/model/designations)[]         | 0..\* | Terms under which the concept is known           |
+| `definition`                | [DetailedDefinition](#detaileddefinition)[]  | 0..\* | Definitions                                      |
+| `notes`                     | [DetailedDefinition](#detaileddefinition)[]  | 0..\* | Notes                                            |
+| `annotations`               | [DetailedDefinition](#detaileddefinition)[]  | 0..\* | Editorial annotations (distinct from notes)      |
+| `examples`                  | [DetailedDefinition](#detaileddefinition)[]  | 0..\* | Concept-level examples                           |
+| `entry_status`              | [entryStatus](/reference/entity-fields)      | 0..1  | `not_valid`, `valid`, `superseded`, or `retired` |
+| `classification`            | string                                       | 0..1  | `preferred`, `admitted`, or `deprecated`         |
+| `domain`                    | anyURI                                       | 0..1  | URI reference to the subject area                |
+| `related`                   | [RelatedConcept](/reference/entity-fields)[] | 0..\* | Per-language concept relationships               |
+| `sources`                   | [ConceptSource](/model/sources)[]            | 0..\* | Per-language sources                             |
+| `references`                | [Reference](/reference/entity-fields)[]      | 0..\* | Typed references                                 |
+| `dates`                     | [ConceptDate](#conceptdate)[]                | 0..\* | Per-language governance events                   |
+| `release`                   | string                                       | 0..1  | Release version                                  |
+| `review_type`               | string                                       | 0..1  | `editorial` or `substantive`                     |
+| `lineage_source_similarity` | integer                                      | 0..1  | Lineage similarity score                         |
 
 ## DetailedDefinition
 
 A definition, note, example, or annotation with optional per-item sources and scoped sub-examples.
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `content` | string | 1..1 | The text content |
-| `sources` | [ConceptSource](/model/sources)[] | 0..* | Per-item sources |
-| `examples` | [DetailedDefinition](#detaileddefinition)[] | 0..* | Examples scoped to this entry (VIM 1993 style nesting) |
+| Field      | Type                                        | Card. | Description                                            |
+| ---------- | ------------------------------------------- | ----- | ------------------------------------------------------ |
+| `content`  | string                                      | 1..1  | The text content                                       |
+| `sources`  | [ConceptSource](/model/sources)[]           | 0..\* | Per-item sources                                       |
+| `examples` | [DetailedDefinition](#detaileddefinition)[] | 0..\* | Examples scoped to this entry (VIM 1993 style nesting) |
 
 ### Scoped examples (VIM 1993 style)
 
@@ -86,24 +86,24 @@ The two `examples` fields are **MECE** (mutually exclusive, collectively exhaust
 ```yaml
 eng:
   definition:
-    - content: "A property of a phenomenon, body, or substance"
+    - content: 'A property of a phenomenon, body, or substance'
       notes:
-        - content: "Notes can themselves have examples"
+        - content: 'Notes can themselves have examples'
           examples:
-            - content: "Mass, weight, and volume are quantities"
+            - content: 'Mass, weight, and volume are quantities'
       examples:
-        - content: "Concept-level example, rendered as a flat list"
+        - content: 'Concept-level example, rendered as a flat list'
 ```
 
 ## ConceptDate
 
 A governance event in the concept lifecycle.
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `date` | dateTime | 1..1 | Date and time of the event |
-| `type` | [dateType](/reference/entity-fields) | 1..1 | Event type (`accepted`, `amended`, `retired`, `review`, `review_decision`) |
-| `event_description` | string | 0..1 | Event description |
+| Field               | Type                                 | Card. | Description                                                                |
+| ------------------- | ------------------------------------ | ----- | -------------------------------------------------------------------------- |
+| `date`              | dateTime                             | 1..1  | Date and time of the event                                                 |
+| `type`              | [dateType](/reference/entity-fields) | 1..1  | Event type (`accepted`, `amended`, `retired`, `review`, `review_decision`) |
+| `event_description` | string                               | 0..1  | Event description                                                          |
 
 ## ExternalConcept
 

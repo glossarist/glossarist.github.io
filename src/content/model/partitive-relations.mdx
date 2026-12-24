@@ -1,6 +1,6 @@
 ---
 title: Partitive Relations
-description: "PartitiveHyperedge — the partitive (whole/part) specialization of Hyperedge per ISO 704:2022 §5.5.4.3. Delimiting parts, completeness, the canonical optomechanical mouse example, partitive-specific YAML/RDF."
+description: 'PartitiveHyperedge — the partitive (whole/part) specialization of Hyperedge per ISO 704:2022 §5.5.4.3. Delimiting parts, completeness, the canonical optomechanical mouse example, partitive-specific YAML/RDF.'
 ---
 
 # Partitive Relations
@@ -11,12 +11,12 @@ This page covers what's **unique** to partitive rakes. The shared model — MECE
 
 ## ISO 704:2022 terminology
 
-| Role | ISO term |
-|------|----------|
-| The whole concept | comprehensive concept (superordinate concept partitive) |
-| Each part concept | partitive concept (subordinate concept partitive) |
-| The relation | partitive relation |
-| Siblings in one rake | coordinate concepts |
+| Role                 | ISO term                                                |
+| -------------------- | ------------------------------------------------------- |
+| The whole concept    | comprehensive concept (superordinate concept partitive) |
+| Each part concept    | partitive concept (subordinate concept partitive)       |
+| The relation         | partitive relation                                      |
+| Siblings in one rake | coordinate concepts                                     |
 
 All parts within one PartitiveHyperedge are **coordinate concepts** (ISO 12620): they share the comprehensive AND the criterion of subdivision.
 
@@ -28,20 +28,27 @@ Delimiting is **orthogonal** to presence and count — a delimiting part can be 
 
 **Canonical example** (ISO 704:2022 §5.5.4.2.2): for "optomechanical mouse":
 
-| Part | Delimiting? | Why? |
-|------|-------------|------|
-| mouse ball | yes | distinguishes from optical mice |
-| x-axis roller | yes | distinguishes from optical mice |
-| y-axis roller | yes | distinguishes from optical mice |
-| infrared emitter | yes | distinguishes from mechanical mice |
-| infrared sensor | yes | distinguishes from mechanical mice |
-| circuit board | no | all mice have circuit boards |
-| mouse button | no | all computer mice have buttons |
-| mouse wheel | no | not found on all optomechanical mice (optional) |
+| Part             | Delimiting? | Why?                                            |
+| ---------------- | ----------- | ----------------------------------------------- |
+| mouse ball       | yes         | distinguishes from optical mice                 |
+| x-axis roller    | yes         | distinguishes from optical mice                 |
+| y-axis roller    | yes         | distinguishes from optical mice                 |
+| infrared emitter | yes         | distinguishes from mechanical mice              |
+| infrared sensor  | yes         | distinguishes from mechanical mice              |
+| circuit board    | no          | all mice have circuit boards                    |
+| mouse button     | no          | all computer mice have buttons                  |
+| mouse wheel      | no          | not found on all optomechanical mice (optional) |
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-optomechanical-mouse.svg" alt="Optomechanical mouse — ISO 704:2022 canonical partitive example" loading="lazy" />
-  <figcaption>Partitive hyperedge — ISO 704:2022 §5.5.4.2.2 canonical optomechanical-mouse example with delimiting parts.</figcaption>
+  <img
+    src="/images/hyperedge-optomechanical-mouse.svg"
+    alt="Optomechanical mouse — ISO 704:2022 canonical partitive example"
+    loading="lazy"
+  />
+  <figcaption>
+    Partitive hyperedge — ISO 704:2022 §5.5.4.2.2 canonical optomechanical-mouse example with
+    delimiting parts.
+  </figcaption>
 </figure>
 ## YAML authoring
 
@@ -54,10 +61,10 @@ type: partitive_relation
 status: valid
 comprehensive:
   source: VIM
-  id: "112-02-09"
+  id: '112-02-09'
 members:
-  - ref: { source: VIM, id: "112-02-10" }
-  - ref: { source: VIM, id: "112-03-26" }
+  - ref: { source: VIM, id: '112-02-10' }
+  - ref: { source: VIM, id: '112-03-26' }
 completeness: complete
 criterion:
   eng: measurement result composition

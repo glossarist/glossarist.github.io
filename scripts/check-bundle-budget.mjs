@@ -28,8 +28,8 @@ if (!existsSync(astroDir)) {
 }
 
 const jsFiles = readdirSync(astroDir)
-  .filter(f => f.endsWith('.js'))
-  .map(f => ({
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => ({
     name: f,
     sizeKb: statSync(join(astroDir, f)).size / 1024,
     gzipKb: 0,

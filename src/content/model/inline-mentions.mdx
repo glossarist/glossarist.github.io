@@ -1,6 +1,6 @@
 ---
 title: Inline Mentions
-description: "Unified {{kind:target}} syntax for inline references in concept text — concept links, citations, figures, tables, formulas, bibliography, external links, and images."
+description: 'Unified {{kind:target}} syntax for inline references in concept text — concept links, citations, figures, tables, formulas, bibliography, external links, and images.'
 ---
 
 # Inline Mentions
@@ -11,16 +11,16 @@ Inline references in concept text (definitions, notes, examples) use a **unified
 
 ## Kind reference
 
-| Kind | Syntax | Example | Resolves to |
-|------|--------|---------|-------------|
-| `concept` | `{{concept:DATASET:ID}}` | `{{concept:IEV:702-02-07}}` | A concept (link, no source metadata) |
-| `cite` | `{{cite:DATASET:ID}}` | `{{cite:IEV:702-02-07, IEV 702-02-07}}` | A concept cited as a source (carries `ConceptSource` metadata if matched) |
-| `fig` | `{{fig:ID}}` | `{{fig:diagram_3, Figure 3: Signal flow}}` | A figure entity in the same dataset |
-| `table` | `{{table:ID}}` | `{{table:units}}` | A table entity |
-| `formula` | `{{formula:ID}}` | `{{formula:ohm_law}}` | A formula entity |
-| `bib` | `{{bib:ID}}` | `{{bib:ref_1, ISO 704:2022}}` | A bibliography entry (no underlying concept) |
-| `link` | `{{link:URL}}` | `{{link:https://example.com, Example Site}}` | An external URL (`https://` or `http://` only) |
-| `image` | `{{image:path}}` | `{{image:figures/wave.svg, Sine wave}}` | An inline image (path or URL) |
+| Kind      | Syntax                   | Example                                      | Resolves to                                                               |
+| --------- | ------------------------ | -------------------------------------------- | ------------------------------------------------------------------------- |
+| `concept` | `{{concept:DATASET:ID}}` | `{{concept:IEV:702-02-07}}`                  | A concept (link, no source metadata)                                      |
+| `cite`    | `{{cite:DATASET:ID}}`    | `{{cite:IEV:702-02-07, IEV 702-02-07}}`      | A concept cited as a source (carries `ConceptSource` metadata if matched) |
+| `fig`     | `{{fig:ID}}`             | `{{fig:diagram_3, Figure 3: Signal flow}}`   | A figure entity in the same dataset                                       |
+| `table`   | `{{table:ID}}`           | `{{table:units}}`                            | A table entity                                                            |
+| `formula` | `{{formula:ID}}`         | `{{formula:ohm_law}}`                        | A formula entity                                                          |
+| `bib`     | `{{bib:ID}}`             | `{{bib:ref_1, ISO 704:2022}}`                | A bibliography entry (no underlying concept)                              |
+| `link`    | `{{link:URL}}`           | `{{link:https://example.com, Example Site}}` | An external URL (`https://` or `http://` only)                            |
+| `image`   | `{{image:path}}`         | `{{image:figures/wave.svg, Sine wave}}`      | An inline image (path or URL)                                             |
 
 Every mention requires a `kind`. Bare `{{designation}}` or `{{112-01-10}}` are rejected at parse time.
 
@@ -28,14 +28,14 @@ Every mention requires a `kind`. Bare `{{designation}}` or `{{112-01-10}}` are r
 
 The target (everything after `kind:` and before the optional `, label`) is parsed into a structured shape:
 
-| Target text | Parsed as | Structured shape |
-|-------------|-----------|------------------|
-| `urn:iec:std:iec:60050:702-02-07` | URN | `{ type: "urn", urn: "urn:iec:std:iec:60050:702-02-07" }` |
-| `IEV:702-02-07` | Dataset-qualified | `{ type: "dataset_qualified", dataset: "IEV", id: "702-02-07" }` |
-| `ISO:10241-1:2011` | Dataset-qualified (last colon splits) | `{ type: "dataset_qualified", dataset: "ISO", id: "10241-1:2011" }` |
-| `diagram_3` | Plain entity ID | `{ type: "entity_id", id: "diagram_3" }` |
-| `https://example.com` | URL | `{ type: "url", url: "https://example.com" }` |
-| `figures/img.svg` | File path | `{ type: "path", path: "figures/img.svg" }` |
+| Target text                       | Parsed as                             | Structured shape                                                    |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------- |
+| `urn:iec:std:iec:60050:702-02-07` | URN                                   | `{ type: "urn", urn: "urn:iec:std:iec:60050:702-02-07" }`           |
+| `IEV:702-02-07`                   | Dataset-qualified                     | `{ type: "dataset_qualified", dataset: "IEV", id: "702-02-07" }`    |
+| `ISO:10241-1:2011`                | Dataset-qualified (last colon splits) | `{ type: "dataset_qualified", dataset: "ISO", id: "10241-1:2011" }` |
+| `diagram_3`                       | Plain entity ID                       | `{ type: "entity_id", id: "diagram_3" }`                            |
+| `https://example.com`             | URL                                   | `{ type: "url", url: "https://example.com" }`                       |
+| `figures/img.svg`                 | File path                             | `{ type: "path", path: "figures/img.svg" }`                         |
 
 For `DATASET:ID`, the parser splits on the **last** colon — everything before is the dataset name, everything after is the entity ID. This handles dataset names with internal colons like `ISO:10241-1:2011`.
 
@@ -43,16 +43,16 @@ For `DATASET:ID`, the parser splits on the **last** colon — everything before 
 
 Each kind accepts only certain target types. Invalid combinations throw `InvalidMentionError` at parse time:
 
-| Kind | Accepts | Rejects |
-|------|---------|---------|
-| `concept` | `DATASET:ID`, `URN` | bare ID, URL, path |
-| `cite` | `DATASET:ID`, `URN` | bare ID, URL, path |
-| `fig` | plain ID, `URN` | `DATASET:ID` (use URN for cross-dataset) |
-| `table` | plain ID, `URN` | `DATASET:ID` |
-| `formula` | plain ID, `URN` | `DATASET:ID` |
-| `bib` | plain ID only | `URN`, `DATASET:ID`, URL |
-| `link` | `https://` or `http://` URL | bare text, path, `DATASET:ID` |
-| `image` | path or URL | `DATASET:ID`, `URN` |
+| Kind      | Accepts                     | Rejects                                  |
+| --------- | --------------------------- | ---------------------------------------- |
+| `concept` | `DATASET:ID`, `URN`         | bare ID, URL, path                       |
+| `cite`    | `DATASET:ID`, `URN`         | bare ID, URL, path                       |
+| `fig`     | plain ID, `URN`             | `DATASET:ID` (use URN for cross-dataset) |
+| `table`   | plain ID, `URN`             | `DATASET:ID`                             |
+| `formula` | plain ID, `URN`             | `DATASET:ID`                             |
+| `bib`     | plain ID only               | `URN`, `DATASET:ID`, URL                 |
+| `link`    | `https://` or `http://` URL | bare text, path, `DATASET:ID`            |
+| `image`   | path or URL                 | `DATASET:ID`, `URN`                      |
 
 ## Resolution
 
@@ -70,10 +70,10 @@ Resolves the concept (same as `concept:` above). If the surrounding concept has 
 sources:
   - type: authoritative
     origin:
-      ref: { source: IEV, id: "702-02-07" }
+      ref: { source: IEV, id: '702-02-07' }
 
 notes:
-  - content: "See {{cite:IEV:702-02-07, IEV 702-02-07}} for the definition of signal."
+  - content: 'See {{cite:IEV:702-02-07, IEV 702-02-07}} for the definition of signal.'
 ```
 
 ### `fig` / `table` / `formula` / `bib`
@@ -110,16 +110,16 @@ The deployment's `uriPatterns` in `site-config.yml` routes the URN to the canoni
 
 ## Common errors and fixes
 
-| Error | Cause | Fix |
-|-------|-------|-----|
-| `missing kind prefix` | Wrote `{{measurement unit}}` or `{{112-01-10}}` | Add kind: `{{concept:VIM:112-01-10}}` |
-| `must be DATASET:ID or URN; got bare ID` | Wrote `{{cite:sourceId1}}` (local alias) | Use canonical: `{{cite:IEV:702-02-07}}` |
-| `concept target must be DATASET:ID or URN` | Wrote `{{concept:112-01-10}}` | Add dataset: `{{concept:VIM:112-01-10}}` |
-| `link target must be https:// or http://` | Wrote `{{link:/internal/page}}` | Use full URL: `{{link:https://...}}` |
-| `bib entries do not have URNs` | Wrote `{{bib:urn:...}}` | Use plain ID: `{{bib:ref_1}}` |
-| `unknown kind 'ref'` | Wrote `{{ref:IEV:702-02-07}}` | Use `cite` or `concept` |
-| Raw HTML rejected | Wrote `<a href="...">` or `<img src="...">` | Use `{{link:...}}` or `{{image:...}}` |
-| Deprecated syntax | Wrote `<<target, caption>>` | Use `{{fig:target, caption}}` |
+| Error                                      | Cause                                           | Fix                                      |
+| ------------------------------------------ | ----------------------------------------------- | ---------------------------------------- |
+| `missing kind prefix`                      | Wrote `{{measurement unit}}` or `{{112-01-10}}` | Add kind: `{{concept:VIM:112-01-10}}`    |
+| `must be DATASET:ID or URN; got bare ID`   | Wrote `{{cite:sourceId1}}` (local alias)        | Use canonical: `{{cite:IEV:702-02-07}}`  |
+| `concept target must be DATASET:ID or URN` | Wrote `{{concept:112-01-10}}`                   | Add dataset: `{{concept:VIM:112-01-10}}` |
+| `link target must be https:// or http://`  | Wrote `{{link:/internal/page}}`                 | Use full URL: `{{link:https://...}}`     |
+| `bib entries do not have URNs`             | Wrote `{{bib:urn:...}}`                         | Use plain ID: `{{bib:ref_1}}`            |
+| `unknown kind 'ref'`                       | Wrote `{{ref:IEV:702-02-07}}`                   | Use `cite` or `concept`                  |
+| Raw HTML rejected                          | Wrote `<a href="...">` or `<img src="...">`     | Use `{{link:...}}` or `{{image:...}}`    |
+| Deprecated syntax                          | Wrote `<<target, caption>>`                     | Use `{{fig:target, caption}}`            |
 
 ## Deprecated: `<<ref,title>>`
 

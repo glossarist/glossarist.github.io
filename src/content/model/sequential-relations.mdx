@@ -1,6 +1,6 @@
 ---
 title: Sequential Relations
-description: "ISO 12620 A.6.3 / ISO 704:2022 §5.5.5 sequential hyperedges — ordered n-ary relations for temporal, spatial, causal, and developmental sequences. Member array order is significant."
+description: 'ISO 12620 A.6.3 / ISO 704:2022 §5.5.5 sequential hyperedges — ordered n-ary relations for temporal, spatial, causal, and developmental sequences. Member array order is significant.'
 ---
 
 # Sequential Relations
@@ -19,25 +19,26 @@ Arrows (not rake teeth) indicate order. Reversing the array reverses the sequenc
 
 ## When to use SequentialHyperedge vs. alternatives
 
-| Shape | Use when … |
-|-------|-----------|
-| Binary `sequentially_related` / `spatially_related` / `temporally_related` | Pairwise assertion with no completeness or multidimensionality claim |
-| `PartitiveHyperedge` | Whole is composed of parts (simultaneous) — a frog is **not** "composed of" its life stages |
-| `GenericHyperedge` | Species share a genus — a tadpole is **not** a "kind of" adult frog, it *becomes* one |
-| **`SequentialHyperedge`** | Steps in an ordered process; earlier → later; cause → effect; stage → stage |
+| Shape                                                                      | Use when …                                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Binary `sequentially_related` / `spatially_related` / `temporally_related` | Pairwise assertion with no completeness or multidimensionality claim                        |
+| `PartitiveHyperedge`                                                       | Whole is composed of parts (simultaneous) — a frog is **not** "composed of" its life stages |
+| `GenericHyperedge`                                                         | Species share a genus — a tadpole is **not** a "kind of" adult frog, it _becomes_ one       |
+| **`SequentialHyperedge`**                                                  | Steps in an ordered process; earlier → later; cause → effect; stage → stage                 |
 
 ISO 704:2022 §5.5.5 Table 1 enumerates the major sequential subtypes:
 
-| Subtype | Example |
-|---------|---------|
-| **temporal relation** (earlier–later) | production → consumption |
-| **causal relation** (cause–effect) | humidity → corrosion |
-| **spatial relation** (position in space) | floor → ceiling |
-| **developmental relation** (process step – process step) | tadpole → frog |
+| Subtype                                                  | Example                  |
+| -------------------------------------------------------- | ------------------------ |
+| **temporal relation** (earlier–later)                    | production → consumption |
+| **causal relation** (cause–effect)                       | humidity → corrosion     |
+| **spatial relation** (position in space)                 | floor → ceiling          |
+| **developmental relation** (process step – process step) | tadpole → frog           |
 
 ## Multidimensionality (ISO 704:2022 §5.6.3)
 
 A single comprehensive can have **multiple sequential rakes** distinguished by criterion — same multidimensionality principle as Partitive and Generic. For example, a manufacturing process can be decomposed by:
+
 - **process step** (raw material → design → prototype → production → QC → packaging → distribution)
 - **organizational responsibility** (engineering → operations → quality → logistics)
 
@@ -70,13 +71,13 @@ type: sequential_relation
 status: valid
 comprehensive:
   source: EXAMPLE
-  id: "frog-life-cycle"
+  id: 'frog-life-cycle'
 members:
-  - ref: { source: EXAMPLE, id: "egg" }
-  - ref: { source: EXAMPLE, id: "tadpole" }
-  - ref: { source: EXAMPLE, id: "tadpole-with-legs" }
-  - ref: { source: EXAMPLE, id: "froglet" }
-  - ref: { source: EXAMPLE, id: "adult-frog" }
+  - ref: { source: EXAMPLE, id: 'egg' }
+  - ref: { source: EXAMPLE, id: 'tadpole' }
+  - ref: { source: EXAMPLE, id: 'tadpole-with-legs' }
+  - ref: { source: EXAMPLE, id: 'froglet' }
+  - ref: { source: EXAMPLE, id: 'adult-frog' }
 completeness: complete
 criterion: { eng: developmental stage (temporal order) }
 ```

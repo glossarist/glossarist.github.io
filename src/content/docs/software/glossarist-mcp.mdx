@@ -11,17 +11,17 @@ description: Model Context Protocol server exposing authoritative Glossarist ter
 
 ## Available Tools
 
-| Tool | Local (`stdio`) | Live (`glossarist-server`) | What it does |
-|------|-----------------|----------------------------|--------------|
-| `list_registers` | Yes | Yes | Lists served registers with concept counts and languages |
-| `search_concepts` | Yes | Yes | Keyword designation search across all or one register/language |
-| `search_concepts_semantic` | — | Yes | Multilingual semantic vector search by meaning |
-| `get_concept` | Yes | Yes | Full concept entry: designations per language, definitions, sources, relations |
-| `get_lineage` | Yes | Yes | Cross-edition supersession chain (returns empty honestly when unmodeled) |
-| `list_editions` | Yes | Yes | Groups registers into edition series |
-| `resolve_citation` | Yes | Yes | Resolves a bibliographic citation URN to its record |
-| `resolve_entity` | — | Yes | Resolves a recognized organization/control-body entity and its attestation status |
-| `ask_register` | — | Yes | Answers a natural-language question strictly from retrieved register entries with citations |
+| Tool                       | Local (`stdio`) | Live (`glossarist-server`) | What it does                                                                                |
+| -------------------------- | --------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| `list_registers`           | Yes             | Yes                        | Lists served registers with concept counts and languages                                    |
+| `search_concepts`          | Yes             | Yes                        | Keyword designation search across all or one register/language                              |
+| `search_concepts_semantic` | —               | Yes                        | Multilingual semantic vector search by meaning                                              |
+| `get_concept`              | Yes             | Yes                        | Full concept entry: designations per language, definitions, sources, relations              |
+| `get_lineage`              | Yes             | Yes                        | Cross-edition supersession chain (returns empty honestly when unmodeled)                    |
+| `list_editions`            | Yes             | Yes                        | Groups registers into edition series                                                        |
+| `resolve_citation`         | Yes             | Yes                        | Resolves a bibliographic citation URN to its record                                         |
+| `resolve_entity`           | —               | Yes                        | Resolves a recognized organization/control-body entity and its attestation status           |
+| `ask_register`             | —               | Yes                        | Answers a natural-language question strictly from retrieved register entries with citations |
 
 All nine tools are **read-only**. Write-capable tools are governed by `WriteGuard` — an explicit required-role check per tool and an audit row for every allowed or denied decision; no write tool ships until it is guard-wired.
 

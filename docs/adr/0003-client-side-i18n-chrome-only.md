@@ -31,12 +31,14 @@ Rationale:
 ## Consequences
 
 **Pros**
+
 - Fast to ship — one PR, 4 locales
 - Honest — language switcher help text says "content pages stay in English for now"
 - No routing changes (URLs stay the same regardless of locale)
 - Reversible — content translation can be added later without removing this
 
 **Cons**
+
 - Inconsistent UX — visitors see translated hero, then English content. Documented in the language switcher help text.
 - No per-locale SEO (no `/fr/` URLs to index in French search engines). hreflang tags point at `?lang=` query strings on the homepage only.
 - Browser locale detection via `navigator.language` is imperfect (doesn't track the manual toggle)

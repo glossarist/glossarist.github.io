@@ -1,6 +1,7 @@
 # 03 — Hyperedge SVG DRY — consolidate duplicates
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
@@ -11,6 +12,7 @@ DRY violation: two SVGs cover the same ISO 704:2022 §5.5.4.2.1 canonical comput
 - `public/images/hyperedge-computer-mouse.svg` (123 lines) — created later; more elaborate (includes wire preview, ellipsis indicating more species, two-color backlines)
 
 Both are referenced:
+
 - `src/content/model/generic-relations.mdx:30` references `hyperedge-generic-computer-mouse.svg`
 - `src/content/model/hyperedges.mdx:51` references `hyperedge-computer-mouse.svg`
 
@@ -19,6 +21,7 @@ Both are referenced:
 Keep `hyperedge-computer-mouse.svg` (more complete) and delete `hyperedge-generic-computer-mouse.svg` (less complete). Update the `generic-relations.mdx` reference.
 
 Rationale:
+
 - The more elaborate version is closer to what an instructor would draw on a whiteboard
 - Wire preview ties the diagram to the data format
 - Two-color backlines reinforce multidimensionality visually

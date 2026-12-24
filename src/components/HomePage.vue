@@ -2,19 +2,17 @@
 import { ref } from 'vue'
 import { premierProjects, displayNames } from '@data/projects'
 import projectVersions from '@data/project-versions.json'
-import { useI18n } from '@/i18n'
 import HomeHeroSection from './home/HomeHeroSection.vue'
 import HomeStatsSection from './home/HomeStatsSection.vue'
-
-const { t } = useI18n()
 
 // Build-time SSOT (latest GitHub release per project); falls back to the
 // static value in projects.ts when the API was unreachable at build time.
 // Pre-release tooling (version 0.0.0, nothing on the registry yet) shows a
 // plain "preview" badge instead of a misleading version number.
 const versionFor = (slug: string) => {
-  const v = projectVersions[slug as keyof typeof projectVersions]?.version
-    ?? premierProjects.find(p => p.slug === slug)?.version
+  const v =
+    projectVersions[slug as keyof typeof projectVersions]?.version ??
+    premierProjects.find((p) => p.slug === slug)?.version
   return v === 'v0.0.0' ? 'preview' : v
 }
 
@@ -25,10 +23,10 @@ const suiteGroups = [
   { role: 'Publish for Humans', slugs: ['concept-browser'] },
   { role: 'Serve Live', slugs: ['glossarist-server', 'glossarist-sparql', 'glossarist-mcp'] },
   { role: 'Embed', slugs: ['glossarist-term'] },
-].map(group => ({
+].map((group) => ({
   role: group.role,
   projects: group.slugs
-    .map(slug => premierProjects.find(p => p.slug === slug))
+    .map((slug) => premierProjects.find((p) => p.slug === slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p)),
 }))
 
@@ -181,20 +179,29 @@ npx concept-browser serve --dir dist --port 4321`,
           <span class="g-label-text">How It Works</span>
         </div>
         <h2 class="hp-section-title">From concept to <em>publication</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">A structured pipeline that takes you from domain modeling to multilingual terminology publication.</p>
+        <p class="g-lede" style="margin-bottom: 3rem">
+          A structured pipeline that takes you from domain modeling to multilingual terminology
+          publication.
+        </p>
 
         <div class="hp-pipeline">
           <div class="hp-pipe-step">
             <span class="hp-pipe-num">01</span>
             <h4>Model</h4>
-            <p>Define your concept system using the rich Glossarist domain model — entity types, typed relationships, validation shapes.</p>
+            <p>
+              Define your concept system using the rich Glossarist domain model — entity types,
+              typed relationships, validation shapes.
+            </p>
             <a href="/model/" class="hp-pipe-link">Concept Model →</a>
           </div>
           <div class="hp-pipe-arrow">→</div>
           <div class="hp-pipe-step">
             <span class="hp-pipe-num">02</span>
             <h4>Author</h4>
-            <p>Write terminology concepts in human-readable YAML. ManagedConcept, LocalizedConcept, designations, sources.</p>
+            <p>
+              Write terminology concepts in human-readable YAML. ManagedConcept, LocalizedConcept,
+              designations, sources.
+            </p>
             <a href="/model/schemas" class="hp-pipe-link">YAML Schemas →</a>
           </div>
           <div class="hp-pipe-arrow">→</div>
@@ -208,8 +215,11 @@ npx concept-browser serve --dir dist --port 4321`,
           <div class="hp-pipe-step">
             <span class="hp-pipe-num">04</span>
             <h4>Publish &amp; Serve</h4>
-            <p>Publish statically with Concept Browser or serve dynamically with Glossarist Server (REST, /docs, SPARQL, MCP, Ask).</p>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <p>
+              Publish statically with Concept Browser or serve dynamically with Glossarist Server
+              (REST, /docs, SPARQL, MCP, Ask).
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap">
               <a href="/docs/software/concept-browser" class="hp-pipe-link">Browser →</a>
               <a href="/docs/software/glossarist-server" class="hp-pipe-link">Server →</a>
             </div>
@@ -228,13 +238,21 @@ npx concept-browser serve --dir dist --port 4321`,
           <span class="g-label-text">Software Ecosystem</span>
         </div>
         <h2 class="hp-section-title">One suite, every <em>surface</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">Eight products, four roles — author and govern, publish for humans, serve live at the edge, or embed in your own code and pages.</p>
+        <p class="g-lede" style="margin-bottom: 3rem">
+          Eight products, four roles — author and govern, publish for humans, serve live at the
+          edge, or embed in your own code and pages.
+        </p>
 
         <div class="hp-suite-groups">
           <div v-for="group in suiteGroups" :key="group.role" class="hp-suite-group">
             <h3 class="hp-suite-role">{{ group.role }}</h3>
             <div class="hp-suite-cards">
-              <a v-for="p in group.projects" :key="p.slug" :href="'/docs/software/' + p.slug" class="g-card hp-sw-card">
+              <a
+                v-for="p in group.projects"
+                :key="p.slug"
+                :href="'/docs/software/' + p.slug"
+                class="g-card hp-sw-card"
+              >
                 <div class="g-card-accent"></div>
                 <div class="hp-sw-header">
                   <h3>{{ displayNames[p.name] || p.name }}</h3>
@@ -262,7 +280,11 @@ npx concept-browser serve --dir dist --port 4321`,
           <span class="g-label-text">Developer Experience</span>
         </div>
         <h2 class="hp-section-title">Structured data, <em>any surface</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">Author in YAML, process with Ruby or JavaScript, publish with Concept Browser, serve with Glossarist Server, query with SPARQL, connect AI agents with MCP, and embed live cards with Glossarist Term.</p>
+        <p class="g-lede" style="margin-bottom: 3rem">
+          Author in YAML, process with Ruby or JavaScript, publish with Concept Browser, serve with
+          Glossarist Server, query with SPARQL, connect AI agents with MCP, and embed live cards
+          with Glossarist Term.
+        </p>
 
         <div class="hp-code-showcase">
           <div class="hp-code-tabs">
@@ -272,7 +294,9 @@ npx concept-browser serve --dir dist --port 4321`,
               class="hp-code-tab"
               :class="{ active: activeCodeTab === key }"
               @click="activeCodeTab = key"
-            >{{ panel.title.split('—')[0].trim() }}</button>
+            >
+              {{ panel.title.split('—')[0].trim() }}
+            </button>
           </div>
 
           <div class="hp-code-panel" v-if="activeCodeTab === 'yaml'">
@@ -327,7 +351,9 @@ npx concept-browser serve --dir dist --port 4321`,
             <div class="hp-code-desc">
               <h4>{{ codePanels.browser.title }}</h4>
               <p>{{ codePanels.browser.desc }}</p>
-              <a :href="codePanels.browser.link" class="g-cta">{{ codePanels.browser.linkText }} →</a>
+              <a :href="codePanels.browser.link" class="g-cta"
+                >{{ codePanels.browser.linkText }} →</a
+              >
             </div>
             <pre class="hp-code-block" v-html="codePanels.browser.code"></pre>
           </div>
@@ -353,7 +379,10 @@ npx concept-browser serve --dir dist --port 4321`,
           <span class="g-label-text">Standards Aligned</span>
         </div>
         <h2 class="hp-section-title">Built on <em>international standards</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">Every entity in the Glossarist model maps to established terminology and knowledge organization standards.</p>
+        <p class="g-lede" style="margin-bottom: 3rem">
+          Every entity in the Glossarist model maps to established terminology and knowledge
+          organization standards.
+        </p>
 
         <div class="g-card-grid g-card-grid-3">
           <a href="/reference/standards/iso-10241-1" class="g-card">
@@ -395,10 +424,18 @@ npx concept-browser serve --dir dist --port 4321`,
           <span class="g-label-text">In Production</span>
         </div>
         <h2 class="hp-section-title">Trusted by <em>standards bodies</em>.</h2>
-        <p class="g-lede" style="margin-bottom: 3rem;">Glossarist powers multilingual terminology registries for international standards organizations. <a href="/use-cases/" class="hp-inline-link">Read the use cases →</a></p>
+        <p class="g-lede" style="margin-bottom: 3rem">
+          Glossarist powers multilingual terminology registries for international standards
+          organizations. <a href="/use-cases/" class="hp-inline-link">Read the use cases →</a>
+        </p>
 
         <div class="g-card-grid g-card-grid-2">
-          <a href="https://isotc211.geolexica.org/" target="_blank" rel="noopener" class="g-card hp-user-card">
+          <a
+            href="https://isotc211.geolexica.org/"
+            target="_blank"
+            rel="noopener"
+            class="g-card hp-user-card"
+          >
             <div class="g-card-accent"></div>
             <div class="hp-user-logo"><img src="/images/iso-red.svg" alt="ISO" /></div>
             <div>
@@ -406,7 +443,12 @@ npx concept-browser serve --dir dist --port 4321`,
               <p>1,507 concepts · 15 languages — Geographic information terminology</p>
             </div>
           </a>
-          <a href="https://isotc204.geolexica.org/" target="_blank" rel="noopener" class="g-card hp-user-card">
+          <a
+            href="https://isotc204.geolexica.org/"
+            target="_blank"
+            rel="noopener"
+            class="g-card hp-user-card"
+          >
             <div class="g-card-accent"></div>
             <div class="hp-user-logo"><img src="/images/iso-red.svg" alt="ISO" /></div>
             <div>
@@ -414,15 +456,27 @@ npx concept-browser serve --dir dist --port 4321`,
               <p>Intelligent transport systems terminology registry</p>
             </div>
           </a>
-          <a href="https://osgeo.geolexica.org/" target="_blank" rel="noopener" class="g-card hp-user-card">
+          <a
+            href="https://osgeo.geolexica.org/"
+            target="_blank"
+            rel="noopener"
+            class="g-card hp-user-card"
+          >
             <div class="g-card-accent"></div>
-            <div class="hp-user-logo osgeo-wrap"><img src="/images/osgeo-logo.svg" alt="OSGeo" /></div>
+            <div class="hp-user-logo osgeo-wrap">
+              <img src="/images/osgeo-logo.svg" alt="OSGeo" />
+            </div>
             <div>
               <strong>OSGeo Geolexica</strong>
               <p>444 concepts — Open Source Geospatial Foundation terminology</p>
             </div>
           </a>
-          <a href="https://vocab.oimlsmart.org/" target="_blank" rel="noopener" class="g-card hp-user-card">
+          <a
+            href="https://vocab.oimlsmart.org/"
+            target="_blank"
+            rel="noopener"
+            class="g-card hp-user-card"
+          >
             <div class="g-card-accent"></div>
             <div class="hp-user-logo">
               <img src="/images/oiml-logo-light.svg" alt="OIML" class="block dark:hidden" />
@@ -430,10 +484,17 @@ npx concept-browser serve --dir dist --port 4321`,
             </div>
             <div>
               <strong>OIML Vocabularies</strong>
-              <p>VIM &amp; VIML across all editions (1968–2022) — browser, REST, SPARQL, MCP, and Ask</p>
+              <p>
+                VIM &amp; VIML across all editions (1968–2022) — browser, REST, SPARQL, MCP, and Ask
+              </p>
             </div>
           </a>
-          <a href="https://www.glossarist.org/iala-vocab/" target="_blank" rel="noopener" class="g-card hp-user-card">
+          <a
+            href="https://www.glossarist.org/iala-vocab/"
+            target="_blank"
+            rel="noopener"
+            class="g-card hp-user-card"
+          >
             <div class="g-card-accent"></div>
             <div class="hp-user-logo">
               <img src="/images/iala-logo-light.svg" alt="IALA" class="block dark:hidden" />
@@ -482,7 +543,9 @@ npx concept-browser serve --dir dist --port 4321`,
   font-weight: 500;
   color: var(--g-teal-text);
 }
-.home p { margin: 0; }
+.home p {
+  margin: 0;
+}
 
 .hp-container {
   max-width: 1120px;
@@ -498,7 +561,9 @@ npx concept-browser serve --dir dist --port 4321`,
    dark text on a dark background (measured 1.1:1–1.5:1). */
 
 /* ─── Sections ─── */
-.hp-section { background: var(--g-bg); }
+.hp-section {
+  background: var(--g-bg);
+}
 .hp-section-alt {
   background: var(--g-bg-soft);
   border-top: 1px solid var(--g-divider);
@@ -516,7 +581,9 @@ npx concept-browser serve --dir dist --port 4321`,
   font-weight: 600;
   text-decoration: none;
 }
-.hp-inline-link:hover { text-decoration: underline; }
+.hp-inline-link:hover {
+  text-decoration: underline;
+}
 
 /* ─── Pipeline ─── */
 .hp-pipeline {
@@ -567,7 +634,9 @@ npx concept-browser serve --dir dist --port 4321`,
   color: var(--g-brand);
   text-decoration: none;
 }
-.hp-pipe-link:hover { text-decoration: underline; }
+.hp-pipe-link:hover {
+  text-decoration: underline;
+}
 .hp-pipe-arrow {
   display: flex;
   align-items: center;
@@ -576,8 +645,13 @@ npx concept-browser serve --dir dist --port 4321`,
 }
 
 /* ─── Software cards ─── */
-.hp-sw-card { padding: 1.75rem; min-width: 0; }
-.hp-sw-card p { overflow-wrap: anywhere; }
+.hp-sw-card {
+  padding: 1.75rem;
+  min-width: 0;
+}
+.hp-sw-card p {
+  overflow-wrap: anywhere;
+}
 .hp-sw-header {
   display: flex;
   justify-content: space-between;
@@ -654,7 +728,9 @@ npx concept-browser serve --dir dist --port 4321`,
   color: var(--g-text-3);
   transition: all 0.15s;
 }
-.hp-code-tab:hover { color: var(--g-text-1); }
+.hp-code-tab:hover {
+  color: var(--g-text-1);
+}
 .hp-code-tab.active {
   color: var(--g-brand);
   border-bottom-color: var(--g-brand);
@@ -691,10 +767,20 @@ npx concept-browser serve --dir dist --port 4321`,
 }
 /* Syntax palette sized for AA in both themes: the old teal/blue values
      measured 2.46-3.54:1 on their code-block backgrounds. */
-.hp-code-block :deep(.c-key) { color: var(--g-code-key); font-weight: 600; }
-.hp-code-block :deep(.c-str) { color: var(--g-code-str); }
-.hp-code-block :deep(.c-val) { color: var(--g-code-val); }
-.hp-code-block :deep(.c-comment) { color: var(--g-text-3); font-style: italic; }
+.hp-code-block :deep(.c-key) {
+  color: var(--g-code-key);
+  font-weight: 600;
+}
+.hp-code-block :deep(.c-str) {
+  color: var(--g-code-str);
+}
+.hp-code-block :deep(.c-val) {
+  color: var(--g-code-val);
+}
+.hp-code-block :deep(.c-comment) {
+  color: var(--g-text-3);
+  font-style: italic;
+}
 
 .hp-format-grid {
   display: grid;
@@ -750,7 +836,10 @@ npx concept-browser serve --dir dist --port 4321`,
   border: 1px solid var(--g-divider);
   flex-shrink: 0;
 }
-.hp-user-logo img { max-width: 80%; max-height: 80%; }
+.hp-user-logo img {
+  max-width: 80%;
+  max-height: 80%;
+}
 .hp-user-card strong {
   display: block;
   font-family: var(--g-font-display);
@@ -763,7 +852,9 @@ npx concept-browser serve --dir dist --port 4321`,
   font-size: 0.875rem;
   color: var(--g-text-2);
 }
-.osgeo-wrap { background: #1a1a2e; }
+.osgeo-wrap {
+  background: #1a1a2e;
+}
 
 /* ─── CTA ─── */
 .hp-cta-section {
@@ -789,7 +880,9 @@ npx concept-browser serve --dir dist --port 4321`,
 }
 /* This section sits on its own dark gradient — the accent `em` keeps the
    bright teal here (4.9:1 on navy) instead of the light-mode deep variant. */
-.hp-cta-title em { color: var(--g-teal); }
+.hp-cta-title em {
+  color: var(--g-teal);
+}
 .hp-cta-actions {
   display: flex;
   flex-wrap: wrap;
@@ -799,19 +892,35 @@ npx concept-browser serve --dir dist --port 4321`,
 
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
-  .hp-pipeline { flex-direction: column; }
+  .hp-pipeline {
+    flex-direction: column;
+  }
   .hp-pipe-arrow {
     transform: rotate(90deg);
     justify-content: center;
     padding: 0.25rem 0;
   }
-  .hp-suite-cards { grid-template-columns: 1fr; }
-  .hp-code-panel { grid-template-columns: 1fr; }
-  .hp-code-desc { border-right: none; border-bottom: 1px solid var(--g-divider); }
+  .hp-suite-cards {
+    grid-template-columns: 1fr;
+  }
+  .hp-code-panel {
+    grid-template-columns: 1fr;
+  }
+  .hp-code-desc {
+    border-right: none;
+    border-bottom: 1px solid var(--g-divider);
+  }
 }
 @media (max-width: 640px) {
-  .hp-container { padding: 3.5rem 1.25rem; }
-  .hp-format-grid { grid-template-columns: repeat(2, 1fr); }
-  .hp-code-tab { padding: 0.625rem 0.875rem; font-size: 0.75rem; }
+  .hp-container {
+    padding: 3.5rem 1.25rem;
+  }
+  .hp-format-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hp-code-tab {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.75rem;
+  }
 }
 </style>

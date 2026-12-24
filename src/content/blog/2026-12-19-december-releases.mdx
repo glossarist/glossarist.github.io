@@ -1,6 +1,6 @@
 ---
-title: "December releases across the Glossarist suite"
-description: "glossarist-js 0.4.70 ships the <glossarist-term> web component as the glossarist/term subpath export; concept-browser 0.8.23 adds shareable SPARQL query permalinks and native wire-model reads; glossarist-sparql 0.2.1, glossarist-mcp 0.3.2, and glossarist-ruby 2.14.20 round out the month."
+title: 'December releases across the Glossarist suite'
+description: 'glossarist-js 0.4.70 ships the <glossarist-term> web component as the glossarist/term subpath export; concept-browser 0.8.23 adds shareable SPARQL query permalinks and native wire-model reads; glossarist-sparql 0.2.1, glossarist-mcp 0.3.2, and glossarist-ruby 2.14.20 round out the month.'
 authors:
   - Ribose
 date: 2026-12-19
@@ -18,12 +18,12 @@ concept model.
 
 The JavaScript SDK is the busiest corner of the month:
 
-| Version | What shipped |
-|---|---|
+| Version    | What shipped                                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **0.4.70** | The `<glossarist-term>` web component exported as the **`glossarist/term`** subpath; `gloss:hasMember` emission for partitive relation members (concept-model v3.3); concept-model artifacts synced to v3.3.0 |
-| **0.4.69** | `DetailedDefinition.type` — the native ISO 704:2022 definition type, with round-trip and RDF `gloss:hasDefinitionType` emission |
-| **0.4.68** | `RelatedConcept` native `sourceId` and `citation` attributes |
-| **0.4.67** | Documentation links to the product page and suite overview |
+| **0.4.69** | `DetailedDefinition.type` — the native ISO 704:2022 definition type, with round-trip and RDF `gloss:hasDefinitionType` emission                                                                               |
+| **0.4.68** | `RelatedConcept` native `sourceId` and `citation` attributes                                                                                                                                                  |
+| **0.4.67** | Documentation links to the product page and suite overview                                                                                                                                                    |
 
 The `<glossarist-term>` card now installs with the SDK — no second package:
 
@@ -32,15 +32,11 @@ npm install glossarist
 ```
 
 ```js
-import 'glossarist/term';   // registers <glossarist-term>
+import 'glossarist/term' // registers <glossarist-term>
 ```
 
 ```html
-<glossarist-term
-  base="https://vocab.oimlsmart.org"
-  register="vim-2012"
-  uuid="1.6"
-  lang="eng">
+<glossarist-term base="https://vocab.oimlsmart.org" register="vim-2012" uuid="1.6" lang="eng">
 </glossarist-term>
 ```
 
@@ -89,12 +85,12 @@ repo keeps its IIFE build for script-tag pages with no bundler.
 
 ## Get the versions
 
-| Product | Version |
-|---|---|
-| [Concept Browser](/docs/software/concept-browser) | 0.8.23 |
-| [Glossarist JS](/docs/software/glossarist-js) | 0.4.70 |
-| [Glossarist Ruby](/docs/software/glossarist-ruby) | 2.14.20 |
-| [Glossarist SPARQL](/docs/software/glossarist-sparql) | 0.2.1 |
-| [Glossarist MCP](/docs/software/glossarist-mcp) | 0.3.2 |
+| Product                                               | Version                        |
+| ----------------------------------------------------- | ------------------------------ |
+| [Concept Browser](/docs/software/concept-browser)     | 0.8.23                         |
+| [Glossarist JS](/docs/software/glossarist-js)         | 0.4.70                         |
+| [Glossarist Ruby](/docs/software/glossarist-ruby)     | 2.14.20                        |
+| [Glossarist SPARQL](/docs/software/glossarist-sparql) | 0.2.1                          |
+| [Glossarist MCP](/docs/software/glossarist-mcp)       | 0.3.2                          |
 | [Glossarist Server](/docs/software/glossarist-server) | 0.1.0 (build `b2026-12-11-v1`) |
-| [Concept model](/model/) | v3.3.0 |
+| [Concept model](/model/)                              | v3.3.0                         |

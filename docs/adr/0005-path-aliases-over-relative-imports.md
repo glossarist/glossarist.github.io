@@ -26,12 +26,14 @@ This is the TypeScript / Astro analog of the project's global Ruby rule forbiddi
 ## Consequences
 
 **Pros**
+
 - File moves don't break imports
 - Less cognitive load when reading imports
 - Consistent style across the codebase
 - Aligns with the project's broader principle against fragile path dependencies
 
 **Cons**
+
 - Slightly more setup overhead for new contributors (must learn the four aliases)
 - Test imports in `test/` still use relative paths to `../src/...` — acceptable because tests don't move independently of `src/`
 

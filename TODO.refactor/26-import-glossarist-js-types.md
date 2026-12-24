@@ -1,11 +1,13 @@
 # TODO 26 — Import glossarist-js types when *Json interfaces are public
 
 ## Status
+
 ☐ Not started — blocked on glossarist-js re-exporting `*Json` interfaces from its public API
 
 ## Motivation
 
 glossarist-js v0.4.51 is now fully TypeScript. It exports:
+
 - Runtime model classes: `Concept`, `PartitiveHyperedge`, `PartitiveMember`, `GenericMember`, etc.
 - Enum constants: `RELATIONSHIP_TYPES`, `PARTITIVE_ENUMERATION_VALUES`, etc.
 - Internal `*Json` interfaces: `ConceptJson`, `AbstractHyperedgeJson`, `ConceptRefJson`, etc.
@@ -20,12 +22,12 @@ glossarist-js should re-export its `*Json` interfaces from `src/models/index.ts`
 
 ```ts
 // src/models/index.ts addition:
-export type { ConceptJson } from './concept.js';
-export type { LocalizedConceptJson } from './localized-concept.js';
-export type { AbstractHyperedgeJson } from './abstract-hyperedge.js';
-export type { HyperedgeMemberJson } from './hyperedge-member.js';
-export type { ConceptRefJson } from './concept-ref.js';
-export type { RelatedConceptJson } from './related-concept.js';
+export type { ConceptJson } from './concept.js'
+export type { LocalizedConceptJson } from './localized-concept.js'
+export type { AbstractHyperedgeJson } from './abstract-hyperedge.js'
+export type { HyperedgeMemberJson } from './hyperedge-member.js'
+export type { ConceptRefJson } from './concept-ref.js'
+export type { RelatedConceptJson } from './related-concept.js'
 // ... etc
 ```
 

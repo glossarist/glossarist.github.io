@@ -11,35 +11,35 @@ A Glossarist **dataset** is a self-contained collection of concepts, sections, a
 
 The `register.yaml` file lives at the root of each dataset directory. It declares who owns the dataset, how it's organized, which URNs identify it, and which languages it covers.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `schema_type` | `"glossarist"` (const) | Always `glossarist` |
-| `schema_version` | string | Schema major version (e.g. `"3"`) |
-| `id` | string | Dataset identifier, unique within deployment |
-| `ref` | string | Publication reference (e.g. `"OIML V 1:2022"`) |
-| `year` | integer | Publication year |
-| `urn` | string | Primary URN (e.g. `urn:oiml:pub:v:1:2022`) |
-| `urnAliases` | string[] | Additional URN patterns for resolution |
-| `status` | enum | `current` \| `superseded` \| `retired` |
-| `supersedes` | string | ID of the dataset edition this one supersedes |
-| `owner` | string | Owning organization (`OIML`, `IEC`, `ISO`) |
-| `sourceRepo` | string (URI) | URL of the source repository |
-| `languages` | string[] | ISO 639-2 language codes available |
-| `languageOrder` | string[] | Preferred display order for languages |
-| `ordering` | enum | `systematic` \| `mixed` \| `alphabetical` |
-| `sections` | [Section](#sections)[] | Hierarchical section tree |
-| `description` | localized string | Localized dataset descriptions keyed by language code |
-| `about` | localized string | Localized about-page paths keyed by language code |
-| `logo` | string | Relative path to dataset logo |
+| Field            | Type                   | Description                                           |
+| ---------------- | ---------------------- | ----------------------------------------------------- |
+| `schema_type`    | `"glossarist"` (const) | Always `glossarist`                                   |
+| `schema_version` | string                 | Schema major version (e.g. `"3"`)                     |
+| `id`             | string                 | Dataset identifier, unique within deployment          |
+| `ref`            | string                 | Publication reference (e.g. `"OIML V 1:2022"`)        |
+| `year`           | integer                | Publication year                                      |
+| `urn`            | string                 | Primary URN (e.g. `urn:oiml:pub:v:1:2022`)            |
+| `urnAliases`     | string[]               | Additional URN patterns for resolution                |
+| `status`         | enum                   | `current` \| `superseded` \| `retired`                |
+| `supersedes`     | string                 | ID of the dataset edition this one supersedes         |
+| `owner`          | string                 | Owning organization (`OIML`, `IEC`, `ISO`)            |
+| `sourceRepo`     | string (URI)           | URL of the source repository                          |
+| `languages`      | string[]               | ISO 639-2 language codes available                    |
+| `languageOrder`  | string[]               | Preferred display order for languages                 |
+| `ordering`       | enum                   | `systematic` \| `mixed` \| `alphabetical`             |
+| `sections`       | [Section](#sections)[] | Hierarchical section tree                             |
+| `description`    | localized string       | Localized dataset descriptions keyed by language code |
+| `about`          | localized string       | Localized about-page paths keyed by language code     |
+| `logo`           | string                 | Relative path to dataset logo                         |
 
 ### Example
 
 ```yaml
 # vim-2022/register.yaml
 schema_type: glossarist
-schema_version: "3"
+schema_version: '3'
 id: vim-2022
-ref: "ISO/IEC Guide 99:2022"
+ref: 'ISO/IEC Guide 99:2022'
 year: 2022
 urn: urn:iso:iso-iec:guide:99:2022
 status: current
@@ -50,15 +50,15 @@ languages: [eng, fra, rus, deu, ara, zho, jpn]
 languageOrder: [eng, fra, rus]
 ordering: systematic
 sections:
-  - id: "1"
-    names: { eng: "Quantities and units", fra: "Grandeurs et unités" }
+  - id: '1'
+    names: { eng: 'Quantities and units', fra: 'Grandeurs et unités' }
     children:
-      - id: "1.1"
-        names: { eng: "General", fra: "Généralités" }
-      - id: "1.2"
-        names: { eng: "Quantities", fra: "Grandeurs" }
+      - id: '1.1'
+        names: { eng: 'General', fra: 'Généralités' }
+      - id: '1.2'
+        names: { eng: 'Quantities', fra: 'Grandeurs' }
 description:
-  eng: "The International Vocabulary of Metrology"
+  eng: 'The International Vocabulary of Metrology'
 logo: vim-logo.svg
 ```
 
@@ -66,12 +66,12 @@ logo: vim-logo.svg
 
 Sections are hierarchical structural divisions within a dataset. They group related concepts for navigation and rendering, and support **transitive membership** — a concept placed in section `1.2.3` is automatically a member of `1.2` and `1`.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | string | Section identifier (e.g. `"1.2.3"`) |
-| `names` | localized string | Localized section titles keyed by language code |
-| `ordering` | enum | Per-section ordering override |
-| `children` | [Section](#sections)[] | Child sections |
+| Field      | Type                   | Description                                     |
+| ---------- | ---------------------- | ----------------------------------------------- |
+| `id`       | string                 | Section identifier (e.g. `"1.2.3"`)             |
+| `names`    | localized string       | Localized section titles keyed by language code |
+| `ordering` | enum                   | Per-section ordering override                   |
+| `children` | [Section](#sections)[] | Child sections                                  |
 
 ### Transitive cascading
 
@@ -99,11 +99,11 @@ eng:
 
 Datasets and individual sections declare how concepts should be ordered when rendered. The `ordering` value comes from the [ordering-method taxonomy](/reference/ontology):
 
-| Value | Description |
-|-------|-------------|
-| `systematic` | Tree hierarchy, top-down left-to-right. Broader concepts before narrower. Uses dot-separated identifiers and explicit broader/narrower edges. |
-| `mixed` | Pedagogical sequence — fundamental concepts first, then specific. No strict tree hierarchy. |
-| `alphabetical` | Sorted by preferred designation. Derived at render time from localized concept data. |
+| Value          | Description                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `systematic`   | Tree hierarchy, top-down left-to-right. Broader concepts before narrower. Uses dot-separated identifiers and explicit broader/narrower edges. |
+| `mixed`        | Pedagogical sequence — fundamental concepts first, then specific. No strict tree hierarchy.                                                   |
+| `alphabetical` | Sorted by preferred designation. Derived at render time from localized concept data.                                                          |
 
 A child section may override its parent's `ordering`. The concept-browser uses these values to determine sidebar ordering and the default concept listing order.
 
@@ -115,17 +115,18 @@ Each dataset may carry a single `bibliography.yaml` file at its root — a flat 
 # vim-2022/bibliography.yaml
 bibliography:
   - id: iso-704
-    reference: "ISO 704"
-    title: "Terminology work — Principles and methods"
+    reference: 'ISO 704'
+    title: 'Terminology work — Principles and methods'
     type: standard
     link: https://www.iso.org/standard/79077.html
   - id: iso-1087
-    reference: "ISO 1087-1"
-    title: "Terminology work — Vocabulary"
+    reference: 'ISO 1087-1'
+    title: 'Terminology work — Vocabulary'
     type: standard
 ```
 
 These entries are referenced from concept sources via the cite mention syntax (see [Sources → Inline citations](/model/sources#inline-citations)).
+
 ## Dataset assets
 
 A v3 dataset directory typically contains:

@@ -36,22 +36,23 @@ const SECTION_ORDER = Object.keys(SECTION_LABELS).sort((a, b) => b.length - a.le
 export function deriveBreadcrumbs(pathname: string): BreadcrumbItem[] {
   if (pathname === '/' || pathname === '') return []
 
-  const prefix = SECTION_ORDER.find(p => pathname.startsWith(p))
+  const prefix = SECTION_ORDER.find((p) => pathname.startsWith(p))
   if (!prefix) return []
 
-  const items: BreadcrumbItem[] = [
-    { name: SECTION_LABELS[prefix], url: prefix },
-  ]
+  const items: BreadcrumbItem[] = [{ name: SECTION_LABELS[prefix], url: prefix }]
 
   // Add the leaf (current page) if it's not the section root
-  const leaf = pathname.slice(prefix.length).replace(/\/$/, '').replace(/\/index$/, '')
+  const leaf = pathname
+    .slice(prefix.length)
+    .replace(/\/$/, '')
+    .replace(/\/index$/, '')
   if (leaf && leaf !== 'index') {
     // Capitalize first letter, replace hyphens with spaces for readability
     const leafLabel = leaf
       .split('/')
       .pop()!
       .split('-')
-      .map(seg => seg.charAt(0).toUpperCase() + seg.slice(1))
+      .map((seg) => seg.charAt(0).toUpperCase() + seg.slice(1))
       .join(' ')
     items.push({ name: leafLabel, url: pathname })
   }

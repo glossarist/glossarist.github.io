@@ -97,7 +97,7 @@ datasets:
   - id: my-vocab-2026
     title: My Vocabulary 2026
     local_path: datasets/my-vocab-2026
-    color: { light: "#004996", dark: "#61b4ff" }
+    color: { light: '#004996', dark: '#61b4ff' }
 
 dataset_groups:
   - id: my-vocab
@@ -114,25 +114,25 @@ Adding a new dataset requires **zero code changes** — add an entry under `data
 
 ## Dataset groups
 
-| Kind | Description | Example |
-|------|-------------|---------|
-| `lineage` | Edition series — same vocabulary across publication years | VIML 1968/2000/2013/2022 |
-| `topic` | Topical bundles — different vocabularies covering one domain | All metrology datasets |
-| `publisher` | Publication families — everything by one owner | All OIML publications |
-| `curated` | Curated collections — hand-picked concepts from many sources | "Foundational concepts" |
+| Kind        | Description                                                  | Example                  |
+| ----------- | ------------------------------------------------------------ | ------------------------ |
+| `lineage`   | Edition series — same vocabulary across publication years    | VIML 1968/2000/2013/2022 |
+| `topic`     | Topical bundles — different vocabularies covering one domain | All metrology datasets   |
+| `publisher` | Publication families — everything by one owner               | All OIML publications    |
+| `curated`   | Curated collections — hand-picked concepts from many sources | "Foundational concepts"  |
 
 ## RDF, SHACL & Bulk Exports
 
 Every build emits SHACL-conformant RDF graphs alongside single-file distributions in `dist/data/`:
 
-| Artifact | Format / RDF type | Contents |
-|----------|-------------------|----------|
-| `{id}.csv` | CSV (UTF-8 BOM + CRLF, RFC 4180) | One row per concept × language — opens directly in Excel |
-| `{id}.jsonld` | SKOS / GLOSS JSON-LD | All concepts in one `@graph` document |
-| `{id}.ttl` | Turtle (`dcat:Dataset` + `skos:ConceptScheme`) | Dataset metadata and sections tree |
-| `bib.ttl` | Turtle (`dcterms:BibliographicResource`) | Bibliography graph |
-| `_vocab.ttl` | Turtle | Cross-dataset vocabulary graph |
-| `activity/*.ttl` · `versions.ttl` | Turtle (`prov:Activity` / `prov:Entity`) | Build provenance and version chain |
+| Artifact                          | Format / RDF type                              | Contents                                                 |
+| --------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| `{id}.csv`                        | CSV (UTF-8 BOM + CRLF, RFC 4180)               | One row per concept × language — opens directly in Excel |
+| `{id}.jsonld`                     | SKOS / GLOSS JSON-LD                           | All concepts in one `@graph` document                    |
+| `{id}.ttl`                        | Turtle (`dcat:Dataset` + `skos:ConceptScheme`) | Dataset metadata and sections tree                       |
+| `bib.ttl`                         | Turtle (`dcterms:BibliographicResource`)       | Bibliography graph                                       |
+| `_vocab.ttl`                      | Turtle                                         | Cross-dataset vocabulary graph                           |
+| `activity/*.ttl` · `versions.ttl` | Turtle (`prov:Activity` / `prov:Entity`)       | Build provenance and version chain                       |
 
 The RDF serialization layer lives in [Glossarist JS](/docs/software/glossarist-js) so fixes propagate across every consumer.
 

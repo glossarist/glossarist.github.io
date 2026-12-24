@@ -56,6 +56,7 @@ const { title, description } = Astro.props
 ### 2.4 — Layout: `DocLayout.astro` (sidebar + outline)
 
 For `/docs/**` and `/reference/**` pages. Includes:
+
 - Sidebar (per-section, see 06-search-and-navigation.md)
 - Right-side outline (h2/h3 in-page anchors)
 - Breadcrumb
@@ -71,6 +72,7 @@ For `/blog/**` pages. Simpler than DocLayout — no sidebar, no outline. Renders
 ### 2.6 — Component: `ThemeToggle.astro` + island
 
 The dark/light toggle in the nav. VitePress ships this; we need our own. Replicates:
+
 - Reads `localStorage.getItem('vitepress-theme-appearance')`
 - Toggles `document.documentElement.classList` between dark/light
 - Updates the persisted preference

@@ -32,7 +32,7 @@ describe('LanguageSwitcher', () => {
     const options = wrapper.findAll('.lang-option')
     expect(options.length).toBe(4)
     // Each shows the native label
-    const natives = options.map(o => o.find('.lang-native').text())
+    const natives = options.map((o) => o.find('.lang-native').text())
     expect(natives).toContain('English')
     expect(natives).toContain('Français')
     expect(natives).toContain('简体中文')

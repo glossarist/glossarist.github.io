@@ -33,11 +33,11 @@ In the migration PR, the following are deleted in a single commit:
 
 ```yaml
 - name: Build
-  run: npm run build   # astro build
+  run: npm run build # astro build
 - name: Upload artifact
   uses: actions/upload-pages-artifact@v4
   with:
-    path: dist   # was .vitepress/dist
+    path: dist # was .vitepress/dist
 ```
 
 ## Acceptance

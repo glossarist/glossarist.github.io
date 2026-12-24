@@ -1,11 +1,13 @@
 # 20 — Define ConceptYaml domain type + replace ad-hoc `any` in playgrounds
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
 
 The playgrounds (`HyperedgePlayground.vue`, `ValidatorPlayground.vue`) accept user YAML and process it. Currently the YAML is typed as `any`, which:
+
 - Bypasses TypeScript's type system
 - Allows unchecked property access (`data.related[0].type` won't error if `related` is missing)
 - Makes refactoring dangerous (no compiler help)
@@ -27,7 +29,7 @@ export interface ConceptRef {
 }
 
 export interface DesignationYaml {
-  type?: string  // expression | abbreviation | symbol | ...
+  type?: string // expression | abbreviation | symbol | ...
   designation?: string
   normative_status?: 'preferred' | 'admitted' | 'deprecated'
   term_type?: string
@@ -57,7 +59,7 @@ export interface LocalizedConceptYaml {
 }
 
 export interface RelatedYaml {
-  type: string  // validated against RELATED_TYPE_ENUM
+  type: string // validated against RELATED_TYPE_ENUM
   ref?: ConceptRef
   content?: string
   target?: string
@@ -75,7 +77,7 @@ export interface HyperedgeYaml {
   type: 'partitive_relation' | 'generic_relation' | 'sequential_relation'
   comprehensive: ConceptRef
   members: HyperedgeMemberYaml[]
-  partitives?: HyperedgeMemberYaml[]  // legacy alias
+  partitives?: HyperedgeMemberYaml[] // legacy alias
   completeness?: 'complete' | 'partial'
   criterion?: Record<string, string>
   status?: string

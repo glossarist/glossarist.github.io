@@ -4,18 +4,18 @@
 
 ## Source components
 
-| Component | LOC | Hydration strategy | Reason |
-|---|---|---|---|
-| HomePage | 1632 | `client:load` | Hero, software grid, features — interactive on first paint |
-| OntologyBrowser | 1582 | `client:visible` | Heavy; only runs when scrolled into view |
-| SchemaReference | 744 | `client:visible` | Same |
-| YamlSchemas | 499 | `client:visible` | Same |
-| RelationshipTypes | 263 | `client:visible` | Same |
-| BlogIndex | 192 | `client:idle` | Filters/sort after first paint |
-| ModelLanding | 178 | `client:load` | Visible on first paint |
-| BlogByline | 124 | `client:load` | Renders byline immediately |
-| ReleaseDownloader | 92 | `client:idle` | Fetches from GitHub; can wait |
-| LogoMerge | 48 | Static (no hydration) | Pure SVG, no interactivity |
+| Component         | LOC  | Hydration strategy    | Reason                                                     |
+| ----------------- | ---- | --------------------- | ---------------------------------------------------------- |
+| HomePage          | 1632 | `client:load`         | Hero, software grid, features — interactive on first paint |
+| OntologyBrowser   | 1582 | `client:visible`      | Heavy; only runs when scrolled into view                   |
+| SchemaReference   | 744  | `client:visible`      | Same                                                       |
+| YamlSchemas       | 499  | `client:visible`      | Same                                                       |
+| RelationshipTypes | 263  | `client:visible`      | Same                                                       |
+| BlogIndex         | 192  | `client:idle`         | Filters/sort after first paint                             |
+| ModelLanding      | 178  | `client:load`         | Visible on first paint                                     |
+| BlogByline        | 124  | `client:load`         | Renders byline immediately                                 |
+| ReleaseDownloader | 92   | `client:idle`         | Fetches from GitHub; can wait                              |
+| LogoMerge         | 48   | Static (no hydration) | Pure SVG, no interactivity                                 |
 
 ## Tasks
 
@@ -26,6 +26,7 @@ Copy `.vitepress/theme/components/*.vue` → `astro/src/components/*.vue`. No so
 ### 4.2 — Replace VitePress-specific imports
 
 Some components use `vitepress` APIs:
+
 - `BlogByline.vue` — `useData()` for frontmatter + page.lastUpdated
 - `BlogIndex.vue` — `createContentLoader`
 - `HomePage.vue`, `ModelLanding.vue` — possibly `useData`
@@ -48,7 +49,7 @@ Refactor `BlogByline.vue` to accept `authors`, `date`, `lastUpdated` as props (w
 ```vue
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useData } from 'vitepress'  // optional fallback for VitePress
+import { useData } from 'vitepress' // optional fallback for VitePress
 import { formatDate, formatLastUpdated, formatAuthors } from '../data/format'
 
 const props = defineProps<{
@@ -64,13 +65,16 @@ try {
   const vp = useData()
   if (!props.authors) frontmatter = vp.frontmatter.value
   if (props.lastUpdated === undefined) page = vp.page.value
-} catch { /* not in VitePress */ }
+} catch {
+  /* not in VitePress */
+}
 </script>
 ```
 
 ### 4.3 — Replace `createContentLoader`
 
 In VitePress:
+
 ```ts
 import { createContentLoader } from 'vitepress'
 export default createContentLoader('blog/*.md')
@@ -122,6 +126,7 @@ Refactor `BlogIndex.vue` to accept `posts` as a prop instead of using the loader
 ### 4.5 — Vitest coverage for ported components
 
 Existing tests in `test/components/*.test.ts` continue to work because:
+
 - Tests import directly from `astro/src/components/*.vue` (after path update)
 - Mocked `vitepress` module still works (fallback path takes over)
 

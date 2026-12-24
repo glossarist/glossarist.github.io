@@ -36,13 +36,15 @@ const viewMode = ref<'ref' | 'raw'>('ref')
 const expandedDefs = ref<Set<string>>(new Set())
 const sidebarOpen = ref(false)
 
-const currentVersion = computed(() => versions.value.find(v => v.version === activeVersion.value))
+const currentVersion = computed(() => versions.value.find((v) => v.version === activeVersion.value))
 const schemaEntries = computed(() => currentVersion.value?.schemas ?? [])
-const activeSchema = computed(() => schemaEntries.value.find(s => s.file === activeSchemaFile.value) ?? null)
+const activeSchema = computed(
+  () => schemaEntries.value.find((s) => s.file === activeSchemaFile.value) ?? null,
+)
 const schemaData = computed(() => activeSchema.value?.data ?? null)
 const activeExample = computed(() => {
   if (!activeExampleFile.value) return null
-  return currentVersion.value?.examples.find(e => e.file === activeExampleFile.value) ?? null
+  return currentVersion.value?.examples.find((e) => e.file === activeExampleFile.value) ?? null
 })
 
 function loadSchema(file: string) {
@@ -61,7 +63,7 @@ function loadExample(file: string) {
 function switchVersion(ver: string) {
   activeVersion.value = ver
   activeExampleFile.value = ''
-  const vi = versions.value.find(v => v.version === ver)
+  const vi = versions.value.find((v) => v.version === ver)
   if (vi?.schemas.length) loadSchema(vi.schemas[0].file)
 }
 
@@ -80,8 +82,8 @@ function resolveType(s: JsonSchema, root: JsonSchema): string {
     return r ? resolveType(r, root) : (s.$ref.split('/').pop() ?? s.$ref)
   }
   if (s.enum) return 'enum'
-  if (s.allOf) return s.allOf.map(a => resolveType(a, root)).join(' & ')
-  if (s.anyOf) return s.anyOf.map(a => resolveType(a, root)).join(' | ')
+  if (s.allOf) return s.allOf.map((a) => resolveType(a, root)).join(' & ')
+  if (s.anyOf) return s.anyOf.map((a) => resolveType(a, root)).join(' | ')
   if (s.type === 'array' && s.items) return `${resolveType(s.items, root)}[]`
   if (s.type === 'object') return 'object'
   return s.type ?? 'any'
@@ -89,15 +91,27 @@ function resolveType(s: JsonSchema, root: JsonSchema): string {
 
 function resolveEnum(s: JsonSchema, root: JsonSchema): string[] | null {
   if (s.enum) return s.enum
-  if (s.$ref) { const r = resolveRef(s.$ref, root); if (r) return resolveEnum(r, root) }
-  if (s.allOf) { for (const sub of s.allOf) { const e = resolveEnum(sub, root); if (e) return e } }
+  if (s.$ref) {
+    const r = resolveRef(s.$ref, root)
+    if (r) return resolveEnum(r, root)
+  }
+  if (s.allOf) {
+    for (const sub of s.allOf) {
+      const e = resolveEnum(sub, root)
+      if (e) return e
+    }
+  }
   return null
 }
 
 function topProps() {
   if (!schemaData.value) return []
   const root = schemaData.value
-  return Object.entries(root.properties ?? {}).map(([name, prop]) => ({ name, prop: prop as JsonSchema, root }))
+  return Object.entries(root.properties ?? {}).map(([name, prop]) => ({
+    name,
+    prop: prop as JsonSchema,
+    root,
+  }))
 }
 
 function allDefs() {
@@ -107,12 +121,17 @@ function allDefs() {
 
 function defProps(defSchema: JsonSchema) {
   if (!schemaData.value || !defSchema.properties) return []
-  return Object.entries(defSchema.properties).map(([name, prop]) => ({ name, prop: prop as JsonSchema, root: schemaData.value! }))
+  return Object.entries(defSchema.properties).map(([name, prop]) => ({
+    name,
+    prop: prop as JsonSchema,
+    root: schemaData.value!,
+  }))
 }
 
 function toggleDef(name: string) {
   const next = new Set(expandedDefs.value)
-  next.has(name) ? next.delete(name) : next.add(name)
+  if (next.has(name)) next.delete(name)
+  else next.add(name)
   expandedDefs.value = next
 }
 
@@ -132,18 +151,49 @@ function exampleGroups() {
     <!-- Top bar: version switcher + view toggle -->
     <div class="sb-bar">
       <div class="sb-bar-left">
-        <button class="sb-sidebar-toggle" @click="sidebarOpen = !sidebarOpen" :aria-label="sidebarOpen ? 'Close navigation' : 'Open navigation'">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        <button
+          class="sb-sidebar-toggle"
+          @click="sidebarOpen = !sidebarOpen"
+          :aria-label="sidebarOpen ? 'Close navigation' : 'Open navigation'"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 12h18M3 6h18M3 18h18" />
+          </svg>
         </button>
         <div class="sb-version-pills">
-          <button v-for="ver in versions" :key="ver.version" class="sb-pill" :class="{ active: activeVersion === ver.version }" @click="switchVersion(ver.version)">
+          <button
+            v-for="ver in versions"
+            :key="ver.version"
+            class="sb-pill"
+            :class="{ active: activeVersion === ver.version }"
+            @click="switchVersion(ver.version)"
+          >
             {{ ver.version.toUpperCase() }}
           </button>
         </div>
       </div>
       <div v-if="!activeExampleFile" class="sb-view-toggle">
-        <button class="sb-toggle-btn" :class="{ active: viewMode === 'ref' }" @click="viewMode = 'ref'">Reference</button>
-        <button class="sb-toggle-btn" :class="{ active: viewMode === 'raw' }" @click="viewMode = 'raw'">YAML</button>
+        <button
+          class="sb-toggle-btn"
+          :class="{ active: viewMode === 'ref' }"
+          @click="viewMode = 'ref'"
+        >
+          Reference
+        </button>
+        <button
+          class="sb-toggle-btn"
+          :class="{ active: viewMode === 'raw' }"
+          @click="viewMode = 'raw'"
+        >
+          YAML
+        </button>
       </div>
     </div>
 
@@ -155,7 +205,13 @@ function exampleGroups() {
       <aside class="sb-nav" :class="{ open: sidebarOpen }">
         <div class="sb-nav-group">
           <h4 class="sb-nav-heading">Schemas</h4>
-          <button v-for="s in schemaEntries" :key="s.file" class="sb-nav-link" :class="{ active: activeSchemaFile === s.file && !activeExampleFile }" @click="loadSchema(s.file)">
+          <button
+            v-for="s in schemaEntries"
+            :key="s.file"
+            class="sb-nav-link"
+            :class="{ active: activeSchemaFile === s.file && !activeExampleFile }"
+            @click="loadSchema(s.file)"
+          >
             <span class="sb-nav-dot"></span>
             {{ s.file.replace(/\.(yaml|yml)$/, '') }}
           </button>
@@ -164,7 +220,13 @@ function exampleGroups() {
           <h4 class="sb-nav-heading">Examples</h4>
           <div v-for="group in exampleGroups()" :key="group.prefix" class="sb-ex-group">
             <span class="sb-ex-label">{{ group.prefix }}</span>
-            <button v-for="f in group.files" :key="f" class="sb-nav-link sb-nav-sub" :class="{ active: activeExampleFile === f }" @click="loadExample(f)">
+            <button
+              v-for="f in group.files"
+              :key="f"
+              class="sb-nav-link sb-nav-sub"
+              :class="{ active: activeExampleFile === f }"
+              @click="loadExample(f)"
+            >
               {{ f.replace(/^.+?-(.+)\.yaml$/, '$1') }}
             </button>
           </div>
@@ -177,7 +239,16 @@ function exampleGroups() {
         <div v-if="activeExample" class="sb-panel">
           <div class="sb-panel-bar">
             <button class="sb-back" @click="backToSchema">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
               Schema
             </button>
             <span class="sb-panel-title">{{ activeExample.file }}</span>
@@ -205,7 +276,9 @@ function exampleGroups() {
             <div class="sb-panel-header">
               <div>
                 <h2 class="sb-title">{{ schemaData.title || activeSchemaFile }}</h2>
-                <p v-if="schemaData.description" class="sb-subtitle">{{ schemaData.description }}</p>
+                <p v-if="schemaData.description" class="sb-subtitle">
+                  {{ schemaData.description }}
+                </p>
               </div>
               <span class="sb-panel-badge">{{ activeVersion.toUpperCase() }}</span>
             </div>
@@ -219,13 +292,19 @@ function exampleGroups() {
                     <code class="sb-prop-name">{{ info.name }}</code>
                     <span class="sb-prop-type">{{ resolveType(info.prop, info.root) }}</span>
                   </div>
-                  <p v-if="info.prop.description" class="sb-prop-desc">{{ info.prop.description }}</p>
+                  <p v-if="info.prop.description" class="sb-prop-desc">
+                    {{ info.prop.description }}
+                  </p>
                   <div v-if="resolveEnum(info.prop, info.root)" class="sb-enum-row">
-                    <code v-for="v in resolveEnum(info.prop, info.root)" :key="v" class="sb-enum">{{ v }}</code>
+                    <code v-for="v in resolveEnum(info.prop, info.root)" :key="v" class="sb-enum">{{
+                      v
+                    }}</code>
                   </div>
                   <div v-else-if="info.prop.examples?.length" class="sb-enum-row">
                     <span class="sb-example-label">e.g.</span>
-                    <code v-for="e in info.prop.examples" :key="String(e)" class="sb-example-val">{{ e }}</code>
+                    <code v-for="e in info.prop.examples" :key="String(e)" class="sb-example-val">{{
+                      e
+                    }}</code>
                   </div>
                 </div>
               </div>
@@ -233,22 +312,48 @@ function exampleGroups() {
 
             <!-- Definitions -->
             <section v-if="allDefs().length" class="sb-section">
-              <h3 class="sb-section-heading">Definitions <span class="sb-section-count">{{ allDefs().length }}</span></h3>
+              <h3 class="sb-section-heading">
+                Definitions <span class="sb-section-count">{{ allDefs().length }}</span>
+              </h3>
               <div class="sb-def-list">
                 <div v-for="d in allDefs()" :key="d.name" class="sb-def">
-                  <button class="sb-def-head" :aria-expanded="expandedDefs.has(d.name)" @click="toggleDef(d.name)">
+                  <button
+                    class="sb-def-head"
+                    :aria-expanded="expandedDefs.has(d.name)"
+                    @click="toggleDef(d.name)"
+                  >
                     <code class="sb-def-name">{{ d.name }}</code>
                     <div class="sb-def-meta">
                       <span v-if="d.schema.type" class="sb-def-type-tag">{{ d.schema.type }}</span>
-                      <span v-if="resolveEnum(d.schema, schemaData!)" class="sb-def-enum-tag">{{ resolveEnum(d.schema, schemaData!)!.length }} values</span>
+                      <span v-if="resolveEnum(d.schema, schemaData!)" class="sb-def-enum-tag"
+                        >{{ resolveEnum(d.schema, schemaData!)!.length }} values</span
+                      >
                     </div>
-                    <svg class="sb-def-chev" :class="{ open: expandedDefs.has(d.name) }" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    <svg
+                      class="sb-def-chev"
+                      :class="{ open: expandedDefs.has(d.name) }"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
                   </button>
                   <Transition name="sb-slide">
                     <div v-if="expandedDefs.has(d.name)" class="sb-def-body">
-                      <p v-if="d.schema.description" class="sb-def-desc">{{ d.schema.description }}</p>
+                      <p v-if="d.schema.description" class="sb-def-desc">
+                        {{ d.schema.description }}
+                      </p>
                       <div v-if="resolveEnum(d.schema, schemaData!)" class="sb-enum-grid">
-                        <code v-for="v in resolveEnum(d.schema, schemaData!)" :key="v" class="sb-enum">{{ v }}</code>
+                        <code
+                          v-for="v in resolveEnum(d.schema, schemaData!)"
+                          :key="v"
+                          class="sb-enum"
+                          >{{ v }}</code
+                        >
                       </div>
                       <div v-else-if="d.schema.properties" class="sb-prop-list sb-prop-list-inner">
                         <div v-for="p in defProps(d.schema)" :key="p.name" class="sb-prop">
@@ -256,13 +361,25 @@ function exampleGroups() {
                             <code class="sb-prop-name">{{ p.name }}</code>
                             <span class="sb-prop-type">{{ resolveType(p.prop, p.root) }}</span>
                           </div>
-                          <p v-if="p.prop.description" class="sb-prop-desc">{{ p.prop.description }}</p>
+                          <p v-if="p.prop.description" class="sb-prop-desc">
+                            {{ p.prop.description }}
+                          </p>
                           <div v-if="resolveEnum(p.prop, p.root)" class="sb-enum-row">
-                            <code v-for="v in resolveEnum(p.prop, p.root)" :key="v" class="sb-enum">{{ v }}</code>
+                            <code
+                              v-for="v in resolveEnum(p.prop, p.root)"
+                              :key="v"
+                              class="sb-enum"
+                              >{{ v }}</code
+                            >
                           </div>
                           <div v-else-if="p.prop.examples?.length" class="sb-enum-row">
                             <span class="sb-example-label">e.g.</span>
-                            <code v-for="e in p.prop.examples" :key="String(e)" class="sb-example-val">{{ e }}</code>
+                            <code
+                              v-for="e in p.prop.examples"
+                              :key="String(e)"
+                              class="sb-example-val"
+                              >{{ e }}</code
+                            >
                           </div>
                         </div>
                       </div>
@@ -280,7 +397,11 @@ function exampleGroups() {
 
 <style scoped>
 /* ─── Layout shell ─── */
-.sb { max-width: 90rem; margin: 0 auto; padding: 1.5rem; }
+.sb {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
 
 /* ─── Top bar ─── */
 .sb-bar {
@@ -303,7 +424,8 @@ function exampleGroups() {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 32px; height: 32px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--g-divider);
   border-radius: 6px;
   background: none;
@@ -329,8 +451,15 @@ function exampleGroups() {
   transition: all 0.15s;
 }
 
-.sb-pill:hover { color: var(--g-text-1); border-color: var(--g-steel-mid); }
-.sb-pill.active { background: var(--g-navy); color: #fff; border-color: var(--g-navy); }
+.sb-pill:hover {
+  color: var(--g-text-1);
+  border-color: var(--g-steel-mid);
+}
+.sb-pill.active {
+  background: var(--g-navy);
+  color: #fff;
+  border-color: var(--g-navy);
+}
 
 /* View toggle */
 .sb-view-toggle {
@@ -351,9 +480,16 @@ function exampleGroups() {
   transition: all 0.15s;
 }
 
-.sb-toggle-btn + .sb-toggle-btn { border-left: 1px solid var(--g-divider); }
-.sb-toggle-btn:hover { color: var(--g-text-1); }
-.sb-toggle-btn.active { background: var(--g-bg-soft); color: var(--g-text-1); }
+.sb-toggle-btn + .sb-toggle-btn {
+  border-left: 1px solid var(--g-divider);
+}
+.sb-toggle-btn:hover {
+  color: var(--g-text-1);
+}
+.sb-toggle-btn.active {
+  background: var(--g-bg-soft);
+  color: var(--g-text-1);
+}
 
 /* ─── Body: sidebar + content ─── */
 .sb-body {
@@ -372,7 +508,9 @@ function exampleGroups() {
   scrollbar-width: thin;
 }
 
-.sb-nav-group { margin-bottom: 1.75rem; }
+.sb-nav-group {
+  margin-bottom: 1.75rem;
+}
 
 .sb-nav-heading {
   font-size: 0.625rem;
@@ -400,17 +538,27 @@ function exampleGroups() {
   font-family: var(--g-font-mono);
 }
 
-.sb-nav-link:hover { background: var(--g-bg-soft); color: var(--g-text-1); }
-.sb-nav-link.active { background: rgba(63, 182, 176, 0.08); color: var(--g-teal); font-weight: 600; }
+.sb-nav-link:hover {
+  background: var(--g-bg-soft);
+  color: var(--g-text-1);
+}
+.sb-nav-link.active {
+  background: rgba(63, 182, 176, 0.08);
+  color: var(--g-teal);
+  font-weight: 600;
+}
 
 .sb-nav-dot {
-  width: 5px; height: 5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--g-divider);
   flex-shrink: 0;
 }
 
-.sb-nav-link.active .sb-nav-dot { background: var(--g-teal); }
+.sb-nav-link.active .sb-nav-dot {
+  background: var(--g-teal);
+}
 
 .sb-nav-sub {
   font-size: 0.75rem;
@@ -418,7 +566,9 @@ function exampleGroups() {
   padding-left: 0.875rem;
 }
 
-.sb-ex-group { margin-bottom: 0.625rem; }
+.sb-ex-group {
+  margin-bottom: 0.625rem;
+}
 
 .sb-ex-label {
   display: block;
@@ -430,7 +580,9 @@ function exampleGroups() {
 }
 
 /* ─── Main content ─── */
-.sb-content { min-width: 0; }
+.sb-content {
+  min-width: 0;
+}
 
 .sb-panel {
   background: var(--g-bg-soft);
@@ -478,7 +630,9 @@ function exampleGroups() {
   font-weight: 500;
 }
 
-.sb-back:hover { color: var(--g-sea); }
+.sb-back:hover {
+  color: var(--g-sea);
+}
 
 .sb-panel-header {
   padding: 1.25rem 1.5rem;
@@ -547,8 +701,14 @@ function exampleGroups() {
 }
 
 /* ─── Property rows ─── */
-.sb-prop-list { display: flex; flex-direction: column; gap: 0.625rem; }
-.sb-prop-list-inner { padding-left: 0; }
+.sb-prop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.sb-prop-list-inner {
+  padding-left: 0;
+}
 
 .sb-prop {
   padding: 0.625rem 0.75rem;
@@ -625,7 +785,11 @@ function exampleGroups() {
 }
 
 /* ─── Definitions ─── */
-.sb-def-list { display: flex; flex-direction: column; gap: 0.25rem; }
+.sb-def-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
 
 .sb-def {
   border: 1px solid var(--g-divider);
@@ -647,7 +811,9 @@ function exampleGroups() {
   transition: background 0.1s;
 }
 
-.sb-def-head:hover { background: var(--g-bg-soft); }
+.sb-def-head:hover {
+  background: var(--g-bg-soft);
+}
 
 .sb-def-name {
   font-family: var(--g-font-mono);
@@ -684,7 +850,9 @@ function exampleGroups() {
   transition: transform 0.15s;
 }
 
-.sb-def-chev.open { transform: rotate(90deg); }
+.sb-def-chev.open {
+  transform: rotate(90deg);
+}
 
 .sb-def-body {
   padding: 0.75rem 1rem 1rem;
@@ -715,15 +883,23 @@ function exampleGroups() {
 
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
-  .sb { padding: 1rem; }
-  .sb-body { grid-template-columns: 1fr; }
+  .sb {
+    padding: 1rem;
+  }
+  .sb-body {
+    grid-template-columns: 1fr;
+  }
 
-  .sb-sidebar-toggle { display: flex; }
+  .sb-sidebar-toggle {
+    display: flex;
+  }
 
   .sb-nav {
     display: none;
     position: fixed;
-    top: 0; left: 0; bottom: 0;
+    top: 0;
+    left: 0;
+    bottom: 0;
     width: 280px;
     z-index: 50;
     background: var(--g-bg);
@@ -732,7 +908,9 @@ function exampleGroups() {
     max-height: 100vh;
   }
 
-  .sb-nav.open { display: block; }
+  .sb-nav.open {
+    display: block;
+  }
 
   .sb-overlay {
     position: fixed;

@@ -12,7 +12,7 @@
  * follow ISO 704:2022 §5.5.4 line notation (solid/dashed/bold,
  * single/double) so the diagram is correct as a teaching tool.
  */
-import { computed, ref, computed as vueComputed } from 'vue'
+import { ref, computed as vueComputed } from 'vue'
 import { parse as parseYaml } from 'yaml'
 
 // ---------- Presets ----------
@@ -92,7 +92,7 @@ const activePreset = ref<string>('partitive-mece')
 const yamlInput = ref<string>(presets[0].yaml)
 
 function loadPreset(id: string) {
-  const p = presets.find(x => x.id === id)
+  const p = presets.find((x) => x.id === id)
   if (!p) return
   activePreset.value = id
   yamlInput.value = p.yaml
@@ -127,7 +127,10 @@ const parsed = vueComputed<{ edge: ParsedHyperedge | null; issues: ValidationIss
   try {
     data = parseYaml(yamlInput.value)
   } catch (e) {
-    return { edge: null, issues: [{ level: 'error', message: `YAML parse error: ${(e as Error).message}` }] }
+    return {
+      edge: null,
+      issues: [{ level: 'error', message: `YAML parse error: ${(e as Error).message}` }],
+    }
   }
   if (!data || typeof data !== 'object') {
     return { edge: null, issues: [{ level: 'error', message: 'Empty or non-object YAML' }] }
@@ -153,7 +156,10 @@ const parsed = vueComputed<{ edge: ParsedHyperedge | null; issues: ValidationIss
     issues.push({ level: 'error', message: 'members must be an array' })
   } else {
     if (members.length < 2) {
-      issues.push({ level: 'error', message: `ISO 704 requires ≥2 members per rake (got ${members.length})` })
+      issues.push({
+        level: 'error',
+        message: `ISO 704 requires ≥2 members per rake (got ${members.length})`,
+      })
     }
     for (const [i, m] of members.entries()) {
       if (!m.ref || (!m.ref.source && !m.ref.id && !m.ref.text)) {
@@ -183,12 +189,18 @@ const parsed = vueComputed<{ edge: ParsedHyperedge | null; issues: ValidationIss
   }
 
   return {
-    edge: { type, comprehensive, members, completeness: obj.completeness as 'complete' | 'partial', criterion: obj.criterion as Record<string, string> },
+    edge: {
+      type,
+      comprehensive,
+      members,
+      completeness: obj.completeness as 'complete' | 'partial',
+      criterion: obj.criterion as Record<string, string>,
+    },
     issues,
   }
 })
 
-const hasErrors = vueComputed(() => parsed.value.issues.some(i => i.level === 'error'))
+const hasErrors = vueComputed(() => parsed.value.issues.some((i) => i.level === 'error'))
 
 // ---------- Render rake SVG ----------
 
@@ -227,7 +239,13 @@ interface RenderedTooth {
   isInvalidCombo: boolean
 }
 
-const rendered = vueComputed<{ width: number; height: number; teeth: RenderedTooth[]; comprehensiveLabel: string; criterionLabel: string } | null>(() => {
+const rendered = vueComputed<{
+  width: number
+  height: number
+  teeth: RenderedTooth[]
+  comprehensiveLabel: string
+  criterionLabel: string
+} | null>(() => {
   const edge = parsed.value.edge
   if (!edge || !edge.comprehensive || edge.members.length < 1) return null
 
@@ -244,17 +262,21 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
       dash: style.dash,
       label: style.label,
       memberLabel: memberLabel(m),
-      characteristic: m.delimitingCharacteristic ? (m.delimitingCharacteristic.eng ?? Object.values(m.delimitingCharacteristic)[0]) : undefined,
+      characteristic: m.delimitingCharacteristic
+        ? (m.delimitingCharacteristic.eng ?? Object.values(m.delimitingCharacteristic)[0])
+        : undefined,
       isInvalidCombo: presence === 'optional' && count === 'at_least_one',
     })
   })
 
   const compLabel = edge.comprehensive?.text ?? edge.comprehensive?.id ?? '?'
-  const critLabel = edge.criterion ? (edge.criterion.eng ?? Object.values(edge.criterion)[0] ?? '') : ''
+  const critLabel = edge.criterion
+    ? (edge.criterion.eng ?? Object.values(edge.criterion)[0] ?? '')
+    : ''
 
   const lastX = startX + (edge.members.length - 1) * spacing
   const width = Math.max(720, lastX + 160)
-  const height = teeth.some(t => t.characteristic) ? 340 : 300
+  const height = teeth.some((t) => t.characteristic) ? 340 : 300
 
   return { width, height, teeth, comprehensiveLabel: compLabel, criterionLabel: critLabel }
 })
@@ -312,13 +334,12 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
                 text-anchor="middle"
                 class="hp-label"
                 font-weight="600"
-              >{{ rendered.comprehensiveLabel }}</text>
-              <text
-                :x="rendered.width / 2"
-                y="55"
-                text-anchor="middle"
-                class="hp-small"
-              >{{ parsed.edge?.type }}</text>
+              >
+                {{ rendered.comprehensiveLabel }}
+              </text>
+              <text :x="rendered.width / 2" y="55" text-anchor="middle" class="hp-small">
+                {{ parsed.edge?.type }}
+              </text>
 
               <!-- Backline (joined = complete, broken = partial) -->
               <line
@@ -334,7 +355,9 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
                 :x="rendered.teeth[0].x - 40"
                 y="104"
                 class="hp-small"
-              >{{ parsed.edge?.completeness ?? 'complete' }}</text>
+              >
+                {{ parsed.edge?.completeness ?? 'complete' }}
+              </text>
 
               <!-- Teeth -->
               <g v-for="(t, i) in rendered.teeth" :key="i">
@@ -379,7 +402,9 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
                   text-anchor="middle"
                   class="hp-small"
                   :class="{ 'hp-invalid-text': t.isInvalidCombo }"
-                >{{ t.label }}</text>
+                >
+                  {{ t.label }}
+                </text>
 
                 <!-- Member box -->
                 <rect
@@ -390,21 +415,19 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
                   rx="6"
                   class="hp-box"
                 />
-                <text
-                  :x="t.x"
-                  :y="BOX_TOP_Y + 38"
-                  text-anchor="middle"
-                  class="hp-label"
-                >{{ t.memberLabel }}</text>
+                <text :x="t.x" :y="BOX_TOP_Y + 38" text-anchor="middle" class="hp-label">
+                  {{ t.memberLabel }}
+                </text>
 
                 <!-- Delimiting characteristic (generic only) -->
                 <template v-if="t.characteristic">
-                  <text
-                    :x="t.x"
-                    :y="BOX_TOP_Y + BOX_H + 30"
-                    text-anchor="middle"
-                    class="hp-char"
-                  >{{ t.characteristic.length > 28 ? t.characteristic.slice(0, 25) + '…' : t.characteristic }}</text>
+                  <text :x="t.x" :y="BOX_TOP_Y + BOX_H + 30" text-anchor="middle" class="hp-char">
+                    {{
+                      t.characteristic.length > 28
+                        ? t.characteristic.slice(0, 25) + '…'
+                        : t.characteristic
+                    }}
+                  </text>
                 </template>
               </g>
 
@@ -415,11 +438,16 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
                 :y="rendered.height - 20"
                 text-anchor="middle"
                 class="hp-crit"
-              >criterion: {{ rendered.criterionLabel }}</text>
+              >
+                criterion: {{ rendered.criterionLabel }}
+              </text>
             </svg>
           </template>
           <div v-else class="hp-render-placeholder">
-            <p>Render will appear here once the YAML parses and has the minimum shape (comprehensive + ≥1 member).</p>
+            <p>
+              Render will appear here once the YAML parses and has the minimum shape (comprehensive
+              + ≥1 member).
+            </p>
           </div>
         </div>
 
@@ -428,19 +456,33 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
           <div class="hp-validation-header">
             <span>Validation</span>
             <span class="hp-validation-count">
-              {{ parsed.issues.filter(i => i.level === 'error').length }} error{{ parsed.issues.filter(i => i.level === 'error').length === 1 ? '' : 's' }}
+              {{ parsed.issues.filter((i) => i.level === 'error').length }} error{{
+                parsed.issues.filter((i) => i.level === 'error').length === 1 ? '' : 's'
+              }}
               ·
-              {{ parsed.issues.filter(i => i.level === 'warning').length }} warning{{ parsed.issues.filter(i => i.level === 'warning').length === 1 ? '' : 's' }}
+              {{ parsed.issues.filter((i) => i.level === 'warning').length }} warning{{
+                parsed.issues.filter((i) => i.level === 'warning').length === 1 ? '' : 's'
+              }}
             </span>
           </div>
           <ul class="hp-issues">
-            <li v-for="(issue, i) in parsed.issues" :key="i" :class="`hp-issue hp-issue-${issue.level}`">
+            <li
+              v-for="(issue, i) in parsed.issues"
+              :key="i"
+              :class="`hp-issue hp-issue-${issue.level}`"
+            >
               <span class="hp-issue-level">{{ issue.level }}</span>
               <span class="hp-issue-message">{{ issue.message }}</span>
             </li>
             <li v-if="parsed.issues.length === 0" class="hp-issue hp-issue-ok">
               <span class="hp-issue-level">ok</span>
-              <span class="hp-issue-message">All structural checks pass — comprehensive + ≥2 members + valid MECE combos{{ parsed.edge?.type === 'generic_relation' ? ' + delimitingCharacteristic on every member' : '' }}.</span>
+              <span class="hp-issue-message"
+                >All structural checks pass — comprehensive + ≥2 members + valid MECE combos{{
+                  parsed.edge?.type === 'generic_relation'
+                    ? ' + delimitingCharacteristic on every member'
+                    : ''
+                }}.</span
+              >
             </li>
           </ul>
         </div>
@@ -464,9 +506,12 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
   align-items: stretch;
 }
 @media (max-width: 920px) {
-  .hp-grid { grid-template-columns: 1fr; }
+  .hp-grid {
+    grid-template-columns: 1fr;
+  }
 }
-.hp-input-pane, .hp-output-pane {
+.hp-input-pane,
+.hp-output-pane {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -492,7 +537,9 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
   color: var(--g-text-2, #495057);
   border-radius: 999px;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
   font-family: inherit;
 }
 .hp-preset-btn:hover {
@@ -591,9 +638,18 @@ const rendered = vueComputed<{ width: number; height: number; teeth: RenderedToo
   color: #212529;
   flex-shrink: 0;
 }
-.hp-issue-error .hp-issue-level { background: #f5c2c7; color: #842029; }
-.hp-issue-warning .hp-issue-level { background: #fff3cd; color: #664d03; }
-.hp-issue-ok .hp-issue-level { background: #d1e7dd; color: #0f5132; }
+.hp-issue-error .hp-issue-level {
+  background: #f5c2c7;
+  color: #842029;
+}
+.hp-issue-warning .hp-issue-level {
+  background: #fff3cd;
+  color: #664d03;
+}
+.hp-issue-ok .hp-issue-level {
+  background: #d1e7dd;
+  color: #0f5132;
+}
 .hp-issue-message {
   color: var(--g-text-2, #495057);
   font-family: ui-monospace, SFMono-Regular, monospace;

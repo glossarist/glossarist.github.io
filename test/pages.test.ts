@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readBuilt, exists, existsSync, readdirSync, readFileSync, join, root } from "./_helpers"
-
+import { readBuilt, exists, existsSync, readdirSync, readFileSync, join, root } from './_helpers'
 
 describe('Home page /', () => {
   it('renders index.html', () => {
@@ -160,8 +159,9 @@ describe('admonition rendering (rehype plugin)', () => {
 
   it('does not leave literal ::: markers visible on any built page', () => {
     const distDir = join(root, 'dist')
-    const htmlFiles = readdirSync(distDir, { recursive: true })
-      .filter(p => String(p).endsWith('.html'))
+    const htmlFiles = readdirSync(distDir, { recursive: true }).filter((p) =>
+      String(p).endsWith('.html'),
+    )
     const leaks: string[] = []
     for (const file of htmlFiles) {
       const html = readFileSync(join(distDir, file as string), 'utf-8')
@@ -211,24 +211,30 @@ describe('URL routing parity (no broken internal links)', () => {
     const distDir = join(root, 'dist')
     const broken: string[] = []
     let checked = 0
-    const htmlFiles = readdirSync(distDir, { recursive: true })
-      .filter(p => String(p).endsWith('.html'))
+    const htmlFiles = readdirSync(distDir, { recursive: true }).filter((p) =>
+      String(p).endsWith('.html'),
+    )
     for (const file of htmlFiles) {
       const html = readFileSync(join(distDir, file as string), 'utf-8')
       const matches = html.matchAll(new RegExp('(?:href|src)="(/[^"]*)"', 'g'))
       for (const m of matches) {
         const url = m[1]
-        if (url.startsWith('/_astro/') || url.startsWith('/pagefind/') ||
-            url.startsWith('/data/') || url.startsWith('/images/')) continue
+        if (
+          url.startsWith('/_astro/') ||
+          url.startsWith('/pagefind/') ||
+          url.startsWith('/data/') ||
+          url.startsWith('/images/')
+        )
+          continue
         const clean = url.split('#')[0]
         if (!clean) continue
         checked++
         const candidates = [
           join(distDir, clean === '/' ? 'index.html' : clean + '.html'),
           join(distDir, clean === '/' ? '.' : clean.replace(/^\//, '')),
-          join(distDir, (clean === '/' ? '' : clean.replace(/^\//, '')), 'index.html'),
+          join(distDir, clean === '/' ? '' : clean.replace(/^\//, ''), 'index.html'),
         ]
-        if (!candidates.some(c => existsSync(c))) {
+        if (!candidates.some((c) => existsSync(c))) {
           broken.push(`${file} → ${url}`)
         }
       }

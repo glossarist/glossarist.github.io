@@ -1,6 +1,7 @@
 # 12 — Pre-commit hooks for SVG a11y + diagram invariants
 
 ## Status
+
 ☐ Not started
 
 ## Motivation

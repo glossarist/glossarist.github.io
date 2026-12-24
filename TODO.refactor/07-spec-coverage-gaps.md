@@ -1,6 +1,7 @@
 # 07 — Spec coverage gaps
 
 ## Status
+
 ◑ Partially complete (current: 563 tests; gap analysis below)
 
 ## Motivation
@@ -9,17 +10,17 @@ Project rule: "Good specs throughout. Every public method should have specs."
 
 ## Current coverage
 
-| Surface | Test file | Coverage |
-|---------|-----------|----------|
-| Build output structure | `test/pages.test.ts`, `test/layouts.test.ts` | Good |
-| Component mounting | `test/components/*.test.ts` | Smoke + behavior |
-| MDX content invariants | `test/content-references.test.ts` | Good (525+ tests) |
-| i18n | `test/i18n.test.ts`, `test/components/LanguageSwitcher.test.ts` | Good |
-| Playgrounds | `test/components/HyperedgePlayground.test.ts`, `test/components/ValidatorPlayground.test.ts` | Good |
-| Admonition rehype plugin | `test/rehype-admonitions.test.ts` | Good |
-| Sidebar / outline | `test/sidebar-outline.test.ts` | Good |
-| Nav highlighting | `test/nav-highlighting.test.ts` | Good |
-| Scripts (build pipeline) | `test/scripts.test.ts` | Good |
+| Surface                  | Test file                                                                                    | Coverage          |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ----------------- |
+| Build output structure   | `test/pages.test.ts`, `test/layouts.test.ts`                                                 | Good              |
+| Component mounting       | `test/components/*.test.ts`                                                                  | Smoke + behavior  |
+| MDX content invariants   | `test/content-references.test.ts`                                                            | Good (525+ tests) |
+| i18n                     | `test/i18n.test.ts`, `test/components/LanguageSwitcher.test.ts`                              | Good              |
+| Playgrounds              | `test/components/HyperedgePlayground.test.ts`, `test/components/ValidatorPlayground.test.ts` | Good              |
+| Admonition rehype plugin | `test/rehype-admonitions.test.ts`                                                            | Good              |
+| Sidebar / outline        | `test/sidebar-outline.test.ts`                                                               | Good              |
+| Nav highlighting         | `test/nav-highlighting.test.ts`                                                              | Good              |
+| Scripts (build pipeline) | `test/scripts.test.ts`                                                                       | Good              |
 
 ## Identified gaps
 

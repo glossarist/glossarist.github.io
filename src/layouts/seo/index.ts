@@ -10,7 +10,12 @@
  * to this module, not editing every layout. (Open/Closed Principle.)
  */
 export { buildHeadTags, buildCanonical } from './head-tags'
-export { buildJsonLd, buildTechArticleJsonLd, buildBreadcrumbJsonLd, buildWebSiteJsonLd } from './json-ld'
+export {
+  buildJsonLd,
+  buildTechArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildWebSiteJsonLd,
+} from './json-ld'
 export { deriveBreadcrumbs } from './breadcrumbs'
 export { HREFLANG_LOCALES } from './types'
 export type { SeoData, SeoType, BreadcrumbItem, HreflangLocale } from './types'

@@ -92,18 +92,18 @@ The gem also ships importers (`glossarist import` for STS XML, `glossarist impor
 
 ### ManagedConcept
 
-| Field | Description |
-|-------|-------------|
-| `id` | String identifier for the concept |
-| `uuid` | UUID for the concept |
-| `related` | Array of RelatedConcept |
-| `status` | Lifecycle status (`valid`, `draft`, `submitted`, `superseded`, `retired`) |
-| `dates` | Array of ConceptDate |
-| `localized_concepts` | Hash of localizations (language code → UUID) |
-| `domains` | Subject area references (rendered as `<domain>` in TBX) |
-| `tags` | Free-form organizational tags for grouping/filtering (not rendered as terminological domains) |
-| `sources` | Concept-level bibliographical sources |
-| `localizations` | Hash of localizations (language code → LocalizedConcept) |
+| Field                | Description                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `id`                 | String identifier for the concept                                                             |
+| `uuid`               | UUID for the concept                                                                          |
+| `related`            | Array of RelatedConcept                                                                       |
+| `status`             | Lifecycle status (`valid`, `draft`, `submitted`, `superseded`, `retired`)                     |
+| `dates`              | Array of ConceptDate                                                                          |
+| `localized_concepts` | Hash of localizations (language code → UUID)                                                  |
+| `domains`            | Subject area references (rendered as `<domain>` in TBX)                                       |
+| `tags`               | Free-form organizational tags for grouping/filtering (not rendered as terminological domains) |
+| `sources`            | Concept-level bibliographical sources                                                         |
+| `localizations`      | Hash of localizations (language code → LocalizedConcept)                                      |
 
 ```ruby
 concept = Glossarist::ManagedConcept.new({
@@ -121,64 +121,64 @@ concept = Glossarist::ManagedConcept.new({
 
 ### LocalizedConcept
 
-| Field | Description |
-|-------|-------------|
-| `id` | Optional identifier for cross-references |
-| `uuid` | UUID for the concept |
-| `designations` | Array of Designations |
-| `domain` | URI reference to the subject area (URN, URL, or relative) |
-| `related` | Array of per-language RelatedConcept |
-| `subject` | Subject of the term |
-| `definition` | Array of DetailedDefinition |
-| `non_verb_rep` | Array of non-verbal representation references |
-| `notes` | Zero or more notes |
-| `examples` | Zero or more concept-level examples |
-| `annotations` | Editorial annotations (distinct from notes) |
-| `language_code` | ISO-639 3-letter language code |
-| `script` | ISO 15924 4-letter script code |
-| `system` | ISO 24229 conversion system code |
-| `entry_status` | `notValid`, `valid`, `superseded`, or `retired` |
-| `classification` | `preferred`, `admitted`, or `deprecated` |
-| `references` | Typed references |
-| `dates` | Per-language governance events |
-| `release` | Release version |
-| `review_type` | `editorial` or `substantive` |
-| `lineage_similarity` | Lineage similarity score |
+| Field                | Description                                               |
+| -------------------- | --------------------------------------------------------- |
+| `id`                 | Optional identifier for cross-references                  |
+| `uuid`               | UUID for the concept                                      |
+| `designations`       | Array of Designations                                     |
+| `domain`             | URI reference to the subject area (URN, URL, or relative) |
+| `related`            | Array of per-language RelatedConcept                      |
+| `subject`            | Subject of the term                                       |
+| `definition`         | Array of DetailedDefinition                               |
+| `non_verb_rep`       | Array of non-verbal representation references             |
+| `notes`              | Zero or more notes                                        |
+| `examples`           | Zero or more concept-level examples                       |
+| `annotations`        | Editorial annotations (distinct from notes)               |
+| `language_code`      | ISO-639 3-letter language code                            |
+| `script`             | ISO 15924 4-letter script code                            |
+| `system`             | ISO 24229 conversion system code                          |
+| `entry_status`       | `notValid`, `valid`, `superseded`, or `retired`           |
+| `classification`     | `preferred`, `admitted`, or `deprecated`                  |
+| `references`         | Typed references                                          |
+| `dates`              | Per-language governance events                            |
+| `release`            | Release version                                           |
+| `review_type`        | `editorial` or `substantive`                              |
+| `lineage_similarity` | Lineage similarity score                                  |
 
 ## What's new in 2.11–2.14
 
 Recent releases modernize the gem's serialization stack and its documentation:
 
-| Version | Highlights |
-|---------|------------|
-| **2.14.20** | Drop the lutaml 0.12 default-tracking guard — the fix shipped upstream |
-| **2.14.19** | Restore the 0.8 default-tracking contract under lutaml 0.12 |
-| **2.14.18** | lutaml 0.12.x replaces lutaml-model 0.8.x as the serialization engine |
-| **2.14.16** | ManagedConceptCollection phased out of all internal callers (collection APIs stay stable) |
+| Version     | Highlights                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **2.14.20** | Drop the lutaml 0.12 default-tracking guard — the fix shipped upstream                                                   |
+| **2.14.19** | Restore the 0.8 default-tracking contract under lutaml 0.12                                                              |
+| **2.14.18** | lutaml 0.12.x replaces lutaml-model 0.8.x as the serialization engine                                                    |
+| **2.14.16** | ManagedConceptCollection phased out of all internal callers (collection APIs stay stable)                                |
 | **2.14.15** | Customizable default language + default-language presence rule; new usage guide, dataset format spec, and rich-text spec |
-| **2.14.9** | Citation exposes document identity and item path |
+| **2.14.9**  | Citation exposes document identity and item path                                                                         |
 
 ## What's new in 2.8–2.10
 
 These releases synced `glossarist-ruby` to [concept-model v3.1.0](/blog/2026-07-05-concept-model-v3.1):
 
-| Version | Highlights |
-|---------|------------|
-| **2.10.4** | **Dataset-level non-verbal RDF:** emit `gloss:Figure` / `gloss:Table` / `gloss:Formula` per K1 shapes; final spec doubles replaced with real instances |
-| **2.10.3** | Test suite migrated off `double()` — validation rule specs use real model instances exclusively |
-| **2.10.2** | Coverage gap closed: focused specs for 14+10+4 validation rules that previously lacked them |
-| **2.10.1** | V3 fields preserved when loading legacy `concept/` directory layout (forwards-compatible reads) |
+| Version    | Highlights                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **2.10.4** | **Dataset-level non-verbal RDF:** emit `gloss:Figure` / `gloss:Table` / `gloss:Formula` per K1 shapes; final spec doubles replaced with real instances             |
+| **2.10.3** | Test suite migrated off `double()` — validation rule specs use real model instances exclusively                                                                    |
+| **2.10.2** | Coverage gap closed: focused specs for 14+10+4 validation rules that previously lacked them                                                                        |
+| **2.10.1** | V3 fields preserved when loading legacy `concept/` directory layout (forwards-compatible reads)                                                                    |
 | **2.10.0** | **Refactor:** eliminate hand-rolled serialization, type dispatch, and redundant mapping — all (de)serialization now flows through declared `lutaml-model` mappings |
-| **2.9.2** | Concept-model vendor pin flipped from SHA to v3.1.0 tag; `prefixes.ttl` documented; explicit `require "time"` |
-| **2.9.1** | Concept-model vendor pin bumped to v3.1.0 tag; `prefixes.ttl` documented |
-| **2.9.0** | **WS-B:** per-concept SKOS export, deterministic UUIDs, SHACL gate, shared `Reference` protocol |
-| **2.8.18** | V3 `ConceptDate` accepts any date string per v3 schema; wired through `date_accepted` and `to_yaml` callbacks |
-| **2.8.17** | Scoped examples integrated with aggregations and RDF export |
-| **2.8.16** | Non-verbal entity refactor — `images.yaml` removed, `NonVerbRep` reshaped to match v3.1 ontology |
-| **2.8.15** | V3 dataset syntax: collection files wrapped under a single key |
-| **2.8.13** | Section cascading membership — transitive ancestor traversal |
-| **2.8.12** | ConceptReference `id` alias, 52 relationship types |
-| **2.8.11** | `Register` and `Section` models with hierarchical section support |
+| **2.9.2**  | Concept-model vendor pin flipped from SHA to v3.1.0 tag; `prefixes.ttl` documented; explicit `require "time"`                                                      |
+| **2.9.1**  | Concept-model vendor pin bumped to v3.1.0 tag; `prefixes.ttl` documented                                                                                           |
+| **2.9.0**  | **WS-B:** per-concept SKOS export, deterministic UUIDs, SHACL gate, shared `Reference` protocol                                                                    |
+| **2.8.18** | V3 `ConceptDate` accepts any date string per v3 schema; wired through `date_accepted` and `to_yaml` callbacks                                                      |
+| **2.8.17** | Scoped examples integrated with aggregations and RDF export                                                                                                        |
+| **2.8.16** | Non-verbal entity refactor — `images.yaml` removed, `NonVerbRep` reshaped to match v3.1 ontology                                                                   |
+| **2.8.15** | V3 dataset syntax: collection files wrapped under a single key                                                                                                     |
+| **2.8.13** | Section cascading membership — transitive ancestor traversal                                                                                                       |
+| **2.8.12** | ConceptReference `id` alias, 52 relationship types                                                                                                                 |
+| **2.8.11** | `Register` and `Section` models with hierarchical section support                                                                                                  |
 
 ### Serialization refactor (v2.10.0)
 

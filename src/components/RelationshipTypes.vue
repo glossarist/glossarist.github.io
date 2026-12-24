@@ -70,27 +70,32 @@ const inverses: Record<string, string> = {
 
 const { taxonomies, loaded } = useOntologyData()
 
-const concepts = computed(() => taxonomies.value?.relationshipType?.concepts ?? {} as Record<string, TaxonomyConcept>)
+const concepts = computed(
+  () => taxonomies.value?.relationshipType?.concepts ?? ({} as Record<string, TaxonomyConcept>),
+)
 
 const totalTypes = computed(() => Object.keys(concepts.value).length)
 
 const sdkCategorizedGroups = computed(() =>
-  Object.entries(RELATION_CATEGORIES).map(([key, cat]) => ({
-    key,
-    label: cat.label,
-    description: cat.description,
-    items: cat.types
-      .filter(t => concepts.value[t])
-      .map(t => ({ ...concepts.value[t], inverse: inverses[t] || '—' })),
-  })).filter(g => g.items.length > 0),
+  Object.entries(RELATION_CATEGORIES)
+    .map(([key, cat]) => ({
+      key,
+      label: cat.label,
+      description: cat.description,
+      items: cat.types
+        .filter((t) => concepts.value[t])
+        .map((t) => ({ ...concepts.value[t], inverse: inverses[t] || '—' })),
+    }))
+    .filter((g) => g.items.length > 0),
 )
 
 const designationGroup = computed(() => ({
   label: 'Designation-level (ISO 10241-1)',
   description: 'Term-to-term relationships carried on designations, not concepts.',
-  items: DESIGNATION_RELATIONSHIP_TYPES
-    .filter(t => concepts.value[t])
-    .map(t => ({ ...concepts.value[t], inverse: inverses[t] || '—' })),
+  items: DESIGNATION_RELATIONSHIP_TYPES.filter((t) => concepts.value[t]).map((t) => ({
+    ...concepts.value[t],
+    inverse: inverses[t] || '—',
+  })),
 }))
 
 // Transparency: taxonomies.json entries that the SDK does not yet
@@ -99,19 +104,26 @@ const designationGroup = computed(() => ({
 const sdkTypeSet: ReadonlySet<string> = new Set(RELATIONSHIP_TYPES)
 const driftEntries = computed(() =>
   Object.values(concepts.value)
-    .filter(c => !sdkTypeSet.has(c.id))
-    .map(c => ({ ...c, inverse: inverses[c.id] || '—' }))
+    .filter((c) => !sdkTypeSet.has(c.id))
+    .map((c) => ({ ...c, inverse: inverses[c.id] || '—' }))
     .sort((a, b) => a.id.localeCompare(b.id)),
 )
 
 const alphabeticalList = computed(() =>
   Object.values(concepts.value)
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map(c => ({
+    .map((c) => ({
       ...c,
       inverse: inverses[c.id] || '—',
-      category: RELATION_CATEGORIES[Object.entries(RELATION_CATEGORIES).find(([, cat]) => cat.types.includes(c.id))?.[0] ?? '']?.label
-        || (DESIGNATION_RELATIONSHIP_TYPES.includes(c.id as typeof DESIGNATION_RELATIONSHIP_TYPES[number]) ? 'Designation-level' : 'Pending SDK alignment'),
+      category:
+        RELATION_CATEGORIES[
+          Object.entries(RELATION_CATEGORIES).find(([, cat]) => cat.types.includes(c.id))?.[0] ?? ''
+        ]?.label ||
+        (DESIGNATION_RELATIONSHIP_TYPES.includes(
+          c.id as (typeof DESIGNATION_RELATIONSHIP_TYPES)[number],
+        )
+          ? 'Designation-level'
+          : 'Pending SDK alignment'),
     })),
 )
 </script>
@@ -119,7 +131,8 @@ const alphabeticalList = computed(() =>
 <template>
   <div class="rt" v-if="loaded">
     <div class="rt-summary">
-      <span class="rt-count">{{ totalTypes }}</span> typed semantic relationship types in the Glossarist concept model.
+      <span class="rt-count">{{ totalTypes }}</span> typed semantic relationship types in the
+      Glossarist concept model.
     </div>
 
     <!-- SDK-categorized sections -->
@@ -127,18 +140,30 @@ const alphabeticalList = computed(() =>
       <h3>{{ group.label }}</h3>
       <p v-if="group.description" class="rt-cat-desc">{{ group.description }}</p>
       <div class="rt-table-scroll">
-      <table>
-        <thead>
-          <tr><th>Type</th><th>Description</th><th>Inverse</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in group.items" :key="item.id">
-            <td><code>{{ item.id }}</code></td>
-            <td>{{ item.definition || item.prefLabel }}</td>
-            <td><code v-if="item.inverse !== '—'">{{ item.inverse }}</code><span v-else class="rt-dash">&mdash;</span></td>
-          </tr>
-        </tbody>
-      </table>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Inverse</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in group.items" :key="item.id">
+              <td>
+                <code>{{ item.id }}</code>
+              </td>
+              <td>{{ item.definition || item.prefLabel }}</td>
+              <td>
+                <code v-if="item.inverse !== '—'">{{ item.inverse }}</code><span
+                  v-else
+                  class="rt-dash"
+                  >&mdash;</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -147,18 +172,30 @@ const alphabeticalList = computed(() =>
       <h3>{{ designationGroup.label }}</h3>
       <p class="rt-cat-desc">{{ designationGroup.description }}</p>
       <div class="rt-table-scroll">
-      <table>
-        <thead>
-          <tr><th>Type</th><th>Description</th><th>Inverse</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in designationGroup.items" :key="item.id">
-            <td><code>{{ item.id }}</code></td>
-            <td>{{ item.definition || item.prefLabel }}</td>
-            <td><code v-if="item.inverse !== '—'">{{ item.inverse }}</code><span v-else class="rt-dash">&mdash;</span></td>
-          </tr>
-        </tbody>
-      </table>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Inverse</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in designationGroup.items" :key="item.id">
+              <td>
+                <code>{{ item.id }}</code>
+              </td>
+              <td>{{ item.definition || item.prefLabel }}</td>
+              <td>
+                <code v-if="item.inverse !== '—'">{{ item.inverse }}</code><span
+                  v-else
+                  class="rt-dash"
+                  >&mdash;</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -167,22 +204,34 @@ const alphabeticalList = computed(() =>
       <h3>Pending SDK alignment</h3>
       <p class="rt-cat-desc">
         Defined in the concept-model ontology but not yet in the
-        <code>glossarist-js</code> SDK's
-        <code>RELATIONSHIP_TYPES</code>. Tracked for cross-repo alignment.
+        <code>glossarist-js</code> SDK's <code>RELATIONSHIP_TYPES</code>. Tracked for cross-repo
+        alignment.
       </p>
       <div class="rt-table-scroll">
-      <table>
-        <thead>
-          <tr><th>Type</th><th>Description</th><th>Inverse</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in driftEntries" :key="item.id">
-            <td><code>{{ item.id }}</code></td>
-            <td>{{ item.definition || item.prefLabel }}</td>
-            <td><code v-if="item.inverse !== '—'">{{ item.inverse }}</code><span v-else class="rt-dash">&mdash;</span></td>
-          </tr>
-        </tbody>
-      </table>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Inverse</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in driftEntries" :key="item.id">
+              <td>
+                <code>{{ item.id }}</code>
+              </td>
+              <td>{{ item.definition || item.prefLabel }}</td>
+              <td>
+                <code v-if="item.inverse !== '—'">{{ item.inverse }}</code><span
+                  v-else
+                  class="rt-dash"
+                  >&mdash;</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -190,18 +239,24 @@ const alphabeticalList = computed(() =>
     <details class="rt-details">
       <summary>Full alphabetical reference ({{ totalTypes }} types)</summary>
       <div class="rt-table-scroll">
-      <table class="rt-ref-table">
-        <thead>
-          <tr><th>#</th><th>Type</th><th>Category</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="(item, i) in alphabeticalList" :key="item.id">
-            <td class="rt-num">{{ i + 1 }}</td>
-            <td><code>{{ item.id }}</code></td>
-            <td>{{ item.category }}</td>
-          </tr>
-        </tbody>
-      </table>
+        <table class="rt-ref-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, i) in alphabeticalList" :key="item.id">
+              <td class="rt-num">{{ i + 1 }}</td>
+              <td>
+                <code>{{ item.id }}</code>
+              </td>
+              <td>{{ item.category }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </details>
   </div>
@@ -212,7 +267,9 @@ const alphabeticalList = computed(() =>
 </template>
 
 <style scoped>
-.rt { margin: 1.5rem 0; }
+.rt {
+  margin: 1.5rem 0;
+}
 
 .rt-summary {
   font-size: 0.9375rem;
@@ -244,7 +301,9 @@ const alphabeticalList = computed(() =>
   line-height: 1.5;
 }
 
-.rt-drift h3 { color: var(--g-text-3); }
+.rt-drift h3 {
+  color: var(--g-text-3);
+}
 
 .rt-category table,
 .rt-ref-table {
@@ -288,7 +347,9 @@ const alphabeticalList = computed(() =>
   white-space: nowrap;
 }
 
-.rt-dash { color: var(--g-text-3); }
+.rt-dash {
+  color: var(--g-text-3);
+}
 
 .rt-num {
   color: var(--g-text-3);
@@ -309,9 +370,13 @@ const alphabeticalList = computed(() =>
   color: var(--g-text-2);
 }
 
-.rt-details summary:hover { color: var(--g-text-1); }
+.rt-details summary:hover {
+  color: var(--g-text-1);
+}
 
-.rt-details[open] summary { margin-bottom: 1rem; }
+.rt-details[open] summary {
+  margin-bottom: 1rem;
+}
 
 .rt-loading {
   display: flex;
@@ -323,19 +388,31 @@ const alphabeticalList = computed(() =>
 }
 
 .rt-spinner {
-  width: 18px; height: 18px;
+  width: 18px;
+  height: 18px;
   border: 2px solid var(--g-divider);
   border-top-color: var(--g-teal);
   border-radius: 50%;
   animation: rt-spin 0.6s linear infinite;
 }
 
-@keyframes rt-spin { to { transform: rotate(360deg); } }
+@keyframes rt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-.rt-table-scroll { overflow-x: auto; }
+.rt-table-scroll {
+  overflow-x: auto;
+}
 
 @media (max-width: 640px) {
-  .rt-category table { font-size: 0.8125rem; }
-  .rt-category td, .rt-ref-table td { padding: 0.375rem 0.5rem; }
+  .rt-category table {
+    font-size: 0.8125rem;
+  }
+  .rt-category td,
+  .rt-ref-table td {
+    padding: 0.375rem 0.5rem;
+  }
 }
 </style>

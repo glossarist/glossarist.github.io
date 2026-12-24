@@ -16,7 +16,9 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog', generateId }),
   schema: z.object({
     title: z.string(),
-    date: z.union([z.string(), z.date()]).transform(d => typeof d === 'string' ? d : d.toISOString()),
+    date: z
+      .union([z.string(), z.date()])
+      .transform((d) => (typeof d === 'string' ? d : d.toISOString())),
     authors: z.array(z.string()).default([]),
     description: z.string().optional(),
     fullscreen: z.boolean().optional(),
