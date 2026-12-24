@@ -58,16 +58,29 @@ describe('Canonical enumerations (src/types/concept-yaml.ts)', () => {
   })
 
   it('DEFINITION_TYPE.VALUES matches SDK definition type enum', () => {
-    expect(DEFINITION_TYPE.VALUES).toEqual(['intensional', 'extensional', 'partitive', 'translated'])
+    expect(DEFINITION_TYPE.VALUES).toEqual([
+      'intensional',
+      'extensional',
+      'partitive',
+      'translated',
+    ])
     expect(DEFINITION_TYPE.INTENSIONAL).toBe('intensional')
   })
 
   it('TERM_TYPE_ENUM covers the ISO 12620 §A.2.1 enumeration', () => {
     // Spot-check critical entries (full enumeration lives in /model/term-types)
     const required: TermType[] = [
-      'expression', 'abbreviation', 'acronym', 'initialism',
-      'formula', 'symbol', 'common_name', 'scientific_name',
-      'full_form', 'short_form', 'variant',
+      'expression',
+      'abbreviation',
+      'acronym',
+      'initialism',
+      'formula',
+      'symbol',
+      'common_name',
+      'scientific_name',
+      'full_form',
+      'short_form',
+      'variant',
     ]
     for (const t of required) {
       expect(TERM_TYPE_ENUM).toContain(t)

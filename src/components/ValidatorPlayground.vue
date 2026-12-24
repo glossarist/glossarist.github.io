@@ -30,10 +30,6 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-function isHyperedge(data: unknown): data is HyperedgeYaml {
-  return isObject(data) && typeof data.type === 'string' && isObject(data.comprehensive ?? {})
-}
-
 // ─────────────────────────────────────────────────────────────────────
 // Canonical enumerations (single source of truth — concept-yaml.ts)
 // ─────────────────────────────────────────────────────────────────────
@@ -68,10 +64,18 @@ const rules: Rule[] = [
     run: (data) => {
       const issues: ValidationIssue[] = []
       if (!data.termid && !data.identifier) {
-        issues.push({ rule: 'concept-shape', level: 'error', message: 'Missing termid (or identifier) — required for every ManagedConcept' })
+        issues.push({
+          rule: 'concept-shape',
+          level: 'error',
+          message: 'Missing termid (or identifier) — required for every ManagedConcept',
+        })
       }
       if (!data.status) {
-        issues.push({ rule: 'concept-shape', level: 'error', message: 'Missing status — required for every ManagedConcept' })
+        issues.push({
+          rule: 'concept-shape',
+          level: 'error',
+          message: 'Missing status — required for every ManagedConcept',
+        })
       }
       return issues
     },
@@ -82,9 +86,14 @@ const rules: Rule[] = [
     description: 'At least one language entry required (ISO 10241-1 §3).',
     run: (data) => {
       const issues: ValidationIssue[] = []
-      const localizations = data.localizations ?? data.eng ? { eng: data } : null
+      const localizations = (data.localizations ?? data.eng) ? { eng: data } : null
       if (!localizations || Object.keys(localizations).length === 0) {
-        issues.push({ rule: 'localizations-present', level: 'error', message: 'No localizations — at least one language required', isoRef: 'ISO 10241-1 §3' })
+        issues.push({
+          rule: 'localizations-present',
+          level: 'error',
+          message: 'No localizations — at least one language required',
+          isoRef: 'ISO 10241-1 §3',
+        })
       }
       return issues
     },
@@ -92,13 +101,15 @@ const rules: Rule[] = [
   {
     id: 'definition-present',
     label: 'Definition present per language',
-    description: 'ISO 10241-1 mandates a definition per language unless a non-verbal representation is used.',
+    description:
+      'ISO 10241-1 mandates a definition per language unless a non-verbal representation is used.',
     run: (data) => {
       const issues: ValidationIssue[] = []
-      const locs = data.localizations ?? (data.eng ? { eng: data as unknown as LocalizedConceptYaml } : {})
+      const locs =
+        data.localizations ?? (data.eng ? { eng: data as unknown as LocalizedConceptYaml } : {})
       for (const [lang, entry] of Object.entries(locs as Record<string, LocalizedConceptYaml>)) {
         const def = entry.definition
-        const nonVerbal = entry.examples?.some(e => typeof e.non_verbal === 'string') ?? false
+        const nonVerbal = entry.examples?.some((e) => typeof e.non_verbal === 'string') ?? false
         if ((!def || (Array.isArray(def) && def.length === 0)) && !nonVerbal) {
           issues.push({
             rule: 'definition-present',
@@ -117,28 +128,51 @@ const rules: Rule[] = [
     description: 'Each term must have a designation, a valid type, and a normative_status.',
     run: (data) => {
       const issues: ValidationIssue[] = []
-      const locs = data.localizations ?? (data.eng ? { eng: data as unknown as LocalizedConceptYaml } : {})
+      const locs =
+        data.localizations ?? (data.eng ? { eng: data as unknown as LocalizedConceptYaml } : {})
       for (const [lang, entry] of Object.entries(locs as Record<string, LocalizedConceptYaml>)) {
         const terms = entry.terms ?? []
         if (!Array.isArray(terms) || terms.length === 0) {
-          issues.push({ rule: 'designation-shape', level: 'error', message: `localizations.${lang}: missing terms[] — at least one designation required`, isoRef: 'ISO 10241-1 §6.2' })
+          issues.push({
+            rule: 'designation-shape',
+            level: 'error',
+            message: `localizations.${lang}: missing terms[] — at least one designation required`,
+            isoRef: 'ISO 10241-1 §6.2',
+          })
           continue
         }
         for (const [i, t] of terms.entries()) {
           if (!t.designation) {
-            issues.push({ rule: 'designation-shape', level: 'error', message: `localizations.${lang}.terms[${i}]: missing designation text` })
+            issues.push({
+              rule: 'designation-shape',
+              level: 'error',
+              message: `localizations.${lang}.terms[${i}]: missing designation text`,
+            })
           }
           if (t.type && !KNOWN_TERM_TYPES.has(t.type)) {
-            issues.push({ rule: 'designation-shape', level: 'warning', message: `localizations.${lang}.terms[${i}]: unknown term type '${t.type}' — not in ISO 12620 enumeration`, isoRef: 'ISO 12620 §A.2.1' })
+            issues.push({
+              rule: 'designation-shape',
+              level: 'warning',
+              message: `localizations.${lang}.terms[${i}]: unknown term type '${t.type}' — not in ISO 12620 enumeration`,
+              isoRef: 'ISO 12620 §A.2.1',
+            })
           }
           if (t.normative_status && !KNOWN_NORMATIVE_STATUS.has(t.normative_status)) {
-            issues.push({ rule: 'designation-shape', level: 'error', message: `localizations.${lang}.terms[${i}]: normative_status '${t.normative_status}' not in {preferred, admitted, deprecated}` })
+            issues.push({
+              rule: 'designation-shape',
+              level: 'error',
+              message: `localizations.${lang}.terms[${i}]: normative_status '${t.normative_status}' not in {preferred, admitted, deprecated}`,
+            })
           }
         }
         // ISO 10241-1 prefers exactly one preferred term per language
-        const preferred = terms.filter(t => (t.normative_status ?? 'preferred') === 'preferred')
+        const preferred = terms.filter((t) => (t.normative_status ?? 'preferred') === 'preferred')
         if (preferred.length > 1) {
-          issues.push({ rule: 'designation-shape', level: 'warning', message: `localizations.${lang}: ${preferred.length} preferred terms — ISO 10241-1 prefers one` })
+          issues.push({
+            rule: 'designation-shape',
+            level: 'warning',
+            message: `localizations.${lang}: ${preferred.length} preferred terms — ISO 10241-1 prefers one`,
+          })
         }
       }
       return issues
@@ -147,21 +181,35 @@ const rules: Rule[] = [
   {
     id: 'related-types',
     label: 'Related-edge type validity',
-    description: 'Every related.type must be in the 52-type enumeration (ISO 12620 / SKOS / ISO 25964).',
+    description:
+      'Every related.type must be in the 52-type enumeration (ISO 12620 / SKOS / ISO 25964).',
     run: (data) => {
       const issues: ValidationIssue[] = []
       const related = data.related
       if (!Array.isArray(related)) return issues
       for (const [i, r] of related.entries()) {
         if (!r.type) {
-          issues.push({ rule: 'related-types', level: 'error', message: `related[${i}]: missing type` })
+          issues.push({
+            rule: 'related-types',
+            level: 'error',
+            message: `related[${i}]: missing type`,
+          })
           continue
         }
         if (!KNOWN_RELATED_TYPES.has(r.type)) {
-          issues.push({ rule: 'related-types', level: 'error', message: `related[${i}]: unknown type '${r.type}' — not in 52-type enumeration`, isoRef: 'ISO 12620 / SKOS / ISO 25964' })
+          issues.push({
+            rule: 'related-types',
+            level: 'error',
+            message: `related[${i}]: unknown type '${r.type}' — not in 52-type enumeration`,
+            isoRef: 'ISO 12620 / SKOS / ISO 25964',
+          })
         }
         if (!r.ref && !r.content && !r.target) {
-          issues.push({ rule: 'related-types', level: 'error', message: `related[${i}]: missing target (ref | content | target)` })
+          issues.push({
+            rule: 'related-types',
+            level: 'error',
+            message: `related[${i}]: missing target (ref | content | target)`,
+          })
         }
       }
       return issues
@@ -174,7 +222,8 @@ const rules: Rule[] = [
     run: (data) => {
       const issues: ValidationIssue[] = []
       if (data.status !== 'external') return issues
-      const locs = data.localizations ?? (data.eng ? { eng: data as unknown as LocalizedConceptYaml } : {})
+      const locs =
+        data.localizations ?? (data.eng ? { eng: data as unknown as LocalizedConceptYaml } : {})
       for (const [lang, entry] of Object.entries(locs as Record<string, LocalizedConceptYaml>)) {
         if (entry.definition && (!Array.isArray(entry.definition) || entry.definition.length > 0)) {
           issues.push({
@@ -185,11 +234,12 @@ const rules: Rule[] = [
           })
         }
       }
-      if (!Array.isArray(data.related) || !data.related.some(r => r.type === 'provided_by')) {
+      if (!Array.isArray(data.related) || !data.related.some((r) => r.type === 'provided_by')) {
         issues.push({
           rule: 'external-concept-shape',
           level: 'warning',
-          message: 'status: external but no provided_by edge — the ExternalConcept will dangle until another dataset defining it is loaded',
+          message:
+            'status: external but no provided_by edge — the ExternalConcept will dangle until another dataset defining it is loaded',
         })
       }
       return issues
@@ -198,7 +248,8 @@ const rules: Rule[] = [
   {
     id: 'hyperedge-cardinality',
     label: 'Hyperedge cardinality + MECE',
-    description: 'partitive_relations / generic_relations / sequential_relations arrays: each ≥2 members, valid MECE combos.',
+    description:
+      'partitive_relations / generic_relations / sequential_relations arrays: each ≥2 members, valid MECE combos.',
     run: (data) => {
       const issues: ValidationIssue[] = []
       const edgeArrays: Array<[string, HyperedgeYaml[]]> = [
@@ -211,16 +262,31 @@ const rules: Rule[] = [
         for (const [i, edge] of arr.entries()) {
           const members: HyperedgeMemberYaml[] = edge.members ?? edge.partitives ?? []
           if (members.length < 2) {
-            issues.push({ rule: 'hyperedge-cardinality', level: 'error', message: `${key}[${i}]: ${members.length} member(s) — ISO 704 requires ≥2 per rake`, isoRef: 'ISO 704:2022 §5.5.4' })
+            issues.push({
+              rule: 'hyperedge-cardinality',
+              level: 'error',
+              message: `${key}[${i}]: ${members.length} member(s) — ISO 704 requires ≥2 per rake`,
+              isoRef: 'ISO 704:2022 §5.5.4',
+            })
           }
           for (const [j, m] of members.entries()) {
             const presence = m.presence ?? 'required'
             const count = m.count ?? 'exactly_one'
             if (presence === 'optional' && count === 'at_least_one') {
-              issues.push({ rule: 'hyperedge-cardinality', level: 'error', message: `${key}[${i}].members[${j}]: invalid MECE combo (optional + at_least_one) — collapses to optional + multiple`, isoRef: 'ISO 704:2022 §5.5.4' })
+              issues.push({
+                rule: 'hyperedge-cardinality',
+                level: 'error',
+                message: `${key}[${i}].members[${j}]: invalid MECE combo (optional + at_least_one) — collapses to optional + multiple`,
+                isoRef: 'ISO 704:2022 §5.5.4',
+              })
             }
             if (key === 'generic_relations' && !m.delimitingCharacteristic) {
-              issues.push({ rule: 'hyperedge-cardinality', level: 'error', message: `${key}[${i}].members[${j}]: GenericMember requires delimitingCharacteristic`, isoRef: 'ISO 704:2022 §5.5.4.2.1' })
+              issues.push({
+                rule: 'hyperedge-cardinality',
+                level: 'error',
+                message: `${key}[${i}].members[${j}]: GenericMember requires delimitingCharacteristic`,
+                isoRef: 'ISO 704:2022 §5.5.4.2.1',
+              })
             }
           }
         }
@@ -332,7 +398,7 @@ const activePreset = ref('minimal-valid')
 const yamlInput = ref(presets[0].yaml)
 
 function loadPreset(id: string) {
-  const p = presets.find(x => x.id === id)
+  const p = presets.find((x) => x.id === id)
   if (!p) return
   activePreset.value = id
   yamlInput.value = p.yaml
@@ -340,7 +406,11 @@ function loadPreset(id: string) {
 
 // ---------- Parse + run all rules ----------
 
-const result = computed<{ parseError: string | null; issues: ValidationIssue[]; ruleStats: Record<string, { errors: number; warnings: number; infos: number }> }>(() => {
+const result = computed<{
+  parseError: string | null
+  issues: ValidationIssue[]
+  ruleStats: Record<string, { errors: number; warnings: number; infos: number }>
+}>(() => {
   let data: unknown
   try {
     data = parseYaml(yamlInput.value)
@@ -357,9 +427,9 @@ const result = computed<{ parseError: string | null; issues: ValidationIssue[]; 
   for (const rule of rules) {
     const ruleIssues = rule.run(conceptData)
     ruleStats[rule.id] = {
-      errors: ruleIssues.filter(i => i.level === 'error').length,
-      warnings: ruleIssues.filter(i => i.level === 'warning').length,
-      infos: ruleIssues.filter(i => i.level === 'info').length,
+      errors: ruleIssues.filter((i) => i.level === 'error').length,
+      warnings: ruleIssues.filter((i) => i.level === 'warning').length,
+      infos: ruleIssues.filter((i) => i.level === 'info').length,
     }
     allIssues.push(...ruleIssues)
   }
@@ -367,8 +437,8 @@ const result = computed<{ parseError: string | null; issues: ValidationIssue[]; 
   return { parseError: null, issues: allIssues, ruleStats }
 })
 
-const errorCount = computed(() => result.value.issues.filter(i => i.level === 'error').length)
-const warningCount = computed(() => result.value.issues.filter(i => i.level === 'warning').length)
+const errorCount = computed(() => result.value.issues.filter((i) => i.level === 'error').length)
+const warningCount = computed(() => result.value.issues.filter((i) => i.level === 'warning').length)
 const isClean = computed(() => !result.value.parseError && errorCount.value === 0)
 </script>
 
@@ -408,18 +478,31 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
 
       <!-- RIGHT: results -->
       <div class="vp-output-pane">
-        <div class="vp-summary" :class="{ 'vp-summary-clean': isClean, 'vp-summary-error': errorCount > 0 || result.parseError }">
+        <div
+          class="vp-summary"
+          :class="{
+            'vp-summary-clean': isClean,
+            'vp-summary-error': errorCount > 0 || result.parseError,
+          }"
+        >
           <div v-if="result.parseError" class="vp-summary-stat">
             <div class="vp-summary-num vp-num-error">YAML</div>
             <div class="vp-summary-label">parse error</div>
           </div>
           <template v-else>
             <div class="vp-summary-stat">
-              <div class="vp-summary-num" :class="{ 'vp-num-error': errorCount > 0, 'vp-num-ok': errorCount === 0 }">{{ errorCount }}</div>
+              <div
+                class="vp-summary-num"
+                :class="{ 'vp-num-error': errorCount > 0, 'vp-num-ok': errorCount === 0 }"
+              >
+                {{ errorCount }}
+              </div>
               <div class="vp-summary-label">error{{ errorCount === 1 ? '' : 's' }}</div>
             </div>
             <div class="vp-summary-stat">
-              <div class="vp-summary-num" :class="{ 'vp-num-warn': warningCount > 0 }">{{ warningCount }}</div>
+              <div class="vp-summary-num" :class="{ 'vp-num-warn': warningCount > 0 }">
+                {{ warningCount }}
+              </div>
               <div class="vp-summary-label">warning{{ warningCount === 1 ? '' : 's' }}</div>
             </div>
             <div v-if="isClean" class="vp-summary-stat vp-summary-clean-stat">
@@ -434,12 +517,15 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
         </div>
 
         <div v-else-if="result.issues.length === 0" class="vp-clean">
-          <p>All {{ rules.length }} rules pass — this concept is structurally valid per the checks implemented here.</p>
+          <p>
+            All {{ rules.length }} rules pass — this concept is structurally valid per the checks
+            implemented here.
+          </p>
           <p class="vp-clean-disclaimer">
-            Note: these are the structural checks hand-rolled for this playground.
-            For full SHACL validation, dataset-level coherence, and cross-reference
-            resolution, use <a href="/docs/software/glossarist-js">glossarist-js</a>
-            or <a href="/docs/software/glossarist-ruby">glossarist-ruby</a>
+            Note: these are the structural checks hand-rolled for this playground. For full SHACL
+            validation, dataset-level coherence, and cross-reference resolution, use
+            <a href="/docs/software/glossarist-js">glossarist-js</a> or
+            <a href="/docs/software/glossarist-ruby">glossarist-ruby</a>
             in your build pipeline.
           </p>
         </div>
@@ -452,7 +538,9 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
           >
             <div class="vp-issue-header">
               <span class="vp-issue-level">{{ issue.level }}</span>
-              <span class="vp-issue-rule"><code>{{ issue.rule }}</code></span>
+              <span class="vp-issue-rule"
+                ><code>{{ issue.rule }}</code></span
+              >
               <span v-if="issue.isoRef" class="vp-issue-isoref">{{ issue.isoRef }}</span>
             </div>
             <div class="vp-issue-message">{{ issue.message }}</div>
@@ -477,9 +565,12 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   gap: 1.5rem;
 }
 @media (max-width: 920px) {
-  .vp-grid { grid-template-columns: 1fr; }
+  .vp-grid {
+    grid-template-columns: 1fr;
+  }
 }
-.vp-input-pane, .vp-output-pane {
+.vp-input-pane,
+.vp-output-pane {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -528,7 +619,9 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   resize: vertical;
   outline: none;
 }
-.vp-textarea:focus { border-color: var(--g-brand, #0d9488); }
+.vp-textarea:focus {
+  border-color: var(--g-brand, #0d9488);
+}
 .vp-rules-list {
   background: var(--g-bg-soft, #f8f9fa);
   border: 1px solid var(--g-divider, #dee2e6);
@@ -567,8 +660,12 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   background: var(--g-bg-soft, #f8f9fa);
   align-items: center;
 }
-.vp-summary-error { border-color: #c82333; }
-.vp-summary-clean { border-color: #0f5132; }
+.vp-summary-error {
+  border-color: #c82333;
+}
+.vp-summary-clean {
+  border-color: #0f5132;
+}
 .vp-summary-stat {
   display: flex;
   flex-direction: column;
@@ -580,9 +677,15 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   font-weight: 700;
   line-height: 1;
 }
-.vp-num-error { color: #c82333; }
-.vp-num-warn { color: #664d03; }
-.vp-num-ok { color: #0f5132; }
+.vp-num-error {
+  color: #c82333;
+}
+.vp-num-warn {
+  color: #664d03;
+}
+.vp-num-ok {
+  color: #0f5132;
+}
 .vp-summary-label {
   font-size: 0.8125rem;
   color: var(--g-text-3, #6c757d);
@@ -613,8 +716,12 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   font-size: 0.9375rem;
   line-height: 1.6;
 }
-.vp-clean p { margin: 0 0 0.5rem 0; }
-.vp-clean p:last-child { margin: 0; }
+.vp-clean p {
+  margin: 0 0 0.5rem 0;
+}
+.vp-clean p:last-child {
+  margin: 0;
+}
 .vp-clean-disclaimer {
   font-size: 0.8125rem;
   color: #0f5132;
@@ -641,9 +748,17 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   background: var(--g-bg-soft, #f8f9fa);
   border-radius: 4px;
 }
-.vp-issue-error { border-color: #c82333; background: #fdeef0; }
-.vp-issue-warning { border-color: #664d03; background: #fff8e1; }
-.vp-issue-info { border-color: #495057; }
+.vp-issue-error {
+  border-color: #c82333;
+  background: #fdeef0;
+}
+.vp-issue-warning {
+  border-color: #664d03;
+  background: #fff8e1;
+}
+.vp-issue-info {
+  border-color: #495057;
+}
 .vp-issue-header {
   display: flex;
   align-items: center;
@@ -661,12 +776,18 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
   background: #ced4da;
   color: #212529;
 }
-.vp-issue-error .vp-issue-level { background: #c82333; color: #fff; }
-.vp-issue-warning .vp-issue-level { background: #664d03; color: #fff; }
+.vp-issue-error .vp-issue-level {
+  background: #c82333;
+  color: #fff;
+}
+.vp-issue-warning .vp-issue-level {
+  background: #664d03;
+  color: #fff;
+}
 .vp-issue-rule code {
   font-family: ui-monospace, monospace;
   font-size: 0.75rem;
-  background: rgba(0,0,0,0.06);
+  background: rgba(0, 0, 0, 0.06);
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
 }
@@ -685,11 +806,21 @@ const isClean = computed(() => !result.value.parseError && errorCount.value === 
 </style>
 
 <style>
-html.dark .vp-summary-error { border-color: #f87171; }
-html.dark .vp-summary-clean { border-color: #4ade80; }
-html.dark .vp-num-error { color: #f87171; }
-html.dark .vp-num-warn { color: #fbbf24; }
-html.dark .vp-num-ok { color: #4ade80; }
+html.dark .vp-summary-error {
+  border-color: #f87171;
+}
+html.dark .vp-summary-clean {
+  border-color: #4ade80;
+}
+html.dark .vp-num-error {
+  color: #f87171;
+}
+html.dark .vp-num-warn {
+  color: #fbbf24;
+}
+html.dark .vp-num-ok {
+  color: #4ade80;
+}
 html.dark .vp-parse-error {
   background: #3b1219;
   color: #fecaca;

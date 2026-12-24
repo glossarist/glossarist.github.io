@@ -1,11 +1,13 @@
 # 25 — ESLint + Prettier config
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
 
 No ESLint config exists. TypeScript compiler catches type errors but not:
+
 - `any` usage (allowed by default)
 - Unused variables
 - `console.log` left in production code
@@ -78,6 +80,7 @@ export default [
 ### CI integration
 
 Add to `build.yml`:
+
 ```yaml
 - name: Lint
   run: npm run lint

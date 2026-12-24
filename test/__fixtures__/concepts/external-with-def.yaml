@@ -1,6 +1,6 @@
 # Test fixture: ExternalConcept wrongly carrying a definition
 # Used by: ValidatorPlayground tests (external-concept-shape rule)
-termid: "ext-broken"
+termid: 'ext-broken'
 status: external
 
 localizations:
@@ -14,4 +14,4 @@ localizations:
 
 related:
   - type: provided_by
-    ref: { source: urn:other-dataset, id: "broken" }
+    ref: { source: urn:other-dataset, id: 'broken' }

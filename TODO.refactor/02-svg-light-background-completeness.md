@@ -1,6 +1,7 @@
 # 02 — SVG light-background wrapping completeness
 
 ## Status
+
 ☐ Not started
 
 ## Motivation

@@ -31,16 +31,18 @@ const articleData: SeoData = {
 describe('SEO module: buildHeadTags', () => {
   it('includes canonical URL for every page', () => {
     const tags = buildHeadTags(articleData)
-    const canonical = tags.find(t => t.tag === 'link' && t.attrs.rel === 'canonical')
+    const canonical = tags.find((t) => t.tag === 'link' && t.attrs.rel === 'canonical')
     expect(canonical).toBeDefined()
     expect(canonical?.attrs.href).toBe('https://www.glossarist.org/model/hyperedges')
   })
 
   it('homepage emits hreflang alternates for every supported locale', () => {
     const tags = buildHeadTags(homeData)
-    const hreflangs = tags.filter(t => t.tag === 'link' && t.attrs.rel === 'alternate' && 'hreflang' in t.attrs)
-    expect(hreflangs.length).toBe(HREFLANG_LOCALES.length + 1)  // +1 for x-default
-    const locales = hreflangs.map(t => t.attrs.hreflang)
+    const hreflangs = tags.filter(
+      (t) => t.tag === 'link' && t.attrs.rel === 'alternate' && 'hreflang' in t.attrs,
+    )
+    expect(hreflangs.length).toBe(HREFLANG_LOCALES.length + 1) // +1 for x-default
+    const locales = hreflangs.map((t) => t.attrs.hreflang)
     for (const loc of HREFLANG_LOCALES) {
       expect(locales).toContain(loc)
     }
@@ -49,32 +51,38 @@ describe('SEO module: buildHeadTags', () => {
 
   it('content pages do NOT emit hreflang (English-only)', () => {
     const tags = buildHeadTags(articleData)
-    const hreflangs = tags.filter(t => t.tag === 'link' && t.attrs.rel === 'alternate' && 'hreflang' in t.attrs)
+    const hreflangs = tags.filter(
+      (t) => t.tag === 'link' && t.attrs.rel === 'alternate' && 'hreflang' in t.attrs,
+    )
     expect(hreflangs).toEqual([])
   })
 
   it('emits Open Graph tags with site origin', () => {
     const tags = buildHeadTags(articleData)
-    const og = tags.filter(t => t.tag === 'meta' && t.attrs.property?.startsWith('og:'))
+    const og = tags.filter((t) => t.tag === 'meta' && t.attrs.property?.startsWith('og:'))
     expect(og.length).toBeGreaterThanOrEqual(5)
-    const ogUrl = og.find(t => t.attrs.property === 'og:url')
+    const ogUrl = og.find((t) => t.attrs.property === 'og:url')
     expect(ogUrl?.attrs.content).toMatch(/^https:\/\/www\.glossarist\.org/)
   })
 
   it('emits Twitter Card tags', () => {
     const tags = buildHeadTags(articleData)
-    const tw = tags.find(t => t.tag === 'meta' && t.attrs.name === 'twitter:card')
+    const tw = tags.find((t) => t.tag === 'meta' && t.attrs.name === 'twitter:card')
     expect(tw?.attrs.content).toBe('summary_large_image')
   })
 
   it('og:type reflects page type (website vs article)', () => {
-    expect(buildHeadTags(homeData).find(t => t.attrs.property === 'og:type')?.attrs.content).toBe('website')
-    expect(buildHeadTags(articleData).find(t => t.attrs.property === 'og:type')?.attrs.content).toBe('article')
+    expect(buildHeadTags(homeData).find((t) => t.attrs.property === 'og:type')?.attrs.content).toBe(
+      'website',
+    )
+    expect(
+      buildHeadTags(articleData).find((t) => t.attrs.property === 'og:type')?.attrs.content,
+    ).toBe('article')
   })
 
   it('og:image defaults to logo when not provided', () => {
     const tags = buildHeadTags(articleData)
-    const img = tags.find(t => t.attrs.property === 'og:image')
+    const img = tags.find((t) => t.attrs.property === 'og:image')
     expect(img?.attrs.content).toContain('logo-glossarist')
   })
 })
@@ -103,27 +111,27 @@ describe('SEO module: buildJsonLd', () => {
 
   it('content page returns TechArticle shape', () => {
     const objs = buildJsonLd(articleData)
-    const types = objs.map(o => (o as { '@type': string })['@type'])
+    const types = objs.map((o) => (o as { '@type': string })['@type'])
     expect(types).toContain('TechArticle')
   })
 
   it('adds BreadcrumbList when breadcrumbs provided', () => {
     const objs = buildJsonLd(articleData)
-    const types = objs.map(o => (o as { '@type': string })['@type'])
+    const types = objs.map((o) => (o as { '@type': string })['@type'])
     expect(types).toContain('BreadcrumbList')
   })
 
   it('omits BreadcrumbList when no breadcrumbs', () => {
     const data: SeoData = { ...articleData, breadcrumbs: undefined }
     const objs = buildJsonLd(data)
-    const types = objs.map(o => (o as { '@type': string })['@type'])
+    const types = objs.map((o) => (o as { '@type': string })['@type'])
     expect(types).not.toContain('BreadcrumbList')
   })
 
   it('homepage never emits BreadcrumbList', () => {
     const data: SeoData = { ...homeData, breadcrumbs: [{ name: 'X', url: '/' }] }
     const objs = buildJsonLd(data)
-    const types = objs.map(o => (o as { '@type': string })['@type'])
+    const types = objs.map((o) => (o as { '@type': string })['@type'])
     expect(types).not.toContain('BreadcrumbList')
   })
 })
@@ -142,7 +150,7 @@ describe('SEO module: individual builders', () => {
       { name: 'C', url: '/c' },
     ]
     const obj = buildBreadcrumbJsonLd(items) as { itemListElement: Array<{ position: number }> }
-    expect(obj.itemListElement.map(e => e.position)).toEqual([1, 2, 3])
+    expect(obj.itemListElement.map((e) => e.position)).toEqual([1, 2, 3])
   })
 
   it('buildWebSiteJsonLd includes SearchAction', () => {

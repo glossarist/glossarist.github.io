@@ -1,11 +1,13 @@
 # 18 — Split HomePage.vue into composed sections (SRP)
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
 
 `HomePage.vue` is **890 lines** in a single file. It contains:
+
 - Hero section with animated ticker
 - "Pipeline" section (4 cards)
 - Software grid
@@ -15,6 +17,7 @@
 - 700+ lines of scoped CSS
 
 This violates the Single Responsibility Principle. The component does too much:
+
 - Renders 6 distinct sections
 - Manages ticker animation state
 - Manages code-tab interaction
@@ -65,6 +68,7 @@ Each child component owns its own data dependencies, scoped CSS, and any local i
 ## Why this matters
 
 Beyond SRP:
+
 - **Performance** — smaller components mean Vue's reactivity tracks less per render. The ticker animation re-renders only the hero, not all 6 sections.
 - **Testability** — each child can be mount-tested in isolation with its own mock data.
 - **Reusability** — `HomePageStandards.vue` could be embedded on `/reference/standards/` overview page.
@@ -73,6 +77,7 @@ Beyond SRP:
 ## Risk
 
 Medium. Visual regressions are the main risk. Mitigation:
+
 - Take before/after screenshots
 - Existing smoke test catches mounting failures
 - Visual diff is small because the rendered HTML stays the same

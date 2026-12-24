@@ -1,6 +1,7 @@
 # 14 — Image optimization
 
 ## Status
+
 ☐ Not started
 
 ## Motivation

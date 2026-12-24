@@ -1,5 +1,5 @@
 ---
-title: "SPARQL Cookbook"
+title: 'SPARQL Cookbook'
 description: Twenty working-group SPARQL queries for Glossarist registers — each verified live against vocab.oimlsmart.org/sparql.
 ---
 
@@ -240,7 +240,7 @@ SELECT ?term WHERE {
 }
 ```
 
-*Result on 2026-12-05:* 1 row. 
+_Result on 2026-12-05:_ 1 row.
 
 **2. One entry, every language: the preferred term in each**
 
@@ -257,7 +257,7 @@ SELECT ?lang ?term WHERE {
 } ORDER BY ?lang
 ```
 
-*Result on 2026-12-05:* 2 rows. 
+_Result on 2026-12-05:_ 2 rows.
 
 **3. Entries whose English preferred term contains a word**
 
@@ -274,7 +274,7 @@ SELECT ?id ?term WHERE {
 } ORDER BY ?id
 ```
 
-*Result on 2026-12-05:* 14 rows. 
+_Result on 2026-12-05:_ 14 rows.
 
 **4. From a non-preferred term to the entry's preferred term**
 
@@ -291,7 +291,7 @@ SELECT ?alt ?pref WHERE {
 } ORDER BY ?alt LIMIT 25
 ```
 
-*Result on 2026-12-05:* 25 rows. 
+_Result on 2026-12-05:_ 25 rows.
 
 ### 7.2 Status and normative status
 
@@ -309,7 +309,7 @@ SELECT ?status (COUNT(DISTINCT ?c) AS ?n) WHERE {
 } GROUP BY ?status
 ```
 
-*Result on 2026-12-05:* 1 row. One row today: every VIML 2022 entry in the store is `status/valid`.
+_Result on 2026-12-05:_ 1 row. One row today: every VIML 2022 entry in the store is `status/valid`.
 
 **13. Preferred, admitted and deprecated: normative status across a register**
 
@@ -327,7 +327,7 @@ SELECT ?norm (COUNT(?x) AS ?n) WHERE {
 } GROUP BY ?norm ORDER BY DESC(?n)
 ```
 
-*Result on 2026-12-05:* 1 row. One row today: all English preferred labels in VIM 2012 are `norm/preferred` (admitted and deprecated terms would appear as their own rows).
+_Result on 2026-12-05:_ 1 row. One row today: all English preferred labels in VIM 2012 are `norm/preferred` (admitted and deprecated terms would appear as their own rows).
 
 **14. Entries that are not in the valid status**
 
@@ -343,7 +343,7 @@ SELECT ?c ?status WHERE {
 } ORDER BY ?c LIMIT 20
 ```
 
-*Result on 2026-12-05:* 0 rows. Zero rows today — every concept in the store is in the valid status.
+_Result on 2026-12-05:_ 0 rows. Zero rows today — every concept in the store is in the valid status.
 
 ### 7.3 Multilingual work
 
@@ -363,7 +363,7 @@ SELECT ?id ?en ?fr WHERE {
 } ORDER BY ?id LIMIT 30
 ```
 
-*Result on 2026-12-05:* 30 rows. 
+_Result on 2026-12-05:_ 30 rows.
 
 **7. Entries in a register that have no French localization**
 
@@ -381,7 +381,7 @@ SELECT ?id ?en WHERE {
 } ORDER BY ?id
 ```
 
-*Result on 2026-12-05:* 0 rows. Zero rows today — every VIML 2022 entry has a French localization. A non-zero answer is the worklist.
+_Result on 2026-12-05:_ 0 rows. Zero rows today — every VIML 2022 entry has a French localization. A non-zero answer is the worklist.
 
 **8. Entries whose English and French preferred terms are the same string**
 
@@ -399,7 +399,7 @@ SELECT ?id ?en WHERE {
 } ORDER BY ?id LIMIT 20
 ```
 
-*Result on 2026-12-05:* 0 rows. Zero rows today — no OIML entry repeats its English preferred term as the French one.
+_Result on 2026-12-05:_ 0 rows. Zero rows today — no OIML entry repeats its English preferred term as the French one.
 
 **9. One entry's definitions, in every language**
 
@@ -416,7 +416,7 @@ SELECT ?lang ?def WHERE {
 } ORDER BY ?lang
 ```
 
-*Result on 2026-12-05:* 2 rows. 
+_Result on 2026-12-05:_ 2 rows.
 
 ### 7.4 Across editions and registers
 
@@ -435,7 +435,7 @@ SELECT ?c ?def WHERE {
 } ORDER BY ?c
 ```
 
-*Result on 2026-12-05:* 4 rows. Four rows: entry 1.1 carries an English definition in four VIM editions; the wording can be compared row by row.
+_Result on 2026-12-05:_ 4 rows. Four rows: entry 1.1 carries an English definition in four VIM editions; the wording can be compared row by row.
 
 **11. The same, for the legal-metrology vocabulary (1968 → 2022)**
 
@@ -452,7 +452,7 @@ SELECT ?c ?term WHERE {
 } ORDER BY ?c
 ```
 
-*Result on 2026-12-05:* 2 rows. Two rows: entry 1.01 has an English preferred term in two VIML editions — the 1968 edition has no English localization for it.
+_Result on 2026-12-05:_ 2 rows. Two rows: entry 1.01 has an English preferred term in two VIML editions — the 1968 edition has no English localization for it.
 
 **12. The first and the current edition of one entry, side by side (UNION)**
 
@@ -470,7 +470,7 @@ SELECT ?c ?def WHERE {
 } ORDER BY ?c
 ```
 
-*Result on 2026-12-05:* 1 row. One row: of the first (1968) and the current (2022) edition, only one carries an English definition for 1.01 — itself a finding about the 1968 data.
+_Result on 2026-12-05:_ 1 row. One row: of the first (1968) and the current (2022) edition, only one carries an English definition for 1.01 — itself a finding about the 1968 data.
 
 **20. One term across registers and editions: "calibration"**
 
@@ -487,7 +487,7 @@ SELECT ?c ?def WHERE {
 } ORDER BY ?c
 ```
 
-*Result on 2026-12-05:* 2 rows. Two rows: “calibration” as a preferred English term in two VIML editions, with both definitions.
+_Result on 2026-12-05:_ 2 rows. Two rows: “calibration” as a preferred English term in two VIML editions, with both definitions.
 
 ### 7.5 Data-quality worklists
 
@@ -507,7 +507,7 @@ SELECT ?c ?lang WHERE {
 } ORDER BY ?c LIMIT 20
 ```
 
-*Result on 2026-12-05:* 20 rows. Twenty rows shown (the query is capped): localizations without a definition exist in OIML recommendations and are a real data-quality worklist.
+_Result on 2026-12-05:_ 20 rows. Twenty rows shown (the query is capped): localizations without a definition exist in OIML recommendations and are a real data-quality worklist.
 
 ### 7.6 Sources
 
@@ -527,7 +527,7 @@ SELECT ?id (COUNT(DISTINCT ?src) AS ?n) WHERE {
 } GROUP BY ?c ?id HAVING (COUNT(DISTINCT ?src) > 1) ORDER BY DESC(?n) LIMIT 15
 ```
 
-*Result on 2026-12-05:* 0 rows. Zero rows today — no OIML entry cites two distinct documents.
+_Result on 2026-12-05:_ 0 rows. Zero rows today — no OIML entry cites two distinct documents.
 
 **17. Every entry that cites a given document**
 
@@ -545,7 +545,7 @@ SELECT DISTINCT ?id ?src WHERE {
 } ORDER BY ?id LIMIT 25
 ```
 
-*Result on 2026-12-05:* 25 rows. Twenty-five rows shown (capped): the OIML entries citing OIML B 10-1.
+_Result on 2026-12-05:_ 25 rows. Twenty-five rows shown (capped): the OIML entries citing OIML B 10-1.
 
 **18. The sources a register cites, with how many entries cite each**
 
@@ -563,7 +563,7 @@ SELECT ?src (COUNT(DISTINCT ?c) AS ?entries) WHERE {
 } GROUP BY ?src ORDER BY DESC(?entries) LIMIT 15
 ```
 
-*Result on 2026-12-05:* 3 rows. Three rows: the three documents the CIE 2020 register cites, each with the number of entries citing it.
+_Result on 2026-12-05:_ 3 rows. Three rows: the three documents the CIE 2020 register cites, each with the number of entries citing it.
 
 **19. Authoritative versus other sources, across the whole register**
 
@@ -579,14 +579,14 @@ SELECT ?type (COUNT(DISTINCT ?c) AS ?entries) WHERE {
 } GROUP BY ?type ORDER BY DESC(?entries)
 ```
 
-*Result on 2026-12-05:* 1 row. One row today: every source in the register is `srctype/authoritative`.
+_Result on 2026-12-05:_ 1 row. One row today: every source in the register is `srctype/authoritative`.
 
 ### 7.7 What this SPARQL endpoint does not answer
 
 - **Relations and supersession** are not in the SPARQL store: they are served
   by `/v1/concepts/{uuid}/relations` and `/v1/concepts/{uuid}/lineage`, and
   rendered as edition diffs on the site.
-- Grouping by a *part* of an IRI (the edition or register) needs
+- Grouping by a _part_ of an IRI (the edition or register) needs
   `REPLACE()`, which the engine does not have — select the edition with a
   `FILTER(regex(STR(?c), …))` and read it from the entry's IRI instead.
 
@@ -597,7 +597,7 @@ row counts.
 ## 8. External-vocabulary interlinking (QUDT / SIDF)
 
 **Policy.** Glossarist's lane is terminology; QUDT's lane is units. The units
-tenant (`si-units`, `si-quantities`) therefore *maps* to QUDT rather than
+tenant (`si-units`, `si-quantities`) therefore _maps_ to QUDT rather than
 re-stating it: external `qudt:` IRIs stay external, instance data carries the
 QUDT classes as co-types and the QUDT vocabulary URIs as `skos:exactMatch`.
 No QUDT term is copied into the ontology; a local concept's `skos:exactMatch`
@@ -606,10 +606,10 @@ that rule at the model level.
 
 Live shape (verified 2026-12-18 on `/sparql`):
 
-* 126 `qudt:Unit` instances (`si-units`, with `qudt:symbol`)
-* 200 `qudt:QuantityKind` instances (`si-quantities`), 195 with
+- 126 `qudt:Unit` instances (`si-units`, with `qudt:symbol`)
+- 200 `qudt:QuantityKind` instances (`si-quantities`), 195 with
   `qudt:hasDimensionVector`
-* 450 `skos:exactMatch` links on quantities — to
+- 450 `skos:exactMatch` links on quantities — to
   `http://qudt.org/vocab/quantitykind/<Name>` and
   `http://si-digital-framework.org/quantities/<CODE>`
 
@@ -639,4 +639,4 @@ SELECT ?q ?match WHERE {
 
 ---
 
-*Source: [glossarist/docs cookbook/sparql-cookbook.md](https://github.com/glossarist/docs/blob/main/cookbook/sparql-cookbook.md). Queries verified live against production.*
+_Source: [glossarist/docs cookbook/sparql-cookbook.md](https://github.com/glossarist/docs/blob/main/cookbook/sparql-cookbook.md). Queries verified live against production._

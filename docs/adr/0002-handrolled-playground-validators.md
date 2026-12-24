@@ -35,16 +35,19 @@ The playground pages explicitly document what the hand-rolled rules do NOT cover
 ## Consequences
 
 **Pros**
+
 - Playground loads fast (~50 KB validators vs ~1.5 MB bundled SDK)
 - No Vite optimization fragility
 - Self-contained — playground works even if glossarist-js's deps break
 
 **Cons**
+
 - Two implementations of each rule. Risk of drift.
   - **Mitigation**: canonical enumerations in `src/types/concept-yaml.ts` are shared. Tests in `test/canonical-enums.test.ts` enforce uniqueness + completeness.
   - **Mitigation**: field-name regression test (`test/content-references.test.ts`) catches `characteristic:` vs `delimitingCharacteristic:` drift.
 
 **When to revisit**
+
 - If glossarist-js ships a browser-compatible build (`glossarist-js/browser`), swap the hand-rolled rules for the SDK and delete the duplicate.
 - If a third playground is added, extract the rule implementations into a shared module.
 

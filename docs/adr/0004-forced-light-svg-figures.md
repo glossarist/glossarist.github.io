@@ -33,12 +33,14 @@ This makes SVGs always render on a light card, even when the rest of the page is
 ## Consequences
 
 **Pros**
+
 - SVGs remain readable in both themes
 - SVG authoring stays simple (no theme-aware CSS variables)
 - One CSS class covers all hyperedge diagrams
 - Test invariant (`test/content-references.test.ts`) prevents new SVGs from skipping the wrapper
 
 **Cons**
+
 - Visual: the SVG "card" looks slightly different from surrounding dark page. Acceptable trade-off.
 - Adding a new SVG requires remembering the wrapper. Mitigated by the test invariant.
 - The wrapper doesn't help non-hyperedge SVGs that may have the same problem.

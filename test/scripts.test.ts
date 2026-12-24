@@ -13,12 +13,15 @@ function readJson(rel: string): unknown {
 }
 
 describe('scripts/generate-ontology-data.mjs output (public/data/taxonomies.json)', () => {
-  const taxonomies = readJson('public/data/taxonomies.json') as Record<string, {
-    scheme: string
-    schemeLabel: string
-    schemeDefinition: string | null
-    concepts: Record<string, { id: string; prefLabel: string; broader?: string }>
-  }>
+  const taxonomies = readJson('public/data/taxonomies.json') as Record<
+    string,
+    {
+      scheme: string
+      schemeLabel: string
+      schemeDefinition: string | null
+      concepts: Record<string, { id: string; prefLabel: string; broader?: string }>
+    }
+  >
 
   it('contains the canonical Glossarist taxonomy keys', () => {
     const keys = Object.keys(taxonomies)
@@ -83,7 +86,12 @@ describe('scripts/generate-ontology-schema.mjs output (public/data/ontology-sche
     classes: Record<string, unknown>
     properties: Record<string, unknown>
     shapes: Record<string, unknown>
-    stats: { classCount: number; objectPropertyCount: number; datatypePropertyCount: number; shapeCount: number }
+    stats: {
+      classCount: number
+      objectPropertyCount: number
+      datatypePropertyCount: number
+      shapeCount: number
+    }
   }
 
   it('has the canonical Glossarist ontology IRI', () => {
@@ -98,14 +106,27 @@ describe('scripts/generate-ontology-schema.mjs output (public/data/ontology-sche
     expect(schema.stats.classCount).toBe(Object.keys(schema.classes).length)
     // shapeCount is generated from the raw shapes file; the JSON map may have
     // one fewer entry if a shape target was filtered out. Allow ±1.
-    expect(Math.abs(schema.stats.shapeCount - Object.keys(schema.shapes).length)).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(schema.stats.shapeCount - Object.keys(schema.shapes).length),
+    ).toBeLessThanOrEqual(1)
   })
 
   it('contains the v3.1 dataset classes', () => {
     const classes = schema.classes as Record<string, { compact?: string; label?: string }>
-    const labels = Object.values(classes).map(c => c.compact || c.label)
-    for (const expected of ['DatasetRegister', 'Section', 'Figure', 'Table', 'Formula', 'NonVerbalEntity', 'DesignationRelationship']) {
-      expect(labels.some(l => l?.includes(expected)), `missing class ${expected}`).toBe(true)
+    const labels = Object.values(classes).map((c) => c.compact || c.label)
+    for (const expected of [
+      'DatasetRegister',
+      'Section',
+      'Figure',
+      'Table',
+      'Formula',
+      'NonVerbalEntity',
+      'DesignationRelationship',
+    ]) {
+      expect(
+        labels.some((l) => l?.includes(expected)),
+        `missing class ${expected}`,
+      ).toBe(true)
     }
   })
 })
@@ -119,16 +140,19 @@ describe('scripts/copy-schemas.mjs + scripts/bundle-schemas.mjs outputs', () => 
     }>
     expect(Array.isArray(index)).toBe(true)
     expect(index.length).toBeGreaterThan(0)
-    const versions = index.map(v => v.version)
+    const versions = index.map((v) => v.version)
     expect(versions).toContain('v3')
     expect(versions).toContain('v2')
   })
 
   it('v3 schemas include localized-concept.yaml', () => {
-    const index = readJson('public/data/schemas/index.json') as Array<{ version: string; schemas: Array<{ file: string }> }>
-    const v3 = index.find(v => v.version === 'v3')
+    const index = readJson('public/data/schemas/index.json') as Array<{
+      version: string
+      schemas: Array<{ file: string }>
+    }>
+    const v3 = index.find((v) => v.version === 'v3')
     expect(v3).toBeDefined()
-    const files = v3.schemas.map(s => s.file)
+    const files = v3.schemas.map((s) => s.file)
     expect(files).toContain('localized-concept.yaml')
     expect(files).toContain('concept.yaml')
     expect(files).toContain('register.yaml')

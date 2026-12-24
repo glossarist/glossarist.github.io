@@ -59,14 +59,14 @@ npm run test:coverage # with v8 coverage report
 
 ## Coverage targets
 
-| Surface | Target |
-|---|---|
-| `src/data/*.ts` | 100% (pure logic) |
-| `scripts/*.mjs` | integration — output shape verified |
-| `src/components/*.astro` | rendered HTML assertions |
-| `src/components/*.vue` | mount + behavior |
-| `src/layouts/*.astro` | structure assertions on built HTML |
-| `src/pages/*.astro` | route coverage |
+| Surface                  | Target                              |
+| ------------------------ | ----------------------------------- |
+| `src/data/*.ts`          | 100% (pure logic)                   |
+| `scripts/*.mjs`          | integration — output shape verified |
+| `src/components/*.astro` | rendered HTML assertions            |
+| `src/components/*.vue`   | mount + behavior                    |
+| `src/layouts/*.astro`    | structure assertions on built HTML  |
+| `src/pages/*.astro`      | route coverage                      |
 
 We do NOT chase line-coverage percentages on Astro components — the rendered
 HTML integration tests are a more honest signal. A 100% line-coverage unit

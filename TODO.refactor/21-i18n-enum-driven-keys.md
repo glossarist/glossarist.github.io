@@ -1,6 +1,7 @@
 # 21 — Make i18n keys enum-driven (not stringly-typed)
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
@@ -16,6 +17,7 @@ interface TranslationSet {
 ```
 
 Adding a new key requires:
+
 1. Add to the interface
 2. Add to every locale object (4 places)
 3. Update every component that reads it
@@ -23,8 +25,8 @@ Adding a new key requires:
 The translation completeness test (`test/i18n.test.ts`) catches missing keys but doesn't prevent typos at the call site:
 
 ```vue
-{{ t.hero_eybow }}  // typo: 'eybow' instead of 'eyebrow' — TypeScript catches this
-{{ t['hero_eybow'] }}  // bracket access — TypeScript may not catch this
+{{ t.hero_eybow }} // typo: 'eybow' instead of 'eyebrow' — TypeScript catches this
+{{ t['hero_eybow'] }} // bracket access — TypeScript may not catch this
 ```
 
 And iterating the keys (e.g. for a translation memory exporter) requires `Object.keys()` casting.
@@ -35,12 +37,8 @@ Refactor to enum-driven keys:
 
 ```ts
 // src/i18n/types.ts
-export type TranslationKey =
-  | 'hero_eyebrow'
-  | 'hero_title_1'
-  | 'hero_title_2_em'
-  | 'hero_lede'
-  // ... (one per line, easy to add)
+export type TranslationKey = 'hero_eyebrow' | 'hero_title_1' | 'hero_title_2_em' | 'hero_lede'
+// ... (one per line, easy to add)
 
 export type TranslationSet = Record<TranslationKey, string>
 export type Locale = 'eng' | 'fra' | 'zho-Hans' | 'zho-Hant'
@@ -51,7 +49,7 @@ Benefit: a key can be referenced as a variable:
 
 ```ts
 const KEY_HERO_EYEBROW: TranslationKey = 'hero_eyebrow'
-translations[current.value][KEY_HERO_EYEBROW]  // type-safe access
+translations[current.value][KEY_HERO_EYEBROW] // type-safe access
 ```
 
 ## Acceptance criteria

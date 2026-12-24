@@ -73,7 +73,10 @@ export function rehypeVitePressAdmonitions() {
     if (!node.children || node.children.length === 0) return null
     const parts = []
     for (const c of node.children) {
-      if (c.type === 'text') { parts.push(c.value); continue }
+      if (c.type === 'text') {
+        parts.push(c.value)
+        continue
+      }
       return null
     }
     return parts.join('')

@@ -69,9 +69,7 @@ describe('NewsML-G2 spoke feed', () => {
       (m) => m[1],
     ).sort()
 
-    expect(canonicals).toEqual(
-      slugs.map((slug) => `https://www.glossarist.org/blog/${slug}`),
-    )
+    expect(canonicals).toEqual(slugs.map((slug) => `https://www.glossarist.org/blog/${slug}`))
 
     for (const slug of slugs) {
       expect(existsSync(join(root, 'dist/blog', slug, 'index.html'))).toBe(true)

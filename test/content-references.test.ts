@@ -5,7 +5,6 @@ import { root, readBuilt } from './_helpers'
 
 const contentDir = join(root, 'src/content')
 const publicDir = join(root, 'public')
-const componentsDir = join(root, 'src/components')
 
 function listFiles(dir: string, ext: string): string[] {
   const out: string[] = []
@@ -152,9 +151,9 @@ describe('Hyperedges content (PR #86)', () => {
 
   it('sidebar lists Hyperedges (abstract) plus the two specialized leaves', () => {
     const sidebars = readFileSync(join(root, 'src/data/sidebars.ts'), 'utf-8')
-    expect(sidebars).toContain("/model/hyperedges")
-    expect(sidebars).toContain("/model/partitive-relations")
-    expect(sidebars).toContain("/model/generic-relations")
+    expect(sidebars).toContain('/model/hyperedges')
+    expect(sidebars).toContain('/model/partitive-relations')
+    expect(sidebars).toContain('/model/generic-relations')
   })
 
   it('every hyperedge SVG referenced from MDX exists in public/', () => {
@@ -239,16 +238,16 @@ describe('ISO 704 + ISO 10241-1 alignment', () => {
     const html = readFileSync(join(root, 'dist/reference/iso-12620-mapping/index.html'), 'utf-8')
     // ISO 12620 Annex A defines 10 subgroups across 3 major groups — all must be present.
     for (const section of [
-      'A.1',   // term
-      'A.2',   // term-related information
-      'A.3',   // equivalence
-      'A.4',   // subject field
-      'A.5',   // concept-related description
-      'A.6',   // concept relation
-      'A.7',   // conceptual structures
-      'A.8',   // note
-      'A.9',   // documentary language
-      'A.10',  // administrative information
+      'A.1', // term
+      'A.2', // term-related information
+      'A.3', // equivalence
+      'A.4', // subject field
+      'A.5', // concept-related description
+      'A.6', // concept relation
+      'A.7', // conceptual structures
+      'A.8', // note
+      'A.9', // documentary language
+      'A.10', // administrative information
     ]) {
       expect(html, `ISO 12620 mapping missing subgroup ${section}`).toContain(section)
     }
@@ -256,19 +255,19 @@ describe('ISO 704 + ISO 10241-1 alignment', () => {
 
   it('sidebar surfaces the new ISO-aligned pages', () => {
     const sidebars = readFileSync(join(root, 'src/data/sidebars.ts'), 'utf-8')
-    expect(sidebars).toContain("/model/concept-system-types")
-    expect(sidebars).toContain("/model/definitions")
-    expect(sidebars).toContain("/reference/iso-10241-1-mapping")
-    expect(sidebars).toContain("/reference/iso-12620-mapping")
+    expect(sidebars).toContain('/model/concept-system-types')
+    expect(sidebars).toContain('/model/definitions')
+    expect(sidebars).toContain('/reference/iso-10241-1-mapping')
+    expect(sidebars).toContain('/reference/iso-12620-mapping')
   })
 
   it('nav dropdown includes the new pages', () => {
     const nav = readFileSync(join(root, 'src/components/Nav.astro'), 'utf-8')
-    expect(nav).toContain("/model/concept-system-types")
-    expect(nav).toContain("/model/definitions")
-    expect(nav).toContain("/reference/iso-10241-1-mapping")
-    expect(nav).toContain("/reference/iso-12620-mapping")
-    expect(nav).toContain("/use-cases/")
+    expect(nav).toContain('/model/concept-system-types')
+    expect(nav).toContain('/model/definitions')
+    expect(nav).toContain('/reference/iso-10241-1-mapping')
+    expect(nav).toContain('/reference/iso-12620-mapping')
+    expect(nav).toContain('/use-cases/')
   })
 })
 
@@ -282,8 +281,8 @@ describe('Use cases collection', () => {
 
   it('builds every use-case detail page', () => {
     const cases = readdirSync(join(root, 'src/content/use-cases'))
-      .map(f => f.replace(/\.mdx?$/, ''))
-      .filter(id => id !== 'index')
+      .map((f) => f.replace(/\.mdx?$/, ''))
+      .filter((id) => id !== 'index')
     expect(cases.length).toBeGreaterThanOrEqual(3)
     for (const id of cases) {
       expect(existsSync(join(root, `dist/use-cases/${id}/index.html`)), `missing ${id}`).toBe(true)
@@ -291,8 +290,9 @@ describe('Use cases collection', () => {
   })
 
   it('every use case has a domain + ISO 704/10241 cross-link', () => {
-    const cases = readdirSync(join(root, 'src/content/use-cases'))
-      .filter(f => f.endsWith('.mdx') && f !== 'index.mdx')
+    const cases = readdirSync(join(root, 'src/content/use-cases')).filter(
+      (f) => f.endsWith('.mdx') && f !== 'index.mdx',
+    )
     for (const file of cases) {
       const src = readFileSync(join(root, 'src/content/use-cases', file), 'utf-8')
       // All use cases must declare a domain (metrology, geospatial, etc.)
@@ -304,8 +304,8 @@ describe('Use cases collection', () => {
 
   it('use case order is stable (no alphabetical flapping)', () => {
     const cases = readdirSync(join(root, 'src/content/use-cases'))
-      .filter(f => f.endsWith('.mdx') && f !== 'index.mdx')
-      .map(f => {
+      .filter((f) => f.endsWith('.mdx') && f !== 'index.mdx')
+      .map((f) => {
         const src = readFileSync(join(root, 'src/content/use-cases', f), 'utf-8')
         const m = src.match(/^order:\s*(\d+)/m)
         return { f, order: m ? Number(m[1]) : 99 }
@@ -362,7 +362,9 @@ describe('SEO invariants (JSON-LD + canonical)', () => {
     ]
     for (const path of samples) {
       const html = readBuilt(path)
-      expect(html, `${path} missing canonical`).toMatch(/<link rel="canonical" href="https:\/\/www\.glossarist\.org[^"]*"/)
+      expect(html, `${path} missing canonical`).toMatch(
+        /<link rel="canonical" href="https:\/\/www\.glossarist\.org[^"]*"/,
+      )
     }
   })
 
@@ -385,10 +387,16 @@ describe('SEO invariants (JSON-LD + canonical)', () => {
     for (const path of samples) {
       const html = readBuilt(path)
       expect(html, `${path} missing og:title`).toMatch(/<meta property="og:title" content="[^"]+"/)
-      expect(html, `${path} missing og:description`).toMatch(/<meta property="og:description" content="[^"]+"/)
-      expect(html, `${path} missing og:url`).toMatch(/<meta property="og:url" content="https:\/\/www\.glossarist\.org/)
+      expect(html, `${path} missing og:description`).toMatch(
+        /<meta property="og:description" content="[^"]+"/,
+      )
+      expect(html, `${path} missing og:url`).toMatch(
+        /<meta property="og:url" content="https:\/\/www\.glossarist\.org/,
+      )
       expect(html, `${path} missing og:image`).toMatch(/<meta property="og:image" content="[^"]+"/)
-      expect(html, `${path} missing twitter:card`).toMatch(/<meta name="twitter:card" content="[^"]+"/)
+      expect(html, `${path} missing twitter:card`).toMatch(
+        /<meta name="twitter:card" content="[^"]+"/,
+      )
     }
   })
 })
@@ -422,7 +430,10 @@ describe('Hyperedge SVG rendering invariants', () => {
           offenders.push(line.trim())
         }
       }
-      expect(offenders, `${rel}: hyperedge SVGs outside g-figure-light wrapper:\n${offenders.join('\n')}`).toEqual([])
+      expect(
+        offenders,
+        `${rel}: hyperedge SVGs outside g-figure-light wrapper:\n${offenders.join('\n')}`,
+      ).toEqual([])
     }
   })
 
@@ -448,8 +459,9 @@ describe('Hyperedge SVG rendering invariants', () => {
     // use `delimitingCharacteristic`, not the abbreviated `characteristic`.
     // The shorter form was a documentation drift; glossarist-js uses the
     // full name and so must every YAML preview in our SVGs.
-    const svgFiles = readdirSync(join(root, 'public/images'))
-      .filter(f => f.startsWith('hyperedge-') && f.endsWith('.svg'))
+    const svgFiles = readdirSync(join(root, 'public/images')).filter(
+      (f) => f.startsWith('hyperedge-') && f.endsWith('.svg'),
+    )
     for (const file of svgFiles) {
       const svg = readFileSync(join(root, 'public/images', file), 'utf-8')
       // Member-level field references in YAML previews must use the full
@@ -457,8 +469,10 @@ describe('Hyperedge SVG rendering invariants', () => {
       // a YAML key (e.g. "delimiting characteristic" as a label) — only
       // flag the YAML-key form `characteristic:` (with colon).
       const offenders = [...svg.matchAll(/^\s*characteristic:\s*\{/gm)]
-      expect(offenders, `${file} uses 'characteristic:' as a YAML key — must be 'delimitingCharacteristic:'`).toEqual([])
+      expect(
+        offenders,
+        `${file} uses 'characteristic:' as a YAML key — must be 'delimitingCharacteristic:'`,
+      ).toEqual([])
     }
   })
 })
-

@@ -43,4 +43,4 @@ export interface SeoData {
 
 /** Locale codes that have hreflang alternates (see src/i18n/translations.ts). */
 export const HREFLANG_LOCALES = ['en', 'fr', 'zh-Hans', 'zh-Hant'] as const
-export type HreflangLocale = typeof HREFLANG_LOCALES[number]
+export type HreflangLocale = (typeof HREFLANG_LOCALES)[number]

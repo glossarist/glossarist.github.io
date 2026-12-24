@@ -4,12 +4,12 @@
 
 ## The four scripts
 
-| Script | Input | Output |
-|---|---|---|
-| `scripts/generate-ontology-data.mjs` | `concept-model/ontologies/taxonomies/*.ttl` | `public/data/taxonomies.json`, `public/data/stats.json` |
-| `scripts/generate-ontology-schema.mjs` | `concept-model/ontologies/glossarist.ttl`, `shapes/*.ttl` | `public/data/ontology-schema.json` |
-| `scripts/copy-schemas.mjs` | `concept-model/schemas/**` | `public/data/schemas/**`, `public/data/schemas/index.json` |
-| `scripts/bundle-schemas.mjs` | `public/data/schemas/index.json` | `.vitepress/data/schemas-bundled.json` |
+| Script                                 | Input                                                     | Output                                                     |
+| -------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| `scripts/generate-ontology-data.mjs`   | `concept-model/ontologies/taxonomies/*.ttl`               | `public/data/taxonomies.json`, `public/data/stats.json`    |
+| `scripts/generate-ontology-schema.mjs` | `concept-model/ontologies/glossarist.ttl`, `shapes/*.ttl` | `public/data/ontology-schema.json`                         |
+| `scripts/copy-schemas.mjs`             | `concept-model/schemas/**`                                | `public/data/schemas/**`, `public/data/schemas/index.json` |
+| `scripts/bundle-schemas.mjs`           | `public/data/schemas/index.json`                          | `.vitepress/data/schemas-bundled.json`                     |
 
 ## Tasks
 
@@ -42,11 +42,13 @@ import bundled from '@data/schemas-bundled.json'
 ### 7.3 — Build pipeline order
 
 VitePress current:
+
 ```
 build → build:data (4 scripts) → vitepress build
 ```
 
 Astro new:
+
 ```
 build → build:data (4 scripts, same) → astro build
 ```
@@ -54,9 +56,10 @@ build → build:data (4 scripts, same) → astro build
 ### 7.4 — CI workflow
 
 `.github/workflows/build.yml` currently:
+
 ```yaml
 - name: Checkout
-- name: Checkout concept-model  # critical — scripts read from here
+- name: Checkout concept-model # critical — scripts read from here
 - name: Setup Pages
 - name: Setup Node
 - name: Install dependencies
@@ -66,7 +69,7 @@ build → build:data (4 scripts, same) → astro build
 - name: Upload artifact
   uses: actions/upload-pages-artifact@v4
   with:
-    path: .vitepress/dist   # ← change to astro/dist at cutover
+    path: .vitepress/dist # ← change to astro/dist at cutover
 ```
 
 The "Checkout concept-model" step is **unchanged** — same path, same scripts consume it.
@@ -78,6 +81,7 @@ Tests in `test/scripts.test.ts` already verify the output JSON shapes. After cut
 ## Decision: keep scripts in `scripts/` or move to `astro/scripts/`?
 
 **Keep in `scripts/`** at repo root. Rationale:
+
 - They're framework-agnostic — they don't belong to either VitePress or Astro specifically.
 - During migration they need to write to BOTH `.vitepress/data/` (until cutover) and `astro/src/data/` (after).
 - After cutover, root is Astro's home, so `scripts/` ends up at the natural root location.

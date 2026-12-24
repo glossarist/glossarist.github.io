@@ -5,15 +5,15 @@ type: partitive_relation
 status: valid
 comprehensive:
   source: VIM
-  id: "112-02-09"
+  id: '112-02-09'
 members:
-  - ref: { source: VIM, id: "112-02-10" }
+  - ref: { source: VIM, id: '112-02-10' }
     presence: required
     count: exactly_one
-  - ref: { source: VIM, id: "112-03-26" }
+  - ref: { source: VIM, id: '112-03-26' }
     presence: required
     count: at_least_one
-  - ref: { source: VIM, id: "112-02-06" }
+  - ref: { source: VIM, id: '112-02-06' }
     presence: optional
     count: exactly_one
 completeness: complete

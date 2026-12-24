@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import type { OwlShape, OwlClass, TaxonomyConcept } from '@data/types'
+import type { OwlShape } from '@data/types'
 import { useOntologyData } from '@data/useOntologyData'
 
 type SchemaTab = 'entities' | 'enums'
@@ -14,7 +14,14 @@ const activeTab = ref<SchemaTab>('entities')
 const expandedEntity = ref<string | null>(null)
 
 const entitySchemas = computed(() => {
-  const result: { classId: string; label: string; comment: string | null; parent: string | null; children: string[]; shape: OwlShape | null }[] = []
+  const result: {
+    classId: string
+    label: string
+    comment: string | null
+    parent: string | null
+    children: string[]
+    shape: OwlShape | null
+  }[] = []
   const shapeMap = shapesByTarget.value
   for (const [classId, cls] of Object.entries(classes.value)) {
     const shapeKeys = shapeMap[classId] || []
@@ -34,12 +41,14 @@ const entitySchemas = computed(() => {
 })
 
 const enumSchemas = computed(() => {
-  return Object.entries(taxonomies.value).map(([key, tax]) => ({
-    key,
-    label: tax.schemeLabel,
-    definition: tax.schemeDefinition,
-    concepts: Object.values(tax.concepts).sort((a, b) => a.prefLabel.localeCompare(b.prefLabel)),
-  })).sort((a, b) => a.label.localeCompare(b.label))
+  return Object.entries(taxonomies.value)
+    .map(([key, tax]) => ({
+      key,
+      label: tax.schemeLabel,
+      definition: tax.schemeDefinition,
+      concepts: Object.values(tax.concepts).sort((a, b) => a.prefLabel.localeCompare(b.prefLabel)),
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label))
 })
 
 function toggleEntity(classId: string) {
@@ -50,7 +59,7 @@ function handleHash() {
   const hash = location.hash.replace('#', '')
   if (!hash.startsWith('entity-')) return
   const label = hash.replace('entity-', '')
-  const match = entitySchemas.value.find(e => e.label === label)
+  const match = entitySchemas.value.find((e) => e.label === label)
   if (match) {
     activeTab.value = 'entities'
     expandedEntity.value = match.classId
@@ -60,18 +69,34 @@ function handleHash() {
   }
 }
 
-watch(loaded, (done) => { if (done) handleHash() })
-onMounted(() => { if (loaded.value) handleHash() })
+watch(loaded, (done) => {
+  if (done) handleHash()
+})
+onMounted(() => {
+  if (loaded.value) handleHash()
+})
 </script>
 
 <template>
   <div class="ys" v-if="loaded">
     <!-- Tab switcher -->
     <div class="ys-tabs" role="tablist">
-      <button class="ys-tab" role="tab" :aria-selected="activeTab === 'entities'" :class="{ active: activeTab === 'entities' }" @click="activeTab = 'entities'">
+      <button
+        class="ys-tab"
+        role="tab"
+        :aria-selected="activeTab === 'entities'"
+        :class="{ active: activeTab === 'entities' }"
+        @click="activeTab = 'entities'"
+      >
         Entity Schemas ({{ entitySchemas.length }})
       </button>
-      <button class="ys-tab" role="tab" :aria-selected="activeTab === 'enums'" :class="{ active: activeTab === 'enums' }" @click="activeTab = 'enums'">
+      <button
+        class="ys-tab"
+        role="tab"
+        :aria-selected="activeTab === 'enums'"
+        :class="{ active: activeTab === 'enums' }"
+        @click="activeTab = 'enums'"
+      >
         Enumerations ({{ enumSchemas.length }})
       </button>
     </div>
@@ -79,11 +104,22 @@ onMounted(() => { if (loaded.value) handleHash() })
     <!-- Entity schemas -->
     <div v-if="activeTab === 'entities'">
       <p class="ys-intro">
-        The YAML schema for each Glossarist entity type. The concept model is formally expressed as SHACL shapes for validation — these shapes define the fields, types, and cardinality of every entity in a concept YAML file.
+        The YAML schema for each Glossarist entity type. The concept model is formally expressed as
+        SHACL shapes for validation — these shapes define the fields, types, and cardinality of
+        every entity in a concept YAML file.
       </p>
 
-      <div v-for="entity in entitySchemas" :key="entity.classId" class="ys-entity" :id="'entity-' + entity.label">
-        <button class="ys-entity-header" :aria-expanded="expandedEntity === entity.classId" @click="toggleEntity(entity.classId)">
+      <div
+        v-for="entity in entitySchemas"
+        :key="entity.classId"
+        class="ys-entity"
+        :id="'entity-' + entity.label"
+      >
+        <button
+          class="ys-entity-header"
+          :aria-expanded="expandedEntity === entity.classId"
+          @click="toggleEntity(entity.classId)"
+        >
           <span class="ys-entity-dot"></span>
           <span class="ys-entity-name">{{ entity.label }}</span>
           <span class="ys-entity-fields">{{ entity.shape?.constraints.length }} fields</span>
@@ -109,8 +145,12 @@ onMounted(() => { if (loaded.value) handleHash() })
             </thead>
             <tbody>
               <tr v-for="(c, ci) in entity.shape?.constraints" :key="ci">
-                <td><code class="ys-field">{{ c.path?.split(':').pop() }}</code></td>
-                <td><code class="ys-key">{{ c.path }}</code></td>
+                <td>
+                  <code class="ys-field">{{ c.path?.split(':').pop() }}</code>
+                </td>
+                <td>
+                  <code class="ys-key">{{ c.path }}</code>
+                </td>
                 <td>
                   <code v-if="c.datatype" class="ys-type">{{ c.datatype }}</code>
                   <code v-else-if="c.class" class="ys-ref">{{ c.class }}</code>
@@ -119,7 +159,9 @@ onMounted(() => { if (loaded.value) handleHash() })
                 <td class="ys-card">{{ c.minCount ?? 0 }}..{{ c.maxCount ?? '∗' }}</td>
                 <td>
                   <span v-if="c.in" class="ys-vals">{{ c.in.join(', ') }}</span>
-                  <code v-else-if="c.valuesFrom" class="ys-ref">{{ c.valuesFrom.split('/').pop() }}</code>
+                  <code v-else-if="c.valuesFrom" class="ys-ref">{{
+                    c.valuesFrom.split('/').pop()
+                  }}</code>
                   <span v-else class="ys-dash">&mdash;</span>
                 </td>
               </tr>
@@ -154,8 +196,9 @@ onMounted(() => { if (loaded.value) handleHash() })
     <!-- Enumerations -->
     <div v-if="activeTab === 'enums'">
       <p class="ys-intro">
-        All enumerated value sets in the Glossarist concept model. These are also available as SKOS ConceptSchemes in the ontology.
-        These define the valid values for fields like <code>status</code>, <code>type</code>, and <code>normative_status</code>.
+        All enumerated value sets in the Glossarist concept model. These are also available as SKOS
+        ConceptSchemes in the ontology. These define the valid values for fields like
+        <code>status</code>, <code>type</code>, and <code>normative_status</code>.
       </p>
 
       <div v-for="enu in enumSchemas" :key="enu.key" class="ys-enum">
@@ -178,7 +221,11 @@ onMounted(() => { if (loaded.value) handleHash() })
 </template>
 
 <style scoped>
-.ys { margin: 0 auto; padding: 1.5rem; max-width: 90rem; }
+.ys {
+  margin: 0 auto;
+  padding: 1.5rem;
+  max-width: 90rem;
+}
 
 .ys-loading {
   display: flex;
@@ -190,14 +237,19 @@ onMounted(() => { if (loaded.value) handleHash() })
 }
 
 .ys-spinner {
-  width: 18px; height: 18px;
+  width: 18px;
+  height: 18px;
   border: 2px solid var(--g-divider);
   border-top-color: var(--g-teal);
   border-radius: 50%;
   animation: ys-spin 0.6s linear infinite;
 }
 
-@keyframes ys-spin { to { transform: rotate(360deg); } }
+@keyframes ys-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 .ys-intro {
   font-size: 0.9375rem;
@@ -236,7 +288,9 @@ onMounted(() => { if (loaded.value) handleHash() })
   transition: all 0.15s;
 }
 
-.ys-tab:hover { color: var(--g-text-2); }
+.ys-tab:hover {
+  color: var(--g-text-2);
+}
 
 .ys-tab.active {
   color: var(--g-brand);
@@ -264,7 +318,9 @@ onMounted(() => { if (loaded.value) handleHash() })
   transition: background 0.15s;
 }
 
-.ys-entity-header:hover { background: var(--g-muted-soft); }
+.ys-entity-header:hover {
+  background: var(--g-muted-soft);
+}
 
 .ys-entity-dot {
   width: 10px;
@@ -354,7 +410,9 @@ onMounted(() => { if (loaded.value) handleHash() })
   vertical-align: top;
 }
 
-.ys-table tr:last-child td { border-bottom: none; }
+.ys-table tr:last-child td {
+  border-bottom: none;
+}
 
 .ys-field {
   font-family: var(--g-font-mono);
@@ -386,7 +444,10 @@ onMounted(() => { if (loaded.value) handleHash() })
   border-radius: 3px;
 }
 
-.dark .ys-ref { color: var(--g-class); background: rgba(91, 147, 196, 0.12); }
+.dark .ys-ref {
+  color: var(--g-class);
+  background: rgba(91, 147, 196, 0.12);
+}
 
 .ys-card {
   font-family: var(--g-font-mono);
@@ -400,10 +461,14 @@ onMounted(() => { if (loaded.value) handleHash() })
   color: var(--g-text-2);
 }
 
-.ys-dash { color: var(--g-text-3); }
+.ys-dash {
+  color: var(--g-text-3);
+}
 
 /* YAML example */
-.ys-yaml-section { margin-top: 1rem; }
+.ys-yaml-section {
+  margin-top: 1rem;
+}
 
 .ys-yaml-label {
   font-size: 0.6875rem;
@@ -464,7 +529,9 @@ onMounted(() => { if (loaded.value) handleHash() })
   flex-wrap: wrap;
 }
 
-.ys-enum-item:last-child { border-bottom: none; }
+.ys-enum-item:last-child {
+  border-bottom: none;
+}
 
 .ys-enum-id {
   font-family: var(--g-font-mono);
@@ -491,9 +558,18 @@ onMounted(() => { if (loaded.value) handleHash() })
 }
 
 @media (max-width: 640px) {
-  .ys { padding: 1rem; }
-  .ys-table { font-size: 0.75rem; }
-  .ys-table td, .ys-table th { padding: 0.375rem 0.375rem; }
-  .ys-entity-header { padding: 0.75rem; }
+  .ys {
+    padding: 1rem;
+  }
+  .ys-table {
+    font-size: 0.75rem;
+  }
+  .ys-table td,
+  .ys-table th {
+    padding: 0.375rem 0.375rem;
+  }
+  .ys-entity-header {
+    padding: 0.75rem;
+  }
 }
 </style>

@@ -101,7 +101,7 @@ completeness: complete
     // Default preset is partitive — should render SVG
     expect(wrapper.find('.hp-svg').exists()).toBe(true)
     // Should have 3 member boxes
-    const memberBoxes = wrapper.findAll('.hp-svg rect').filter(r => r.classes('hp-box'))
+    const memberBoxes = wrapper.findAll('.hp-svg rect').filter((r) => r.classes('hp-box'))
     // 1 comprehensive + 3 members = 4 boxes
     expect(memberBoxes.length).toBe(4)
   })

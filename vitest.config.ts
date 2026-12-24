@@ -28,12 +28,7 @@ export default defineConfig({
         'src/layouts/**/*.astro',
         'scripts/**/*.mjs',
       ],
-      exclude: [
-        'src/data/schemas-bundled.json',
-        'dist/**',
-        'node_modules/**',
-        '.astro/**',
-      ],
+      exclude: ['src/data/schemas-bundled.json', 'dist/**', 'node_modules/**', '.astro/**'],
     },
   },
 })

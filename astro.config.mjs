@@ -28,16 +28,21 @@ const legacyRedirects = {
 
   '/docs/desktop/': '/docs/software/desktop/',
   '/docs/desktop/getting-started/': '/docs/software/desktop/getting-started/',
-  '/docs/desktop/getting-started/initial-setup': '/docs/software/desktop/getting-started/initial-setup/',
-  '/docs/desktop/getting-started/installation': '/docs/software/desktop/getting-started/installation/',
+  '/docs/desktop/getting-started/initial-setup':
+    '/docs/software/desktop/getting-started/initial-setup/',
+  '/docs/desktop/getting-started/installation':
+    '/docs/software/desktop/getting-started/installation/',
   '/docs/desktop/topics/': '/docs/software/desktop/topics/',
-  '/docs/desktop/topics/concept-relationships': '/docs/software/desktop/topics/concept-relationships/',
+  '/docs/desktop/topics/concept-relationships':
+    '/docs/software/desktop/topics/concept-relationships/',
   '/docs/desktop/topics/settings': '/docs/software/desktop/topics/settings/',
   '/docs/desktop/topics/synchronization': '/docs/software/desktop/topics/synchronization/',
   '/docs/desktop/tutorials/': '/docs/software/desktop/tutorials/',
-  '/docs/desktop/tutorials/create-change-request': '/docs/software/desktop/tutorials/create-change-request/',
+  '/docs/desktop/tutorials/create-change-request':
+    '/docs/software/desktop/tutorials/create-change-request/',
   '/docs/desktop/tutorials/linking-concepts': '/docs/software/desktop/tutorials/linking-concepts/',
-  '/docs/desktop/tutorials/review-change-request': '/docs/software/desktop/tutorials/review-change-request/',
+  '/docs/desktop/tutorials/review-change-request':
+    '/docs/software/desktop/tutorials/review-change-request/',
   '/docs/desktop/ui/': '/docs/software/desktop/ui/',
   '/docs/desktop/ui/modules/': '/docs/software/desktop/ui/modules/',
   '/docs/desktop/ui/modules/browse': '/docs/software/desktop/ui/modules/browse/',
@@ -51,19 +56,26 @@ const legacyRedirects = {
   '/docs/desktop/ui/panels/concept-summary': '/docs/software/desktop/ui/panels/concept-summary/',
   '/docs/desktop/ui/panels/item': '/docs/software/desktop/ui/panels/item/',
   '/docs/desktop/ui/panels/language': '/docs/software/desktop/ui/panels/language/',
-  '/docs/desktop/ui/panels/my-draft-change-requests': '/docs/software/desktop/ui/panels/my-draft-change-requests/',
+  '/docs/desktop/ui/panels/my-draft-change-requests':
+    '/docs/software/desktop/ui/panels/my-draft-change-requests/',
   '/docs/desktop/ui/panels/relationships': '/docs/software/desktop/ui/panels/relationships/',
   '/docs/desktop/ui/panels/revisions': '/docs/software/desktop/ui/panels/revisions/',
-  '/docs/desktop/ui/panels/selected-revision': '/docs/software/desktop/ui/panels/selected-revision/',
+  '/docs/desktop/ui/panels/selected-revision':
+    '/docs/software/desktop/ui/panels/selected-revision/',
   '/docs/desktop/ui/panels/sidebar': '/docs/software/desktop/ui/panels/sidebar/',
   '/docs/desktop/ui/panels/top-panel': '/docs/software/desktop/ui/panels/top-panel/',
   '/docs/desktop/ui/widgets/': '/docs/software/desktop/ui/widgets/',
-  '/docs/desktop/ui/widgets/file-reveal-button': '/docs/software/desktop/ui/widgets/file-reveal-button/',
+  '/docs/desktop/ui/widgets/file-reveal-button':
+    '/docs/software/desktop/ui/widgets/file-reveal-button/',
   '/docs/desktop/ui/widgets/item-id': '/docs/software/desktop/ui/widgets/item-id/',
-  '/docs/desktop/ui/widgets/main-module-view': '/docs/software/desktop/ui/widgets/main-module-view/',
-  '/docs/desktop/ui/widgets/new-draft-change-request-button': '/docs/software/desktop/ui/widgets/new-draft-change-request-button/',
-  '/docs/desktop/ui/widgets/registry-item-list': '/docs/software/desktop/ui/widgets/registry-item-list/',
-  '/docs/desktop/ui/widgets/representing-designation': '/docs/software/desktop/ui/widgets/representing-designation/',
+  '/docs/desktop/ui/widgets/main-module-view':
+    '/docs/software/desktop/ui/widgets/main-module-view/',
+  '/docs/desktop/ui/widgets/new-draft-change-request-button':
+    '/docs/software/desktop/ui/widgets/new-draft-change-request-button/',
+  '/docs/desktop/ui/widgets/registry-item-list':
+    '/docs/software/desktop/ui/widgets/registry-item-list/',
+  '/docs/desktop/ui/widgets/representing-designation':
+    '/docs/software/desktop/ui/widgets/representing-designation/',
   '/docs/desktop/ui/widgets/settings-button': '/docs/software/desktop/ui/widgets/settings-button/',
   '/docs/desktop/ui/widgets/sync-button': '/docs/software/desktop/ui/widgets/sync-button/',
 

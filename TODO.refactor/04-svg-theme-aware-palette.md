@@ -1,16 +1,19 @@
 # 04 — SVG theme-aware palette (CSS variables, not hardcoded)
 
 ## Status
+
 ☐ Not started (larger effort; permanent fix for the light-bg class of bugs)
 
 ## Motivation
 
 Every hyperedge SVG hardcodes a light-mode palette:
+
 - `fill: #f8f9fa` for boxes
 - `fill: #212529` for text/strokes
 - `fill: #6c757d` for secondary text
 
 This forces every consumer to wrap the SVG in `.g-figure-light` (a forced-light card) for dark-mode readability. The workaround works but is fragile:
+
 - Adding a new SVG requires remembering the wrapper (TODO 02 regression catches this)
 - The wrapper "card" look may not match every context (sometimes you want a transparent background)
 - Double maintenance: SVG palette + page theme
@@ -69,6 +72,7 @@ Wrap SVGs in a web component that exposes theme parts. Overkill for this site.
 **Option A** is correct architecturally but expensive. **Option B** is cheap and gets 80% of the value (dark mode works for users who haven't manually toggled).
 
 Given the existing manual-toggle limitation, the most pragmatic path is:
+
 1. Keep `.g-figure-light` for now (it works, just looks like a card)
 2. Migrate the highest-traffic SVGs (hyperedge-partitive, hyperedge-computer-mouse) to Option A components in a future PR
 3. Document the trade-off in this TODO

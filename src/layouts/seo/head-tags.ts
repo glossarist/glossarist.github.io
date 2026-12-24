@@ -37,7 +37,7 @@ export function buildHeadTags(data: SeoData): HeadTag[] {
   const isHome = data.path === '/'
   const canonical = buildCanonical(data)
   const ogType = isHome ? 'website' : (data.type ?? 'article')
-  const ogImage = data.ogImage ?? (SITE_ORIGIN + '/logo-glossarist.svg')
+  const ogImage = data.ogImage ?? SITE_ORIGIN + '/logo-glossarist.svg'
   const pageTitle = data.title === 'Glossarist' ? data.title : `${data.title} | Glossarist`
 
   const tags: HeadTag[] = [
@@ -45,12 +45,20 @@ export function buildHeadTags(data: SeoData): HeadTag[] {
     { tag: 'link', attrs: { rel: 'canonical', href: canonical } },
 
     // RSS feed
-    { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', title: 'Glossarist Blog', href: SITE_ORIGIN + '/rss.xml' } },
+    {
+      tag: 'link',
+      attrs: {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        title: 'Glossarist Blog',
+        href: SITE_ORIGIN + '/rss.xml',
+      },
+    },
 
     // hreflang alternates — only the homepage has locale variants
     // (content pages are English-only for now, per i18n PR scope)
     ...(isHome
-      ? HREFLANG_LOCALES.map(locale => ({
+      ? HREFLANG_LOCALES.map((locale) => ({
           tag: 'link' as const,
           attrs: {
             rel: 'alternate',
@@ -58,12 +66,15 @@ export function buildHeadTags(data: SeoData): HeadTag[] {
             href: SITE_ORIGIN + '/' + LOCALE_QUERY[locale],
           },
         }))
-      : []
-    ),
+      : []),
     ...(isHome
-      ? [{ tag: 'link' as const, attrs: { rel: 'alternate', hreflang: 'x-default', href: SITE_ORIGIN + '/' } }]
-      : []
-    ),
+      ? [
+          {
+            tag: 'link' as const,
+            attrs: { rel: 'alternate', hreflang: 'x-default', href: SITE_ORIGIN + '/' },
+          },
+        ]
+      : []),
 
     // Open Graph
     { tag: 'meta', attrs: { property: 'og:title', content: pageTitle } },

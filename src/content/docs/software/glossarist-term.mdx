@@ -30,15 +30,11 @@ npm install glossarist
 ```
 
 ```js
-import 'glossarist/term';
+import 'glossarist/term'
 ```
 
 ```html
-<glossarist-term
-  base="https://vocab.oimlsmart.org"
-  register="vim-2012"
-  uuid="1.6"
-  lang="eng">
+<glossarist-term base="https://vocab.oimlsmart.org" register="vim-2012" uuid="1.6" lang="eng">
 </glossarist-term>
 ```
 
@@ -54,22 +50,18 @@ or bundle the ESM build.
 ```html
 <script src="/assets/glossarist-term.iife.js"></script>
 
-<glossarist-term
-  base="https://vocab.oimlsmart.org"
-  register="vim-2012"
-  uuid="1.6"
-  lang="eng">
+<glossarist-term base="https://vocab.oimlsmart.org" register="vim-2012" uuid="1.6" lang="eng">
 </glossarist-term>
 ```
 
 ## Attributes
 
-| Attribute | Required | Default | Description |
-|-----------|----------|---------|-------------|
-| `base` | yes | — | API origin of the [Glossarist Server](/docs/software/glossarist-server) deployment (e.g. `https://vocab.oimlsmart.org`) |
-| `register` | yes | — | Register identifier (e.g. `vim-2012`) |
-| `uuid` | yes | — | Concept identifier / UUID within that register (e.g. `1.6`) |
-| `lang` | no | `eng` | Preferred language code shown first (other languages appear underneath) |
+| Attribute  | Required | Default | Description                                                                                                             |
+| ---------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `base`     | yes      | —       | API origin of the [Glossarist Server](/docs/software/glossarist-server) deployment (e.g. `https://vocab.oimlsmart.org`) |
+| `register` | yes      | —       | Register identifier (e.g. `vim-2012`)                                                                                   |
+| `uuid`     | yes      | —       | Concept identifier / UUID within that register (e.g. `1.6`)                                                             |
+| `lang`     | no       | `eng`   | Preferred language code shown first (other languages appear underneath)                                                 |
 
 ## Links
 

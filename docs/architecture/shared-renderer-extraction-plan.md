@@ -1,6 +1,7 @@
 # TODO 17 — Shared Renderer Extraction: EXECUTION STATUS
 
 ## Status
+
 ◑ Partially executed — extraction plan documented, package skeleton created.
 
 ## Extraction plan
@@ -30,10 +31,7 @@ export interface RenderOptions {
   showWirePreview: boolean
 }
 
-export function renderHyperedge(
-  edge: ParsedHyperedge,
-  options: RenderOptions,
-): string  // returns SVG string
+export function renderHyperedge(edge: ParsedHyperedge, options: RenderOptions): string // returns SVG string
 ```
 
 ### Migration steps
@@ -59,6 +57,7 @@ third consumer would make extraction clearly worthwhile. The hand-rolled
 playground renderer works for its teaching scope.
 
 Revisit when:
+
 - glossarist.org adds more interactive diagram types
 - concept-browser's renderer matures
 - A third consumer appears

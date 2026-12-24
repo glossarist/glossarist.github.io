@@ -1,6 +1,7 @@
 # 11 — SEO completeness
 
 ## Status
+
 ◑ Partially complete
 
 ## What's done
@@ -50,8 +51,18 @@ Model / reference / docs pages could emit `BreadcrumbList` JSON-LD:
 {
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Model", "item": "https://www.glossarist.org/model/" },
-    { "@type": "ListItem", "position": 2, "name": "Hyperedges", "item": "https://www.glossarist.org/model/hyperedges" }
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Model",
+      "item": "https://www.glossarist.org/model/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyperedges",
+      "item": "https://www.glossarist.org/model/hyperedges"
+    }
   ]
 }
 ```
@@ -82,9 +93,17 @@ Sitemap: https://www.glossarist.org/sitemap-index.xml
 
 ```ts
 describe('SEO completeness', () => {
-  it('homepage has OG tags', () => { /* ... */ })
-  it('content pages have TechArticle with datePublished (when applicable)', () => { /* ... */ })
-  it('model/* pages have BreadcrumbList', () => { /* ... */ })
-  it('robots.txt references sitemap', () => { /* ... */ })
+  it('homepage has OG tags', () => {
+    /* ... */
+  })
+  it('content pages have TechArticle with datePublished (when applicable)', () => {
+    /* ... */
+  })
+  it('model/* pages have BreadcrumbList', () => {
+    /* ... */
+  })
+  it('robots.txt references sitemap', () => {
+    /* ... */
+  })
 })
 ```

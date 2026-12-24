@@ -1,11 +1,13 @@
 # 24 — CONTRIBUTING.md + developer onboarding
 
 ## Status
+
 ☐ Not started
 
 ## Motivation
 
 The repo has no `CONTRIBUTING.md`. New contributors must reverse-engineer:
+
 - Build commands (in `package.json` scripts)
 - Test commands
 - Code style (implicit — no ESLint config, no Prettier config)

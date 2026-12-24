@@ -1,5 +1,5 @@
 ---
-title: "The Register Platform for Terminology — Whitepaper"
+title: 'The Register Platform for Terminology — Whitepaper'
 description: Working-draft whitepaper on the vocabulary register landscape and the Glossarist register platform (working draft).
 ---
 
@@ -15,14 +15,14 @@ description: Working-draft whitepaper on the vocabulary register landscape and t
 
 This whitepaper is about terminology registers: the multilingual, ISO 10241-1-style collections of concept entries — concepts, designations per language, definitions, sources, relations — that standards bodies, terminology committees, and vocabulary publishers build, review, publish, and maintain. Each publisher maintains its register authoritatively, but the serving, querying, and procedure layers around the content are rebuilt per project. In aggregate the field is a wall of differently-typed registers with no shared infrastructure beneath them; the joint statement of the JSI roundtable parties (BIPM, CIE, IEC, ISO, and the DCC parties) documents the same picture across their registers:
 
-| Party | Their register | What they lack today |
-|----|----|----|
-| BIPM | SI Reference Point / SIDF (units, constants; Turtle + PIDs) | No API, no SPARQL, no MCP, no editing-procedure surface |
-| CIE | e-ILV (lighting vocabulary) | Static PDF/website; the data is already a Glossarist dataset (cie-eilv) |
-| IEC | IEV / Electropedia, IEC CDD | Nascent Open Data API; CDD closed at cdd.iec.ch (OpenCDD is the open engine) |
-| ISO | OBP, ISO/IEC SMART info model, ISO 80000 | OBP closed/paywalled; no dereferenceable concept IRIs |
-| DCC parties | refType register (calibration references) | No register backend at all |
-| Part 2 parties | VC / Recognized Entities / UNTP | No register engine with verifiable-credential binding exists anywhere |
+| Party          | Their register                                              | What they lack today                                                         |
+| -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| BIPM           | SI Reference Point / SIDF (units, constants; Turtle + PIDs) | No API, no SPARQL, no MCP, no editing-procedure surface                      |
+| CIE            | e-ILV (lighting vocabulary)                                 | Static PDF/website; the data is already a Glossarist dataset (cie-eilv)      |
+| IEC            | IEV / Electropedia, IEC CDD                                 | Nascent Open Data API; CDD closed at cdd.iec.ch (OpenCDD is the open engine) |
+| ISO            | OBP, ISO/IEC SMART info model, ISO 80000                    | OBP closed/paywalled; no dereferenceable concept IRIs                        |
+| DCC parties    | refType register (calibration references)                   | No register backend at all                                                   |
+| Part 2 parties | VC / Recognized Entities / UNTP                             | No register engine with verifiable-credential binding exists anywhere        |
 
 Each party maintains authoritative content. None of them operates the same serving layer, and none of them can point a machine at another party’s register and query it. The cost of that gap is paid twice: by the publishers, who each rebuild delivery infrastructure, and by consumers — translators, terminologists, standardizers, software and AI agents — who must integrate every register separately.
 
@@ -34,12 +34,12 @@ The Glossarist platform is a **register engine plus item-class plugins**, follow
 
 The engine is generic; the item classes are plugins:
 
-| Item class | Domain | Status |
-|----|----|----|
-| 1 — Glossary entries | ISO 10241-1 terminological entries: concepts, designations per language, definitions, sources, relations (GLOSS model, SHACL-validated, SKOS-compatible) | **Production** — OIML VIM/VIML and CIE ILV tenants live |
-| 2 — Units and quantities | Units, quantities, symbols as register items (IEC 62720 IRDI identifiers; QUDT/OM typing; unitsdb + isq-smart aligned) | **Production** — units tenant live (si-units, si-quantities) and the SIDF crosswalk tenant (si-reference) |
-| 3 — Data-category / reference types | CDD-style reference-type registers via federation (OpenCDD CDDAL→JSON-LD bridges) | **Scheduled** — federation target (P3/Q1 2027) |
-| 4 — Recognized entities + verifiable credentials | UNTP-style recognized entities with VC binding as a source/attestation type (Ed25519 live; ML-DSA PoC vector-tested) | **Production** — recognized-entity class live (`/v1/entities`, `/v1/keys`, `/v1/registers/{id}/verify`) |
+| Item class                                       | Domain                                                                                                                                                   | Status                                                                                                    |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1 — Glossary entries                             | ISO 10241-1 terminological entries: concepts, designations per language, definitions, sources, relations (GLOSS model, SHACL-validated, SKOS-compatible) | **Production** — OIML VIM/VIML and CIE ILV tenants live                                                   |
+| 2 — Units and quantities                         | Units, quantities, symbols as register items (IEC 62720 IRDI identifiers; QUDT/OM typing; unitsdb + isq-smart aligned)                                   | **Production** — units tenant live (si-units, si-quantities) and the SIDF crosswalk tenant (si-reference) |
+| 3 — Data-category / reference types              | CDD-style reference-type registers via federation (OpenCDD CDDAL→JSON-LD bridges)                                                                        | **Scheduled** — federation target (P3/Q1 2027)                                                            |
+| 4 — Recognized entities + verifiable credentials | UNTP-style recognized entities with VC binding as a source/attestation type (Ed25519 live; ML-DSA PoC vector-tested)                                     | **Production** — recognized-entity class live (`/v1/entities`, `/v1/keys`, `/v1/registers/{id}/verify`)   |
 
 Because the classes are plugins, a party that joins with a units register and a party that joins with a vocabulary register get the same engine services: identifiers, content negotiation, query, agent access, catalog, provenance, procedure — and one cross-register query surface that joins them.
 
@@ -59,7 +59,7 @@ Everything below is served by the production deployment at https://vocab.oimlsma
 
 **Validation.** The GLOSS ontology and 59 SHACL shapes are published with conneg at `/ontologies/gloss` and `/ontologies/gloss-shacl` (**live**: 59 `sh:NodeShape` entries counted in the served artifact), with the recognized-entity module at `/ontologies/re` and `/ontologies/re-shacl`; ingest is shape-gated with honest statuses (pass / vacuous-pass / validator-unavailable).
 
-**Semantic search.** Definition-grounded vector search (`/v1/search?semantic=true`) over per-language Vectorize namespaces (Workers AI bge-m3, 1024-dim; 15,714 vectors, **repo**), cross-lingual by default: an English query returns French designations (**live**: "measurement uncertainty" → "incertitude de mesure"); "science of measurement" → *metrology* via the definition text.
+**Semantic search.** Definition-grounded vector search (`/v1/search?semantic=true`) over per-language Vectorize namespaces (Workers AI bge-m3, 1024-dim; 15,714 vectors, **repo**), cross-lingual by default: an English query returns French designations (**live**: "measurement uncertainty" → "incertitude de mesure"); "science of measurement" → _metrology_ via the definition text.
 
 ## 4. Governance
 
@@ -85,19 +85,18 @@ Everything below is served by the production deployment at https://vocab.oimlsma
 
 Probed against the public SI Reference Point / SIDF endpoints on 2026-11-26 (**repo**, probed) and the production deployment on 2026-12-17 (**live**), each row carries its live evidence URL:
 
-| Capability | BIPM SI Reference Point | Glossarist (live evidence) |
-|----|----|----|
-| Machine API (REST + conneg) | not offered | `/v1/*` JSON-LD default, Turtle/TBX/CSV/JSON — https://vocab.oimlsmart.org/openapi.json |
-| Persistent identifiers | PIDs | `/id/{register}/concept/{uuid}` 303 → artifact — https://vocab.oimlsmart.org/id/cie-2011/concept/17-1 |
-| JSON-LD / Turtle / OWL | Turtle + PIDs | JSON-LD + Turtle ontology, 59 SHACL shapes — https://vocab.oimlsmart.org/ontologies |
-| PROV-O provenance | not offered | `/prov` — https://vocab.oimlsmart.org/prov |
-| SPARQL endpoint | not offered | `/sparql`, 26/26 read surface, cost-limited — https://vocab.oimlsmart.org/sparql |
-| Agent access (MCP) | not offered | `/mcp`, 9 tools — https://vocab.oimlsmart.org/mcp |
-| Terminological model (ISO 10241-1) | units / constants | GLOSS 1.0, 59 shapes — https://vocab.oimlsmart.org/ontologies/gloss-shacl |
-| Edition lineage | not offered | 675 modeled supersession edges (coverage 0.29) — https://vocab.oimlsmart.org/conformance |
-| Editorial procedure (ISO 19135) | not offered | `/conformance` 12 classes, proposal workflow live — https://vocab.oimlsmart.org/conformance |
-| Semantic search / grounded answers | not offered | `/v1/search?semantic=true`, `/v1/ask` — https://vocab.oimlsmart.org/v1/search?q=metrology&semantic=true |
-
+| Capability                         | BIPM SI Reference Point | Glossarist (live evidence)                                                                              |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| Machine API (REST + conneg)        | not offered             | `/v1/*` JSON-LD default, Turtle/TBX/CSV/JSON — https://vocab.oimlsmart.org/openapi.json                 |
+| Persistent identifiers             | PIDs                    | `/id/{register}/concept/{uuid}` 303 → artifact — https://vocab.oimlsmart.org/id/cie-2011/concept/17-1   |
+| JSON-LD / Turtle / OWL             | Turtle + PIDs           | JSON-LD + Turtle ontology, 59 SHACL shapes — https://vocab.oimlsmart.org/ontologies                     |
+| PROV-O provenance                  | not offered             | `/prov` — https://vocab.oimlsmart.org/prov                                                              |
+| SPARQL endpoint                    | not offered             | `/sparql`, 26/26 read surface, cost-limited — https://vocab.oimlsmart.org/sparql                        |
+| Agent access (MCP)                 | not offered             | `/mcp`, 9 tools — https://vocab.oimlsmart.org/mcp                                                       |
+| Terminological model (ISO 10241-1) | units / constants       | GLOSS 1.0, 59 shapes — https://vocab.oimlsmart.org/ontologies/gloss-shacl                               |
+| Edition lineage                    | not offered             | 675 modeled supersession edges (coverage 0.29) — https://vocab.oimlsmart.org/conformance                |
+| Editorial procedure (ISO 19135)    | not offered             | `/conformance` 12 classes, proposal workflow live — https://vocab.oimlsmart.org/conformance             |
+| Semantic search / grounded answers | not offered             | `/v1/search?semantic=true`, `/v1/ask` — https://vocab.oimlsmart.org/v1/search?q=metrology&semantic=true |
 
 ## 6. The ask
 
@@ -115,7 +114,7 @@ The cross-tenant moment this buys: one query joining OIML VIM and CIE ILV concep
 
 ## References
 
-- ISO 19135-1:2015, *Geographic information — Procedures for item registration — Part 1: Fundamentals* (Ed. 2)
+- ISO 19135-1:2015, _Geographic information — Procedures for item registration — Part 1: Fundamentals_ (Ed. 2)
 
 - FERIN register procedure model — https://ferin.org
 
@@ -129,4 +128,4 @@ The cross-tenant moment this buys: one query joining OIML VIM and CIE ILV concep
 
 - NLnet/NGI0 — breviter project page (2021–22)
 
-*Source: [glossarist/docs spec/whitepaper.adoc](https://github.com/glossarist/docs/blob/main/spec/whitepaper.adoc). Working draft.*
+_Source: [glossarist/docs spec/whitepaper.adoc](https://github.com/glossarist/docs/blob/main/spec/whitepaper.adoc). Working draft._

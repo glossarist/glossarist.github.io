@@ -1,5 +1,5 @@
 ---
-title: "ISO 19135 Conformance Mapping"
+title: 'ISO 19135 Conformance Mapping'
 description: The deployed Glossarist register server mapped to ISO 19135-1:2015 register-procedure conformance classes and requirement classes (working draft).
 ---
 
@@ -31,20 +31,20 @@ This document presents the deployed surface as conformance classes (cc) and requ
 
 Live report status per class (https://vocab.oimlsmart.org/conformance, 2026-12-19):
 
-| Class id | Family | Status | Here |
-|----|----|----|----|
-| register-catalog | DCAT 3 catalog | pass | [cc-register-catalog — Machine-readable register catalogue](#cc-register-catalog--machine-readable-register-catalogue) |
-| concept-retrieval | REST concept retrieval | pass | [cc-concept-retrieval — Concept retrieval over REST](#cc-concept-retrieval--concept-retrieval-over-rest) |
-| conneg | Content negotiation | pass | [cc-conneg — Content negotiation](#cc-conneg--content-negotiation) |
-| identifiers | Dereferenceable concept IRIs | pass | [cc-identifiers — Dereferenceable concept IRIs](#cc-identifiers--dereferenceable-concept-iris) |
-| ontology-publication | Ontology + shapes with conneg | pass | [cc-ontology-publication — Ontology and validation shapes](#cc-ontology-publication--ontology-and-validation-shapes) |
-| sparql-subset | SPARQL 1.1 read subset | pass | [cc-sparql-subset — SPARQL 1.1 read subset](#cc-sparql-subset--sparql-11-read-subset) |
-| lineage-supersession | Edition supersession | partial | [cc-lineage-supersession — Edition supersession chains](#cc-lineage-supersession--edition-supersession-chains) |
-| agent-interface | MCP endpoint | pass | [cc-agent-interface — Model Context Protocol endpoint](#cc-agent-interface--model-context-protocol-endpoint) |
-| build-provenance | PROV-O build provenance | pass | [cc-build-provenance — Build provenance](#cc-build-provenance--build-provenance) |
-| proposal-workflow | Proposal/approval procedure | pass | [cc-proposal-workflow — Proposal/approval procedure](#cc-proposal-workflow--proposalapproval-procedure) |
-| semantic-search | Semantic/cross-lingual search | pass | [cc-semantic-search — Semantic / cross-lingual designation search](#cc-semantic-search--semantic--cross-lingual-designation-search) |
-| bulk-export | Bulk lossless exports | pass | [cc-bulk-export — Bulk lossless exports](#cc-bulk-export--bulk-lossless-exports) |
+| Class id             | Family                        | Status  | Here                                                                                                                                |
+| -------------------- | ----------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| register-catalog     | DCAT 3 catalog                | pass    | [cc-register-catalog — Machine-readable register catalogue](#cc-register-catalog--machine-readable-register-catalogue)              |
+| concept-retrieval    | REST concept retrieval        | pass    | [cc-concept-retrieval — Concept retrieval over REST](#cc-concept-retrieval--concept-retrieval-over-rest)                            |
+| conneg               | Content negotiation           | pass    | [cc-conneg — Content negotiation](#cc-conneg--content-negotiation)                                                                  |
+| identifiers          | Dereferenceable concept IRIs  | pass    | [cc-identifiers — Dereferenceable concept IRIs](#cc-identifiers--dereferenceable-concept-iris)                                      |
+| ontology-publication | Ontology + shapes with conneg | pass    | [cc-ontology-publication — Ontology and validation shapes](#cc-ontology-publication--ontology-and-validation-shapes)                |
+| sparql-subset        | SPARQL 1.1 read subset        | pass    | [cc-sparql-subset — SPARQL 1.1 read subset](#cc-sparql-subset--sparql-11-read-subset)                                               |
+| lineage-supersession | Edition supersession          | partial | [cc-lineage-supersession — Edition supersession chains](#cc-lineage-supersession--edition-supersession-chains)                      |
+| agent-interface      | MCP endpoint                  | pass    | [cc-agent-interface — Model Context Protocol endpoint](#cc-agent-interface--model-context-protocol-endpoint)                        |
+| build-provenance     | PROV-O build provenance       | pass    | [cc-build-provenance — Build provenance](#cc-build-provenance--build-provenance)                                                    |
+| proposal-workflow    | Proposal/approval procedure   | pass    | [cc-proposal-workflow — Proposal/approval procedure](#cc-proposal-workflow--proposalapproval-procedure)                             |
+| semantic-search      | Semantic/cross-lingual search | pass    | [cc-semantic-search — Semantic / cross-lingual designation search](#cc-semantic-search--semantic--cross-lingual-designation-search) |
+| bulk-export          | Bulk lossless exports         | pass    | [cc-bulk-export — Bulk lossless exports](#cc-bulk-export--bulk-lossless-exports)                                                    |
 
 ## 4. Conformance classes
 
@@ -54,7 +54,7 @@ Live report status per class (https://vocab.oimlsmart.org/conformance, 2026-12-1
 
 A register under ISO 19135 is itself an item that must be catalogued. The platform publishes a DCAT 3 catalog covering the catalog record, every register as `dcat:Dataset`, and every bulk representation as `dcat:Distribution`, each carrying `dct:rights`.
 
-- rc-register-catalog-1 — `GET /dcat` MUST return a DCAT 3 catalog in the representation negotiated from `Accept` (JSON-LD default; Turtle offered). *Test*: `curl -sH 'Accept: text/turtle' https://vocab.oimlsmart.org/dcat`. (**Live**: 16 datasets — OIML VIM 1984–2012 (6), VIML 1968–2022 (4), oiml-complete, CIE S 017:2011/2020, and the three SI tenant registers.)
+- rc-register-catalog-1 — `GET /dcat` MUST return a DCAT 3 catalog in the representation negotiated from `Accept` (JSON-LD default; Turtle offered). _Test_: `curl -sH 'Accept: text/turtle' https://vocab.oimlsmart.org/dcat`. (**Live**: 16 datasets — OIML VIM 1984–2012 (6), VIML 1968–2022 (4), oiml-complete, CIE S 017:2011/2020, and the three SI tenant registers.)
 
 - rc-register-catalog-2 — every dataset and distribution MUST carry `dct:rights` stating the © holder. (**Live**: "© OIML/BIML. Vocabulary content © OIML/BIML; VIM/VIML vocabulary text © JCGM/BIPM/ISO as applicable.")
 
@@ -76,7 +76,7 @@ The register content is retrievable item-by-item and as cursor-paginated collect
 
 **Report status:** pass. **Evidence:** golden suite cases `dcat-turtle`, `dcat-format-refusal`, `registers-etag-304`.
 
-- rc-conneg-1 — representations offered per route MUST include JSON-LD (default) and Turtle; the REST surface additionally offers TBX, CSV, JSON. *Test*: negotiate `/dcat` and `/v1/registers/{id}/exports/{format}`.
+- rc-conneg-1 — representations offered per route MUST include JSON-LD (default) and Turtle; the REST surface additionally offers TBX, CSV, JSON. _Test_: negotiate `/dcat` and `/v1/registers/{id}/exports/{format}`.
 
 - rc-conneg-2 — conditional GET MUST honor ETags with RFC 7232 weak comparison and return 304 with `Vary: Accept` set. (**Live**, golden case `registers-etag-304`; the weak-comparison behavior is regression-tested — production bug \#50 was caught and killed by this case.)
 
@@ -178,4 +178,4 @@ The machine report at `/conformance` is generated from the deployed build (`gene
 
 Assessment of a third party against this document requires only HTTP: every abstract test is a request against the deployment named in the class header.
 
-*Source: [glossarist/docs spec/conformance-19135.adoc](https://github.com/glossarist/docs/blob/main/spec/conformance-19135.adoc). Working draft.*
+_Source: [glossarist/docs spec/conformance-19135.adoc](https://github.com/glossarist/docs/blob/main/spec/conformance-19135.adoc). Working draft._

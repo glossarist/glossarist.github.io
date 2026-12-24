@@ -1,6 +1,7 @@
 # 16 — Content translation strategy
 
 ## Status
+
 ☐ Not started (multi-week effort)
 
 ## Motivation
@@ -10,11 +11,13 @@
 ## Scope (clarification)
 
 What "content translation" means:
+
 - Translate every page under `/model/`, `/reference/`, `/docs/`, `/blog/`, `/use-cases/`
 - Maintain translation currency as English pages evolve
 - Detect user language and route appropriately
 
 What it doesn't mean:
+
 - Translating the YAML data files (those are already multi-language by design — `localizations: { eng: ..., fra: ... }`)
 - Translating code samples (those stay language-neutral)
 
@@ -56,6 +59,7 @@ Each locale has its own repo (`glossarist.github.io-fr`, `glossarist.github.io-z
 ## Recommendation
 
 **Option A** with these constraints:
+
 - English is the canonical source in `src/content/`
 - Other locales live in `src/content/{locale}/`
 - Astro `i18n` routing picks based on URL prefix

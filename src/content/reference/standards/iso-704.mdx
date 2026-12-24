@@ -1,5 +1,5 @@
 ---
-title: "ISO 704: Principles & Methods"
+title: 'ISO 704: Principles & Methods'
 description: Terminology work principles and methods — the theoretical foundation for concept systems, definitions, and term formation
 ---
 
@@ -7,7 +7,7 @@ description: Terminology work principles and methods — the theoretical foundat
 
 ## What this standard is
 
-[ISO 704](https://www.iso.org/standard/79077.html) establishes the **principles and methods of terminology work**. It is the foundational theoretical document — it defines *what a concept is*, *how concepts form systems*, and *how terms are created for them*. First published in 1987 and revised in 2000, 2009, and 2022, ISO 704 provides the intellectual framework upon which all other terminology standards (10241-1, 30042, 12620, 25964) build.
+[ISO 704](https://www.iso.org/standard/79077.html) establishes the **principles and methods of terminology work**. It is the foundational theoretical document — it defines _what a concept is_, _how concepts form systems_, and _how terms are created for them_. First published in 1987 and revised in 2000, 2009, and 2022, ISO 704 provides the intellectual framework upon which all other terminology standards (10241-1, 30042, 12620, 25964) build.
 
 The standard covers:
 
@@ -32,10 +32,10 @@ This is the core principle reflected in the Glossarist logo: 文 and ΓΛ merge 
 
 Glossarist implements the ISO 704 concept–term distinction directly in its two-tier model:
 
-| ISO 704 concept | Glossarist entity |
-|-----------------|-------------------|
-| **Concept** (unit of thought) | [`ManagedConcept`](/model/concepts) — language-independent identity |
-| **Term** (linguistic sign) | [`LocalizedConcept`](/model/concepts) → `terms[]` — per-language designations |
+| ISO 704 concept               | Glossarist entity                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| **Concept** (unit of thought) | [`ManagedConcept`](/model/concepts) — language-independent identity           |
+| **Term** (linguistic sign)    | [`LocalizedConcept`](/model/concepts) → `terms[]` — per-language designations |
 
 A `ManagedConcept` holds the stable identity (UUID, status, domains, cross-language relationships). Each `LocalizedConcept` is one language's expression of that concept — with its own designations, definitions, notes, and examples.
 
@@ -48,16 +48,16 @@ ISO 704 defines two main types of concept systems:
 
 Glossarist implements both through the [54-type relationship taxonomy](/model/relationships):
 
-| ISO 704 system type | Glossarist relationship types |
-|---------------------|-------------------------------|
-| Generic hierarchy | `broader`, `narrower`, `broader_generic`, `narrower_generic` |
-| Partitive hierarchy | `broader_partitive`, `narrower_partitive` |
-| Instantial hierarchy | `broader_instantial`, `narrower_instantial` |
-| Associative | `see`, `related_concept`, `sequentially_related`, `spatially_related`, `temporally_related` |
+| ISO 704 system type  | Glossarist relationship types                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| Generic hierarchy    | `broader`, `narrower`, `broader_generic`, `narrower_generic`                                |
+| Partitive hierarchy  | `broader_partitive`, `narrower_partitive`                                                   |
+| Instantial hierarchy | `broader_instantial`, `narrower_instantial`                                                 |
+| Associative          | `see`, `related_concept`, `sequentially_related`, `spatially_related`, `temporally_related` |
 
 ### Characteristics and domains
 
-ISO 704 defines *characteristics* as the features that distinguish concepts within a system. In Glossarist, characteristics are expressed through:
+ISO 704 defines _characteristics_ as the features that distinguish concepts within a system. In Glossarist, characteristics are expressed through:
 
 - **`domains`** on ManagedConcept — language-agnostic classification tags that place a concept within a subject field
 - **`definition`** on LocalizedConcept — the intensional definition that lists the distinguishing characteristics
@@ -67,8 +67,16 @@ ISO 704 defines *characteristics* as the features that distinguish concepts with
 ISO 704 describes a cyclic workflow for terminology work — the continuous process of identifying concepts, positioning them in the system, writing definitions, and establishing terms:
 
 <figure>
-  <img src="/images/model/concept-term-cycle.png" alt="The concept-term interaction cycle diagram from ISO 704" />
-  <figcaption><strong>The concept–term interaction cycle.</strong> The iterative workflow: identify the concept and its characteristics, position it within the concept system, write or verify the definition, establish or select terms, and record the result — then repeat as the system evolves.</figcaption>
+  <img
+    src="/images/model/concept-term-cycle.png"
+    alt="The concept-term interaction cycle diagram from ISO 704"
+  />
+  <figcaption>
+    <strong>The concept–term interaction cycle.</strong> The iterative workflow: identify the
+    concept and its characteristics, position it within the concept system, write or verify the
+    definition, establish or select terms, and record the result — then repeat as the system
+    evolves.
+  </figcaption>
 </figure>
 
 Glossarist tools implement this cycle end to end: author concepts and definitions with the [Desktop App](/docs/software/desktop), the [Ruby](/docs/software/glossarist-ruby) / [JS](/docs/software/glossarist-js) SDKs, or a plain editor; submit changes through Desktop change requests or a deployed [Glossarist Server](/docs/software/glossarist-server) proposal workflow; and publish statically with [Concept Browser](/docs/software/concept-browser) or dynamically at the edge.

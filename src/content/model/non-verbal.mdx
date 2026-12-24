@@ -30,28 +30,28 @@ gloss:NonVerbalEntity                      (abstract base)
 
 A dataset-level figure with localized caption, alt text, and one or more image variants.
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `id` | string | 1..1 | Stable identifier, dataset-unique (kebab-case recommended) |
-| `identifier` | string | 0..1 | Display form (e.g. `"Figure 7c"`) |
-| `caption` | localized string | 0..1 | Localized title/caption, keyed by ISO 639-2 |
-| `description` | localized string | 0..1 | Localized long description (`aria-describedby`) |
-| `alt` | localized string | 1..1 | Localized short alt text for screen readers |
-| `images` | [FigureImage](#figureimage)[] | 1..* | Image variants (at least one required) |
-| `subfigures` | [Figure](#figure)[] | 0..* | Recursive composite subfigures |
-| `sources` | [ConceptSource](/model/sources)[] | 0..* | Bibliographic sources |
+| Field         | Type                              | Card. | Description                                                |
+| ------------- | --------------------------------- | ----- | ---------------------------------------------------------- |
+| `id`          | string                            | 1..1  | Stable identifier, dataset-unique (kebab-case recommended) |
+| `identifier`  | string                            | 0..1  | Display form (e.g. `"Figure 7c"`)                          |
+| `caption`     | localized string                  | 0..1  | Localized title/caption, keyed by ISO 639-2                |
+| `description` | localized string                  | 0..1  | Localized long description (`aria-describedby`)            |
+| `alt`         | localized string                  | 1..1  | Localized short alt text for screen readers                |
+| `images`      | [FigureImage](#figureimage)[]     | 1..\* | Image variants (at least one required)                     |
+| `subfigures`  | [Figure](#figure)[]               | 0..\* | Recursive composite subfigures                             |
+| `sources`     | [ConceptSource](/model/sources)[] | 0..\* | Bibliographic sources                                      |
 
 ### Example
 
 ```yaml
 # figures/quantity-classification.yaml
 id: quantity-classification
-identifier: "Figure 2"
+identifier: 'Figure 2'
 caption:
-  eng: "Classification of quantities"
-  fra: "Classification des grandeurs"
+  eng: 'Classification of quantities'
+  fra: 'Classification des grandeurs'
 alt:
-  eng: "Diagram showing the hierarchy of quantity types"
+  eng: 'Diagram showing the hierarchy of quantity types'
 description:
   eng: >-
     A tree diagram showing how quantities branch into extensive,
@@ -74,7 +74,7 @@ sources:
     status: identical
 subfigures:
   - id: quantity-extensive
-    alt: { eng: "Extensive quantity subtree" }
+    alt: { eng: 'Extensive quantity subtree' }
     images:
       - { src: quantity-extensive.svg, format: svg }
 ```
@@ -83,14 +83,14 @@ subfigures:
 
 A single image variant within a figure. Multiple variants allow dark-mode, print, vector/raster, and resolution alternatives.
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `src` | string | 1..1 | Filename in the dataset's `images/` directory |
-| `format` | enum | 1..1 | `svg` \| `png` \| `jpg` \| `webp` \| `avif` \| `gif` |
-| `role` | enum | 0..1 | `vector` \| `raster` \| `dark` \| `light` \| `print` |
-| `width` | integer | 0..1 | Pixel width (raster only) |
-| `height` | integer | 0..1 | Pixel height (raster only) |
-| `scale` | integer | 0..1 | Resolution scale factor |
+| Field    | Type    | Card. | Description                                          |
+| -------- | ------- | ----- | ---------------------------------------------------- |
+| `src`    | string  | 1..1  | Filename in the dataset's `images/` directory        |
+| `format` | enum    | 1..1  | `svg` \| `png` \| `jpg` \| `webp` \| `avif` \| `gif` |
+| `role`   | enum    | 0..1  | `vector` \| `raster` \| `dark` \| `light` \| `print` |
+| `width`  | integer | 0..1  | Pixel width (raster only)                            |
+| `height` | integer | 0..1  | Pixel height (raster only)                           |
+| `scale`  | integer | 0..1  | Resolution scale factor                              |
 
 ## Table
 
@@ -100,9 +100,9 @@ A dataset-level table. Tables follow the same shape as figures (localized captio
 # tables/si-base-units.yaml
 id: si-base-units
 caption:
-  eng: "SI base units"
+  eng: 'SI base units'
 alt:
-  eng: "Table listing the seven SI base units, their names, and symbols"
+  eng: 'Table listing the seven SI base units, their names, and symbols'
 content:
   eng: |
     | Quantity          | Unit     | Symbol |
@@ -124,21 +124,21 @@ A dataset-level formula with optional LaTeX form. The concept-browser renders fo
 # formulas/euler-identity.yaml
 id: euler-identity
 caption: { eng: "Euler's identity" }
-expression: "e^(iπ) + 1 = 0"
+expression: 'e^(iπ) + 1 = 0'
 latexForm: "e^{i\\pi} + 1 = 0"
 alt: { eng: "Euler's identity relating e, i, pi, and 1" }
 ```
 
 ## Concept-level NonVerbRep
 
-The concept-level `NonVerbRep` is a *reference* to a non-verbal representation embedded inside a specific concept. It exists for backward compatibility with the V2 model and for cases where a non-verbal representation is truly local to one concept (not shared across the dataset).
+The concept-level `NonVerbRep` is a _reference_ to a non-verbal representation embedded inside a specific concept. It exists for backward compatibility with the V2 model and for cases where a non-verbal representation is truly local to one concept (not shared across the dataset).
 
-| Field | Type | Card. | Description |
-|-------|------|-------|-------------|
-| `type` | enum | 1..1 | `image` \| `table` \| `formula` |
-| `ref` | string | 0..1 | Reference to a dataset-level entity |
-| `text` | string | 0..1 | Inline text or formula content (when not referencing a shared entity) |
-| `sources` | [ConceptSource](/model/sources)[] | 0..* | Per-reference sources |
+| Field     | Type                              | Card. | Description                                                           |
+| --------- | --------------------------------- | ----- | --------------------------------------------------------------------- |
+| `type`    | enum                              | 1..1  | `image` \| `table` \| `formula`                                       |
+| `ref`     | string                            | 0..1  | Reference to a dataset-level entity                                   |
+| `text`    | string                            | 0..1  | Inline text or formula content (when not referencing a shared entity) |
+| `sources` | [ConceptSource](/model/sources)[] | 0..\* | Per-reference sources                                                 |
 
 ## Inline figure mentions
 

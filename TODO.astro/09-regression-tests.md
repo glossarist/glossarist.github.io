@@ -5,6 +5,7 @@
 ## Existing coverage (from VitePress era)
 
 The `test/` directory already has:
+
 - `format.test.ts` — date/author formatters
 - `projects.test.ts` — software project metadata
 - `standards.test.ts` — ISO/W3C standards list
@@ -23,7 +24,7 @@ The `test/` directory already has:
 
 ```ts
 import { describe, it, expect } from 'vitest'
-import { getCollection } from 'astro:content'  // mocked via vitest setup
+import { getCollection } from 'astro:content' // mocked via vitest setup
 
 describe('blog collection', () => {
   it('every post has a valid ISO date', async () => {
@@ -70,6 +71,7 @@ describe('route parity with VitePress', () => {
 ### 9.3 — Layout tests
 
 `astro/test/layouts/DocLayout.test.ts` — render the layout with sample content, verify:
+
 - Sidebar appears for paths under `/docs/`
 - Active link is highlighted
 - Outline populates from headings
@@ -84,7 +86,7 @@ import DocLayout from '../../src/layouts/DocLayout.astro'
 const container = await experimental_AstroContainer.create()
 const result = await container.renderToString(DocLayout, {
   slots: '<p>test</p>',
-  props: { entry: { /* ... */ } },
+  props: { entry: {/* ... */} },
 })
 ```
 
@@ -133,7 +135,7 @@ describe('no broken internal links', () => {
   for (const file of htmlFiles) {
     it(`${file} has no broken internal links`, () => {
       const content = readFileSync(file, 'utf-8')
-      const links = Array.from(content.matchAll(/href="([^"]+)"/g)).map(m => m[1])
+      const links = Array.from(content.matchAll(/href="([^"]+)"/g)).map((m) => m[1])
       for (const link of links) {
         if (link.startsWith('http') || link.startsWith('#')) continue
         // verify the target file exists in dist
@@ -147,6 +149,7 @@ describe('no broken internal links', () => {
 ### 9.6 — Move existing tests
 
 After Astro promotion (TODO 08), move `test/` → root-level `test/` (it's already there). Update imports:
+
 - `../.vitepress/data/...` → `../src/data/...`
 - `../.vitepress/theme/components/...` → `../src/components/...`
 

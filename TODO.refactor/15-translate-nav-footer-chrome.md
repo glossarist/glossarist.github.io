@@ -1,6 +1,7 @@
 # 15 — Translate Nav + Footer chrome
 
 ## Status
+
 ☐ Not started (extension of i18n PR #98)
 
 ## Motivation

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
-import type { OwlClass, OwlProperty, OwlShape, OwlOntology, AnnotationProperty, TaxonomyData, TaxonomyConcept, OntologyStats } from '@data/types'
+import type { OwlClass, OwlProperty } from '@data/types'
 import { useOntologyData } from '@data/useOntologyData'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent)
@@ -36,7 +36,16 @@ const propsByDomain = computed(() => schema.value?.propertiesByDomain ?? {})
 const shapes = computed(() => schema.value?.shapes ?? {})
 const shapesByTargetClass = computed(() => schema.value?.shapesByTargetClass ?? [])
 const annotationProps = computed(() => schema.value?.annotationProperties ?? [])
-const stats = computed(() => schema.value?.stats ?? { classCount: 0, objectPropertyCount: 0, datatypePropertyCount: 0, shapeCount: 0, annotationPropertyCount: 0 })
+const stats = computed(
+  () =>
+    schema.value?.stats ?? {
+      classCount: 0,
+      objectPropertyCount: 0,
+      datatypePropertyCount: 0,
+      shapeCount: 0,
+      annotationPropertyCount: 0,
+    },
+)
 
 // --- UI State ---
 const currentView = ref<View>('overview')
@@ -66,7 +75,7 @@ function navigate(view: View, id: string = '') {
   currentView.value = view
   activeId.value = id
   sidebarOpen.value = false
-  const hash = id ? `${view}/${id}` : (view === 'overview' ? '' : view)
+  const hash = id ? `${view}/${id}` : view === 'overview' ? '' : view
   window.history.pushState(null, '', hash ? `#${hash}` : location.pathname)
   nextTick(() => {
     const el = document.querySelector('.ob-main')
@@ -76,8 +85,14 @@ function navigate(view: View, id: string = '') {
 
 function toggleSection(tab: SidebarTab) {
   const s = new Set(expandedSections.value)
-  if (s.has(tab)) s.delete(tab); else s.add(tab)
+  if (s.has(tab)) s.delete(tab)
+  else s.add(tab)
   expandedSections.value = s
+}
+
+function openSection(tab: SidebarTab) {
+  expandedSections.value = new Set([...expandedSections.value, tab])
+  navigate('overview')
 }
 
 function parseHash() {
@@ -88,18 +103,26 @@ function parseHash() {
   if (['overview', 'class', 'shape', 'property', 'taxonomy'].includes(view)) {
     currentView.value = view as View
     activeId.value = id
-    const sectionMap: Record<string, SidebarTab> = { class: 'classes', shape: 'shapes', property: 'properties', taxonomy: 'taxonomies' }
+    const sectionMap: Record<string, SidebarTab> = {
+      class: 'classes',
+      shape: 'shapes',
+      property: 'properties',
+      taxonomy: 'taxonomies',
+    }
     if (sectionMap[view]) {
       expandedSections.value = new Set([...expandedSections.value, sectionMap[view]])
     }
   }
 }
 
-function onPopState() { parseHash() }
+function onPopState() {
+  parseHash()
+}
 
 function toggleNode(id: string) {
   const s = new Set(expandedNodes.value)
-  if (s.has(id)) s.delete(id); else s.add(id)
+  if (s.has(id)) s.delete(id)
+  else s.add(id)
   expandedNodes.value = s
 }
 
@@ -115,7 +138,14 @@ const flatClassTree = computed<FlatTreeNode[]>(() => {
       const cls = classes.value[id]
       if (!cls) continue
       const expanded = expandedNodes.value.has(id)
-      result.push({ id, label: cls.label, compact: cls.compact, depth, hasChildren: cls.children.length > 0, expanded })
+      result.push({
+        id,
+        label: cls.label,
+        compact: cls.compact,
+        depth,
+        hasChildren: cls.children.length > 0,
+        expanded,
+      })
       if (expanded && cls.children.length > 0) walk(cls.children, depth + 1)
     }
   }
@@ -131,16 +161,22 @@ const taxonomyLabels = computed(() => {
 })
 
 const totalTaxonomyIndividuals = computed(() =>
-  taxonomyKeys.value.reduce((sum, key) => sum + Object.keys(taxonomies.value[key]?.concepts || {}).length, 0),
+  taxonomyKeys.value.reduce(
+    (sum, key) => sum + Object.keys(taxonomies.value[key]?.concepts || {}).length,
+    0,
+  ),
 )
 
 const groupedIndividuals = computed(() =>
-  taxonomyKeys.value.map(key => {
+  taxonomyKeys.value.map((key) => {
     const tax = taxonomies.value[key]
     return {
       key,
       label: tax?.schemeLabel || key,
-      concepts: Object.values(tax?.concepts || {}).map(c => ({ id: c.id, prefLabel: c.prefLabel })),
+      concepts: Object.values(tax?.concepts || {}).map((c) => ({
+        id: c.id,
+        prefLabel: c.prefLabel,
+      })),
     }
   }),
 )
@@ -153,21 +189,45 @@ const searchResults = computed<SearchResult[]>(() => {
 
   for (const cls of Object.values(classes.value)) {
     if (cls.label.toLowerCase().includes(q) || cls.compact.toLowerCase().includes(q))
-      results.push({ view: 'class', id: cls.compact, label: cls.label, compact: cls.compact, type: 'class' })
+      results.push({
+        view: 'class',
+        id: cls.compact,
+        label: cls.label,
+        compact: cls.compact,
+        type: 'class',
+      })
   }
   for (const p of Object.values(properties.value)) {
     if (p.label.toLowerCase().includes(q) || p.compact.toLowerCase().includes(q))
-      results.push({ view: 'property', id: p.compact, label: p.label, compact: p.compact, type: p.type === 'object' ? 'obj-prop' : 'dt-prop' })
+      results.push({
+        view: 'property',
+        id: p.compact,
+        label: p.label,
+        compact: p.compact,
+        type: p.type === 'object' ? 'obj-prop' : 'dt-prop',
+      })
   }
   for (const s of Object.values(shapes.value)) {
     if (s.label.toLowerCase().includes(q) || s.compact.toLowerCase().includes(q))
-      results.push({ view: 'shape', id: s.compact, label: s.label, compact: s.compact, type: 'shape' })
+      results.push({
+        view: 'shape',
+        id: s.compact,
+        label: s.label,
+        compact: s.compact,
+        type: 'shape',
+      })
   }
   for (const key of taxonomyKeys.value) {
     const tax = taxonomies.value[key]
     if (!tax) continue
     if ((tax.schemeLabel || key).toLowerCase().includes(q))
-      results.push({ view: 'taxonomy', id: key, label: tax.schemeLabel || key, compact: key, type: 'taxonomy' })
+      results.push({
+        view: 'taxonomy',
+        id: key,
+        label: tax.schemeLabel || key,
+        compact: key,
+        type: 'taxonomy',
+      })
   }
   return results.slice(0, 15)
 })
@@ -179,15 +239,19 @@ function searchSelect(result: SearchResult) {
 }
 
 // --- Adapter helpers ---
-function getClass(id: string): OwlClass | null { return classes.value[id] ?? null }
-function getProperty(id: string): OwlProperty | null { return properties.value[id] ?? null }
+function getClass(id: string): OwlClass | null {
+  return classes.value[id] ?? null
+}
+function getProperty(id: string): OwlProperty | null {
+  return properties.value[id] ?? null
+}
 
 function getPropertiesForDomain(domain: string) {
   const group = propsByDomain.value[domain]
   if (!group) return { object: [], datatype: [] }
   return {
-    object: group.object.map(id => properties.value[id]).filter(Boolean),
-    datatype: group.datatype.map(id => properties.value[id]).filter(Boolean),
+    object: group.object.map((id) => properties.value[id]).filter(Boolean),
+    datatype: group.datatype.map((id) => properties.value[id]).filter(Boolean),
   }
 }
 
@@ -195,18 +259,29 @@ function getAllPropertiesForClass(classId: string) {
   const cls = classes.value[classId]
   if (!cls) return { object: [], datatype: [] }
   const chain = [classId, ...cls.ancestors]
-  const objectProps: OwlProperty[] = [], datatypeProps: OwlProperty[] = []
+  const objectProps: OwlProperty[] = [],
+    datatypeProps: OwlProperty[] = []
   const seen = new Set<string>()
   for (const c of chain) {
     const props = getPropertiesForDomain(c)
-    for (const p of props.object) { if (!seen.has(p.compact)) { seen.add(p.compact); objectProps.push(p) } }
-    for (const p of props.datatype) { if (!seen.has(p.compact)) { seen.add(p.compact); datatypeProps.push(p) } }
+    for (const p of props.object) {
+      if (!seen.has(p.compact)) {
+        seen.add(p.compact)
+        objectProps.push(p)
+      }
+    }
+    for (const p of props.datatype) {
+      if (!seen.has(p.compact)) {
+        seen.add(p.compact)
+        datatypeProps.push(p)
+      }
+    }
   }
   return { object: objectProps, datatype: datatypeProps }
 }
 
 function getShapesForClass(classId: string) {
-  return (shapesByTargetClass.value[classId] ?? []).map(id => shapes.value[id]).filter(Boolean)
+  return (shapesByTargetClass.value[classId] ?? []).map((id) => shapes.value[id]).filter(Boolean)
 }
 
 function taxonomyKeyForValuesFrom(valuesFrom: string | null): string | null {
@@ -218,11 +293,23 @@ function taxonomyKeyForValuesFrom(valuesFrom: string | null): string | null {
 }
 
 // --- Active item computeds ---
-const activeClass = computed(() => currentView.value === 'class' ? getClass(activeId.value) : null)
-const activeProperties = computed(() => currentView.value === 'class' ? getAllPropertiesForClass(activeId.value) : { object: [], datatype: [] })
-const activeClassShapes = computed(() => currentView.value === 'class' ? getShapesForClass(activeId.value) : [])
-const activeShape = computed(() => currentView.value === 'shape' ? shapes.value[activeId.value] ?? null : null)
-const activeProperty = computed(() => currentView.value === 'property' ? getProperty(activeId.value) : null)
+const activeClass = computed(() =>
+  currentView.value === 'class' ? getClass(activeId.value) : null,
+)
+const activeProperties = computed(() =>
+  currentView.value === 'class'
+    ? getAllPropertiesForClass(activeId.value)
+    : { object: [], datatype: [] },
+)
+const activeClassShapes = computed(() =>
+  currentView.value === 'class' ? getShapesForClass(activeId.value) : [],
+)
+const activeShape = computed(() =>
+  currentView.value === 'shape' ? (shapes.value[activeId.value] ?? null) : null,
+)
+const activeProperty = computed(() =>
+  currentView.value === 'property' ? getProperty(activeId.value) : null,
+)
 
 const activeTaxonomyData = computed(() => {
   if (currentView.value !== 'taxonomy') return null
@@ -242,7 +329,7 @@ const activeTaxonomyData = computed(() => {
     scheme: tax.scheme,
     definition: tax.schemeDefinition,
     concepts: all,
-    top: all.filter(c => !c.broader),
+    top: all.filter((c) => !c.broader),
     alphaIndex,
     alphaLetters: Object.keys(alphaIndex).sort(),
   }
@@ -279,18 +366,37 @@ onUnmounted(() => {
       <!-- Top bar -->
       <div class="ob-topbar">
         <div class="ob-search">
-          <svg class="ob-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <svg
+            class="ob-search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
           <input
             v-model="searchQuery"
             @focus="searchFocused = true"
-            @blur="setTimeout(() => searchFocused = false, 200)"
+            @blur="setTimeout(() => (searchFocused = false), 200)"
             type="text"
             placeholder="Search classes, properties, shapes…"
             class="ob-search-input"
           />
           <kbd class="ob-search-kbd">{{ isMac ? '⌘' : 'Ctrl' }}K</kbd>
-          <div v-if="searchQuery.length >= 2 && searchFocused && searchResults.length" class="ob-search-dropdown">
-            <button v-for="r in searchResults" :key="r.compact" class="ob-search-item" @mousedown="searchSelect(r)">
+          <div
+            v-if="searchQuery.length >= 2 && searchFocused && searchResults.length"
+            class="ob-search-dropdown"
+          >
+            <button
+              v-for="r in searchResults"
+              :key="r.compact"
+              class="ob-search-item"
+              @mousedown="searchSelect(r)"
+            >
               <span class="ob-dot" :class="'ob-dot-' + r.type"></span>
               <span class="ob-search-item-label">{{ r.label }}</span>
               <code class="ob-search-item-compact">{{ r.compact }}</code>
@@ -299,7 +405,9 @@ onUnmounted(() => {
         </div>
         <div class="ob-stat-pills">
           <span class="ob-pill ob-pill-class">{{ stats.classCount }} classes</span>
-          <span class="ob-pill ob-pill-prop">{{ stats.objectPropertyCount + stats.datatypePropertyCount }} properties</span>
+          <span class="ob-pill ob-pill-prop"
+            >{{ stats.objectPropertyCount + stats.datatypePropertyCount }} properties</span
+          >
           <span class="ob-pill ob-pill-shape">{{ stats.shapeCount }} shapes</span>
           <span class="ob-pill ob-pill-tax">{{ totalTaxonomyIndividuals }} individuals</span>
         </div>
@@ -308,20 +416,54 @@ onUnmounted(() => {
       <!-- Body: sidebar + main -->
       <div class="ob-body">
         <!-- Mobile sidebar toggle -->
-        <button class="ob-sidebar-toggle" :aria-label="sidebarOpen ? 'Close navigation' : 'Open navigation'" :aria-expanded="sidebarOpen" @click="sidebarOpen = !sidebarOpen">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        <button
+          class="ob-sidebar-toggle"
+          :aria-label="sidebarOpen ? 'Close navigation' : 'Open navigation'"
+          :aria-expanded="sidebarOpen"
+          @click="sidebarOpen = !sidebarOpen"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 12h18M3 6h18M3 18h18" />
+          </svg>
           Browse
         </button>
 
         <!-- Mobile overlay -->
-        <div v-if="sidebarOpen" class="ob-overlay" role="presentation" @click="sidebarOpen = false"></div>
+        <div
+          v-if="sidebarOpen"
+          class="ob-overlay"
+          role="presentation"
+          @click="sidebarOpen = false"
+        ></div>
 
         <!-- Sidebar -->
         <aside class="ob-sidebar" :class="{ 'ob-sidebar-open': sidebarOpen }">
           <div class="ob-tree ob-tree-top">
-            <button class="ob-tree-item ob-tree-overview" :class="{ active: currentView === 'overview' }"
-              @click="navigate('overview')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <button
+              class="ob-tree-item ob-tree-overview"
+              :class="{ active: currentView === 'overview' }"
+              @click="navigate('overview')"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+              </svg>
               Overview
             </button>
           </div>
@@ -332,15 +474,23 @@ onUnmounted(() => {
               <span class="ob-section-dot ob-dot-class"></span>
               <span class="ob-section-label">Classes</span>
               <span class="ob-section-count">{{ allClasses.length }}</span>
-              <span class="ob-section-chevron">{{ expandedSections.has('classes') ? '▾' : '▸' }}</span>
+              <span class="ob-section-chevron">{{
+                expandedSections.has('classes') ? '▾' : '▸'
+              }}</span>
             </button>
             <div v-if="expandedSections.has('classes')" class="ob-tree">
               <template v-for="node in flatClassTree" :key="node.id">
-                <button class="ob-tree-item"
+                <button
+                  class="ob-tree-item"
                   :class="{ active: currentView === 'class' && activeId === node.id }"
                   :style="{ paddingLeft: node.depth * 20 + 12 + 'px' }"
-                  @click="navigate('class', node.id)">
-                  <span v-if="node.hasChildren" class="ob-tree-toggle" @click.stop="toggleNode(node.id)">
+                  @click="navigate('class', node.id)"
+                >
+                  <span
+                    v-if="node.hasChildren"
+                    class="ob-tree-toggle"
+                    @click.stop="toggleNode(node.id)"
+                  >
                     {{ node.expanded ? '▾' : '▸' }}
                   </span>
                   <span v-else class="ob-tree-leaf">&bull;</span>
@@ -356,12 +506,18 @@ onUnmounted(() => {
               <span class="ob-section-dot ob-dot-prop"></span>
               <span class="ob-section-label">Properties</span>
               <span class="ob-section-count">{{ allProperties.length }}</span>
-              <span class="ob-section-chevron">{{ expandedSections.has('properties') ? '▾' : '▸' }}</span>
+              <span class="ob-section-chevron">{{
+                expandedSections.has('properties') ? '▾' : '▸'
+              }}</span>
             </button>
             <div v-if="expandedSections.has('properties')" class="ob-tree">
-              <button v-for="p in allProperties" :key="p.compact" class="ob-tree-item"
+              <button
+                v-for="p in allProperties"
+                :key="p.compact"
+                class="ob-tree-item"
                 :class="{ active: currentView === 'property' && activeId === p.compact }"
-                @click="navigate('property', p.compact)">
+                @click="navigate('property', p.compact)"
+              >
                 <span class="ob-dot ob-dot-obj" v-if="p.type === 'object'"></span>
                 <span class="ob-dot ob-dot-dt" v-else></span>
                 <span class="ob-tree-label">{{ p.label }}</span>
@@ -375,12 +531,18 @@ onUnmounted(() => {
               <span class="ob-section-dot ob-dot-shape"></span>
               <span class="ob-section-label">Shapes</span>
               <span class="ob-section-count">{{ allShapes.length }}</span>
-              <span class="ob-section-chevron">{{ expandedSections.has('shapes') ? '▾' : '▸' }}</span>
+              <span class="ob-section-chevron">{{
+                expandedSections.has('shapes') ? '▾' : '▸'
+              }}</span>
             </button>
             <div v-if="expandedSections.has('shapes')" class="ob-tree">
-              <button v-for="s in allShapes" :key="s.compact" class="ob-tree-item"
+              <button
+                v-for="s in allShapes"
+                :key="s.compact"
+                class="ob-tree-item"
                 :class="{ active: currentView === 'shape' && activeId === s.compact }"
-                @click="navigate('shape', s.compact)">
+                @click="navigate('shape', s.compact)"
+              >
                 <span class="ob-dot ob-dot-shape"></span>
                 <span class="ob-tree-label">{{ s.label }}</span>
               </button>
@@ -393,12 +555,18 @@ onUnmounted(() => {
               <span class="ob-section-dot ob-dot-taxonomy"></span>
               <span class="ob-section-label">Taxonomies</span>
               <span class="ob-section-count">{{ totalTaxonomyIndividuals }}</span>
-              <span class="ob-section-chevron">{{ expandedSections.has('taxonomies') ? '▾' : '▸' }}</span>
+              <span class="ob-section-chevron">{{
+                expandedSections.has('taxonomies') ? '▾' : '▸'
+              }}</span>
             </button>
             <div v-if="expandedSections.has('taxonomies')" class="ob-tree">
-              <button v-for="group in groupedIndividuals" :key="group.key" class="ob-tree-item"
+              <button
+                v-for="group in groupedIndividuals"
+                :key="group.key"
+                class="ob-tree-item"
                 :class="{ active: currentView === 'taxonomy' && activeId === group.key }"
-                @click="navigate('taxonomy', group.key)">
+                @click="navigate('taxonomy', group.key)"
+              >
                 <span class="ob-dot ob-dot-taxonomy"></span>
                 <span class="ob-tree-label">{{ group.label }}</span>
                 <span class="ob-tree-count">{{ group.concepts.length }}</span>
@@ -413,39 +581,76 @@ onUnmounted(() => {
           <template v-if="currentView === 'overview'">
             <div class="ob-overview">
               <h2 class="ob-title">Glossarist Ontology</h2>
-              <p class="ob-subtitle">OWL ontology for terminology management aligned with ISO 10241-1, 30042, 12620, and 25964/SKOS</p>
+              <p class="ob-subtitle">
+                OWL ontology for terminology management aligned with ISO 10241-1, 30042, 12620, and
+                25964/SKOS
+              </p>
 
               <div class="ob-overview-desc">
-                <p>The Glossarist ontology defines the RDF/OWL vocabulary for describing structured terminology data. It models <strong>concepts</strong> with multilingual <strong>localizations</strong> and typed <strong>designations</strong> using the SKOS-XL pattern for reified lexical labels.</p>
-                <p>It aligns with <strong>SKOS</strong>, <strong>SKOS-XL</strong>, <strong>ISO 25964</strong>, <strong>PROV-O</strong>, and <strong>Dublin Core Terms</strong>.</p>
+                <p>
+                  The Glossarist ontology defines the RDF/OWL vocabulary for describing structured
+                  terminology data. It models <strong>concepts</strong> with multilingual
+                  <strong>localizations</strong> and typed <strong>designations</strong> using the
+                  SKOS-XL pattern for reified lexical labels.
+                </p>
+                <p>
+                  It aligns with <strong>SKOS</strong>, <strong>SKOS-XL</strong>,
+                  <strong>ISO 25964</strong>, <strong>PROV-O</strong>, and
+                  <strong>Dublin Core Terms</strong>.
+                </p>
               </div>
 
               <div v-if="ontologyMeta" class="ob-meta-bar">
                 <code class="ob-meta-iri">{{ ontologyMeta.iri }}</code>
-                <span v-if="ontologyMeta.created" class="ob-meta-date">{{ ontologyMeta.created }}</span>
-                <a v-if="ontologyMeta.license" :href="ontologyMeta.license" target="_blank" rel="noopener" class="ob-meta-link">CC BY 4.0</a>
+                <span v-if="ontologyMeta.created" class="ob-meta-date">{{
+                  ontologyMeta.created
+                }}</span>
+                <a
+                  v-if="ontologyMeta.license"
+                  :href="ontologyMeta.license"
+                  target="_blank"
+                  rel="noopener"
+                  class="ob-meta-link"
+                  >CC BY 4.0</a
+                >
               </div>
 
               <div v-if="ontologyMeta?.imports.length" class="ob-imports">
                 <span class="ob-meta-label">Imports</span>
-                <span v-for="imp in ontologyMeta.imports" :key="imp.iri" class="ob-pill ob-pill-neutral">{{ imp.label }}</span>
+                <span
+                  v-for="imp in ontologyMeta.imports"
+                  :key="imp.iri"
+                  class="ob-pill ob-pill-neutral"
+                  >{{ imp.label }}</span
+                >
               </div>
 
               <!-- Stats cards -->
               <div class="ob-stat-cards">
-                <div class="ob-stat-card" @click="expandedSections = new Set([...expandedSections, 'classes']); navigate('overview')">
+                <div class="ob-stat-card" @click="openSection('classes')">
                   <span class="ob-stat-num ob-color-class">{{ stats.classCount }}</span>
                   <span class="ob-stat-label">Classes</span>
                 </div>
-                <div class="ob-stat-card" @click="expandedSections = new Set([...expandedSections, 'properties'])">
-                  <span class="ob-stat-num ob-color-prop">{{ stats.objectPropertyCount + stats.datatypePropertyCount }}</span>
+                <div
+                  class="ob-stat-card"
+                  @click="expandedSections = new Set([...expandedSections, 'properties'])"
+                >
+                  <span class="ob-stat-num ob-color-prop">{{
+                    stats.objectPropertyCount + stats.datatypePropertyCount
+                  }}</span>
                   <span class="ob-stat-label">Properties</span>
                 </div>
-                <div class="ob-stat-card" @click="expandedSections = new Set([...expandedSections, 'shapes'])">
+                <div
+                  class="ob-stat-card"
+                  @click="expandedSections = new Set([...expandedSections, 'shapes'])"
+                >
                   <span class="ob-stat-num ob-color-shape">{{ stats.shapeCount }}</span>
                   <span class="ob-stat-label">SHACL Shapes</span>
                 </div>
-                <div class="ob-stat-card" @click="expandedSections = new Set([...expandedSections, 'taxonomies'])">
+                <div
+                  class="ob-stat-card"
+                  @click="expandedSections = new Set([...expandedSections, 'taxonomies'])"
+                >
                   <span class="ob-stat-num ob-color-tax">{{ totalTaxonomyIndividuals }}</span>
                   <span class="ob-stat-label">Named Individuals</span>
                 </div>
@@ -458,13 +663,25 @@ onUnmounted(() => {
                   <div v-for="rootId in roots" :key="rootId">
                     <div class="ob-hier-node ob-hier-root">
                       <span class="ob-dot ob-dot-class"></span>
-                      <button class="ob-hier-link" @click="navigate('class', rootId)">{{ getClass(rootId)?.label || rootId }}</button>
-                      <span v-if="getClass(rootId)?.children.length" class="ob-hier-count">{{ getClass(rootId).children.length }}</span>
+                      <button class="ob-hier-link" @click="navigate('class', rootId)">
+                        {{ getClass(rootId)?.label || rootId }}
+                      </button>
+                      <span v-if="getClass(rootId)?.children.length" class="ob-hier-count">{{
+                        getClass(rootId).children.length
+                      }}</span>
                     </div>
-                    <div v-for="childId in (getClass(rootId)?.children || [])" :key="childId" class="ob-hier-node ob-hier-l1">
+                    <div
+                      v-for="childId in getClass(rootId)?.children || []"
+                      :key="childId"
+                      class="ob-hier-node ob-hier-l1"
+                    >
                       <span class="ob-dot ob-dot-class"></span>
-                      <button class="ob-hier-link" @click="navigate('class', childId)">{{ getClass(childId)?.label || childId }}</button>
-                      <span v-if="getClass(childId)?.children.length" class="ob-hier-count">{{ getClass(childId).children.length }}</span>
+                      <button class="ob-hier-link" @click="navigate('class', childId)">
+                        {{ getClass(childId)?.label || childId }}
+                      </button>
+                      <span v-if="getClass(childId)?.children.length" class="ob-hier-count">{{
+                        getClass(childId).children.length
+                      }}</span>
                     </div>
                   </div>
                 </div>
@@ -489,8 +706,10 @@ onUnmounted(() => {
               <button class="ob-bc-link" @click="navigate('overview')">Overview</button>
               <template v-if="activeClass.ancestors.length">
                 <span class="ob-bc-sep">/</span>
-                <template v-for="(anc, i) in activeClass.ancestors" :key="anc">
-                  <button class="ob-bc-link" @click="navigate('class', anc)">{{ getClass(anc)?.label || anc }}</button>
+                <template v-for="anc in activeClass.ancestors" :key="anc">
+                  <button class="ob-bc-link" @click="navigate('class', anc)">
+                    {{ getClass(anc)?.label || anc }}
+                  </button>
                   <span class="ob-bc-sep">/</span>
                 </template>
               </template>
@@ -504,10 +723,20 @@ onUnmounted(() => {
 
               <div v-if="activeClass.subClassOf" class="ob-rel-row">
                 <span class="ob-meta-label">extends</span>
-                <button class="ob-link-badge ob-link-class" @click="navigate('class', activeClass.subClassOf)">{{ getClass(activeClass.subClassOf)?.label || activeClass.subClassOf }}</button>
+                <button
+                  class="ob-link-badge ob-link-class"
+                  @click="navigate('class', activeClass.subClassOf)"
+                >
+                  {{ getClass(activeClass.subClassOf)?.label || activeClass.subClassOf }}
+                </button>
                 <template v-if="activeClass.ancestors.length > 1">
                   <span class="ob-arrow">&rarr;</span>
-                  <span class="ob-text-sm">{{ activeClass.ancestors.slice(1).map(a => getClass(a)?.label || a).join(' → ') }}</span>
+                  <span class="ob-text-sm">{{
+                    activeClass.ancestors
+                      .slice(1)
+                      .map((a) => getClass(a)?.label || a)
+                      .join(' → ')
+                  }}</span>
                 </template>
               </div>
 
@@ -516,36 +745,67 @@ onUnmounted(() => {
               <!-- Children -->
               <div v-if="activeClass.children.length" class="ob-rel-row">
                 <span class="ob-meta-label">subclasses</span>
-                <button v-for="child in activeClass.children" :key="child"
-                  class="ob-link-badge ob-link-class" @click="navigate('class', child)">
+                <button
+                  v-for="child in activeClass.children"
+                  :key="child"
+                  class="ob-link-badge ob-link-class"
+                  @click="navigate('class', child)"
+                >
                   {{ getClass(child)?.label || child }}
                 </button>
               </div>
             </div>
 
             <!-- Fields (from SHACL shape — the primary schema) -->
-            <div v-if="activeClassShapes.length && activeClassShapes.some(s => s.constraints.length)" class="ob-section">
+            <div
+              v-if="activeClassShapes.length && activeClassShapes.some((s) => s.constraints.length)"
+              class="ob-section"
+            >
               <h3 class="ob-heading">Fields</h3>
               <template v-for="shape in activeClassShapes" :key="shape.compact">
                 <table class="ob-constraint-table">
                   <thead>
-                    <tr><th>Field</th><th>Type</th><th>Cardinality</th><th>Values</th></tr>
+                    <tr>
+                      <th>Field</th>
+                      <th>Type</th>
+                      <th>Cardinality</th>
+                      <th>Values</th>
+                    </tr>
                   </thead>
                   <tbody>
                     <tr v-for="(c, ci) in shape.constraints" :key="c.path ?? ci">
-                      <td><code class="ob-code ob-code-field">{{ c.path }}</code></td>
                       <td>
-                        <span v-if="c.datatype"><code class="ob-code">{{ c.datatype }}</code></span>
-                        <button v-else-if="c.class" class="ob-link-badge ob-link-class" @click="navigate('class', c.class)">{{ getClass(c.class)?.label || c.class }}</button>
+                        <code class="ob-code ob-code-field">{{ c.path }}</code>
+                      </td>
+                      <td>
+                        <span v-if="c.datatype"
+                          ><code class="ob-code">{{ c.datatype }}</code></span
+                        >
+                        <button
+                          v-else-if="c.class"
+                          class="ob-link-badge ob-link-class"
+                          @click="navigate('class', c.class)"
+                        >
+                          {{ getClass(c.class)?.label || c.class }}
+                        </button>
                         <span v-else class="ob-muted">&mdash;</span>
                       </td>
                       <td>
-                        <span v-if="c.minCount !== null || c.maxCount !== null" class="ob-cardinality">{{ c.minCount ?? 0 }}..{{ c.maxCount ?? '∗' }}</span>
+                        <span
+                          v-if="c.minCount !== null || c.maxCount !== null"
+                          class="ob-cardinality"
+                          >{{ c.minCount ?? 0 }}..{{ c.maxCount ?? '∗' }}</span
+                        >
                         <span v-else class="ob-muted">&mdash;</span>
                       </td>
                       <td>
-                        <button v-if="c.valuesFrom && taxonomyKeyForValuesFrom(c.valuesFrom)"
-                          class="ob-link-badge ob-link-tax" @click="navigate('taxonomy', taxonomyKeyForValuesFrom(c.valuesFrom)!)">{{ c.valuesFrom.split('/').pop() }}</button>
+                        <button
+                          v-if="c.valuesFrom && taxonomyKeyForValuesFrom(c.valuesFrom)"
+                          class="ob-link-badge ob-link-tax"
+                          @click="navigate('taxonomy', taxonomyKeyForValuesFrom(c.valuesFrom)!)"
+                        >
+                          {{ c.valuesFrom.split('/').pop() }}
+                        </button>
                         <span v-else-if="c.in" class="ob-text-sm">{{ c.in.join(' | ') }}</span>
                         <span v-else class="ob-muted">&mdash;</span>
                       </td>
@@ -556,24 +816,55 @@ onUnmounted(() => {
             </div>
 
             <!-- OWL Properties (only if class has any) -->
-            <div v-if="activeProperties.object.length || activeProperties.datatype.length" class="ob-section">
-              <h3 class="ob-heading">OWL Properties ({{ activeProperties.object.length + activeProperties.datatype.length }})</h3>
+            <div
+              v-if="activeProperties.object.length || activeProperties.datatype.length"
+              class="ob-section"
+            >
+              <h3 class="ob-heading">
+                OWL Properties ({{
+                  activeProperties.object.length + activeProperties.datatype.length
+                }})
+              </h3>
 
               <div v-if="activeProperties.object.length">
                 <div class="ob-sub-heading">Object Properties</div>
                 <table class="ob-prop-table">
-                  <thead><tr><th>Property</th><th>Range</th><th>Description</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Range</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     <tr v-for="p in activeProperties.object" :key="p.compact">
                       <td>
-                        <button class="ob-link-badge ob-link-prop" @click="navigate('property', p.compact)">{{ p.compact }}</button>
+                        <button
+                          class="ob-link-badge ob-link-prop"
+                          @click="navigate('property', p.compact)"
+                        >
+                          {{ p.compact }}
+                        </button>
                         <div v-if="p.inverseOf" class="ob-inverse">&harr; {{ p.inverseOf }}</div>
                       </td>
                       <td>
                         <template v-if="p.rangeUnion">
-                          <button v-for="r in p.rangeUnion" :key="r" class="ob-link-badge ob-link-class" @click="navigate('class', r)">{{ getClass(r)?.label || r }}</button>
+                          <button
+                            v-for="r in p.rangeUnion"
+                            :key="r"
+                            class="ob-link-badge ob-link-class"
+                            @click="navigate('class', r)"
+                          >
+                            {{ getClass(r)?.label || r }}
+                          </button>
                         </template>
-                        <button v-else-if="p.range" class="ob-link-badge ob-link-class" @click="navigate('class', p.range)">{{ getClass(p.range)?.label || p.range }}</button>
+                        <button
+                          v-else-if="p.range"
+                          class="ob-link-badge ob-link-class"
+                          @click="navigate('class', p.range)"
+                        >
+                          {{ getClass(p.range)?.label || p.range }}
+                        </button>
                         <span v-else class="ob-muted">&mdash;</span>
                       </td>
                       <td class="ob-text-sm">{{ p.comment || '' }}</td>
@@ -585,13 +876,26 @@ onUnmounted(() => {
               <div v-if="activeProperties.datatype.length">
                 <div class="ob-sub-heading">Datatype Properties</div>
                 <table class="ob-prop-table">
-                  <thead><tr><th>Property</th><th>Datatype</th><th>Description</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>Property</th>
+                      <th>Datatype</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     <tr v-for="p in activeProperties.datatype" :key="p.compact">
                       <td>
-                        <button class="ob-link-badge ob-link-prop" @click="navigate('property', p.compact)">{{ p.compact }}</button>
+                        <button
+                          class="ob-link-badge ob-link-prop"
+                          @click="navigate('property', p.compact)"
+                        >
+                          {{ p.compact }}
+                        </button>
                       </td>
-                      <td><code class="ob-code">{{ p.range || '—' }}</code></td>
+                      <td>
+                        <code class="ob-code">{{ p.range || '—' }}</code>
+                      </td>
                       <td class="ob-text-sm">{{ p.comment || '' }}</td>
                     </tr>
                   </tbody>
@@ -616,7 +920,12 @@ onUnmounted(() => {
               <div class="ob-rel-row">
                 <div v-if="activeShape.targetClass" class="ob-rel-item">
                   <span class="ob-meta-label">targetClass</span>
-                  <button class="ob-link-badge ob-link-class" @click="navigate('class', activeShape.targetClass)">{{ activeShape.targetClass }}</button>
+                  <button
+                    class="ob-link-badge ob-link-class"
+                    @click="navigate('class', activeShape.targetClass)"
+                  >
+                    {{ activeShape.targetClass }}
+                  </button>
                 </div>
                 <div v-if="activeShape.shapeClass" class="ob-rel-item">
                   <span class="ob-meta-label">class</span>
@@ -629,22 +938,46 @@ onUnmounted(() => {
             <div class="ob-section">
               <h3 class="ob-heading">Constraints ({{ activeShape.constraints.length }})</h3>
               <table class="ob-constraint-table">
-                <thead><tr><th>Path</th><th>Type / Class</th><th>Cardinality</th><th>Values</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Path</th>
+                    <th>Type / Class</th>
+                    <th>Cardinality</th>
+                    <th>Values</th>
+                  </tr>
+                </thead>
                 <tbody>
                   <tr v-for="(c, ci) in activeShape.constraints" :key="c.path ?? ci">
-                    <td><code class="ob-code ob-code-shape">{{ c.path }}</code></td>
                     <td>
-                      <span v-if="c.datatype"><code class="ob-code">{{ c.datatype }}</code></span>
-                      <button v-else-if="c.class" class="ob-link-badge ob-link-class" @click="navigate('class', c.class)">{{ c.class }}</button>
+                      <code class="ob-code ob-code-shape">{{ c.path }}</code>
+                    </td>
+                    <td>
+                      <span v-if="c.datatype"
+                        ><code class="ob-code">{{ c.datatype }}</code></span
+                      >
+                      <button
+                        v-else-if="c.class"
+                        class="ob-link-badge ob-link-class"
+                        @click="navigate('class', c.class)"
+                      >
+                        {{ c.class }}
+                      </button>
                       <span v-else class="ob-muted">&mdash;</span>
                     </td>
                     <td>
-                      <span v-if="c.minCount !== null || c.maxCount !== null">{{ c.minCount ?? 0 }}..{{ c.maxCount ?? '∗' }}</span>
+                      <span v-if="c.minCount !== null || c.maxCount !== null"
+                        >{{ c.minCount ?? 0 }}..{{ c.maxCount ?? '∗' }}</span
+                      >
                       <span v-else class="ob-muted">&mdash;</span>
                     </td>
                     <td>
-                      <button v-if="c.valuesFrom && taxonomyKeyForValuesFrom(c.valuesFrom)"
-                        class="ob-link-badge ob-link-tax" @click="navigate('taxonomy', taxonomyKeyForValuesFrom(c.valuesFrom)!)">{{ c.valuesFrom.split('/').pop() }}</button>
+                      <button
+                        v-if="c.valuesFrom && taxonomyKeyForValuesFrom(c.valuesFrom)"
+                        class="ob-link-badge ob-link-tax"
+                        @click="navigate('taxonomy', taxonomyKeyForValuesFrom(c.valuesFrom)!)"
+                      >
+                        {{ c.valuesFrom.split('/').pop() }}
+                      </button>
                       <span v-else-if="c.in" class="ob-text-sm">{{ c.in.join(' | ') }}</span>
                       <span v-else class="ob-muted">&mdash;</span>
                     </td>
@@ -663,7 +996,12 @@ onUnmounted(() => {
             </nav>
 
             <div class="ob-detail-head">
-              <div class="ob-detail-type" :class="activeProperty.type === 'object' ? 'ob-color-prop-badge' : 'ob-color-shape-badge'">
+              <div
+                class="ob-detail-type"
+                :class="
+                  activeProperty.type === 'object' ? 'ob-color-prop-badge' : 'ob-color-shape-badge'
+                "
+              >
                 {{ activeProperty.type === 'object' ? 'Object Property' : 'Datatype Property' }}
               </div>
               <h2 class="ob-title">{{ activeProperty.label }}</h2>
@@ -676,19 +1014,43 @@ onUnmounted(() => {
               <div v-if="activeProperty.domain || activeProperty.domainUnion" class="ob-rel-row">
                 <span class="ob-meta-label">Domain</span>
                 <template v-if="activeProperty.domainUnion">
-                  <button v-for="d in activeProperty.domainUnion" :key="d" class="ob-link-badge ob-link-class" @click="navigate('class', d)">{{ d }}</button>
+                  <button
+                    v-for="d in activeProperty.domainUnion"
+                    :key="d"
+                    class="ob-link-badge ob-link-class"
+                    @click="navigate('class', d)"
+                  >
+                    {{ d }}
+                  </button>
                 </template>
-                <button v-else-if="activeProperty.domain" class="ob-link-badge ob-link-class" @click="navigate('class', activeProperty.domain)">{{ activeProperty.domain }}</button>
+                <button
+                  v-else-if="activeProperty.domain"
+                  class="ob-link-badge ob-link-class"
+                  @click="navigate('class', activeProperty.domain)"
+                >
+                  {{ activeProperty.domain }}
+                </button>
               </div>
 
               <div v-if="activeProperty.range || activeProperty.rangeUnion" class="ob-rel-row">
                 <span class="ob-meta-label">Range</span>
-                <code v-for="r in (activeProperty.rangeUnion || (activeProperty.range ? [activeProperty.range] : []))" :key="r" class="ob-code">{{ r }}</code>
+                <code
+                  v-for="r in activeProperty.rangeUnion ||
+                  (activeProperty.range ? [activeProperty.range] : [])"
+                  :key="r"
+                  class="ob-code"
+                  >{{ r }}</code
+                >
               </div>
 
               <div v-if="activeProperty.inverseOf" class="ob-rel-row">
                 <span class="ob-meta-label">Inverse of</span>
-                <button class="ob-link-badge ob-link-prop" @click="navigate('property', activeProperty.inverseOf)">{{ activeProperty.inverseOf }}</button>
+                <button
+                  class="ob-link-badge ob-link-prop"
+                  @click="navigate('property', activeProperty.inverseOf)"
+                >
+                  {{ activeProperty.inverseOf }}
+                </button>
               </div>
             </div>
           </template>
@@ -705,16 +1067,22 @@ onUnmounted(() => {
               <div class="ob-detail-type ob-color-tax-badge">SKOS ConceptScheme</div>
               <h2 class="ob-title">{{ taxonomyLabels[activeId] }}</h2>
               <code class="ob-iri">{{ activeTaxonomyData.scheme }}</code>
-              <p v-if="activeTaxonomyData.definition" class="ob-desc">{{ activeTaxonomyData.definition }}</p>
+              <p v-if="activeTaxonomyData.definition" class="ob-desc">
+                {{ activeTaxonomyData.definition }}
+              </p>
             </div>
 
             <div class="ob-section">
               <div class="ob-tax-header">
                 <h3 class="ob-heading">{{ activeTaxonomyData.concepts.length }} Concepts</h3>
                 <div class="ob-alpha-nav">
-                  <button v-for="letter in activeTaxonomyData.alphaLetters" :key="letter"
-                    class="ob-alpha-letter" :class="{ active: taxonomyAlphaFilter === letter }"
-                    @click="taxonomyAlphaFilter = taxonomyAlphaFilter === letter ? '' : letter">
+                  <button
+                    v-for="letter in activeTaxonomyData.alphaLetters"
+                    :key="letter"
+                    class="ob-alpha-letter"
+                    :class="{ active: taxonomyAlphaFilter === letter }"
+                    @click="taxonomyAlphaFilter = taxonomyAlphaFilter === letter ? '' : letter"
+                  >
                     {{ letter }}
                   </button>
                 </div>
@@ -722,11 +1090,17 @@ onUnmounted(() => {
 
               <div class="ob-concept-list">
                 <template v-if="taxonomyAlphaFilter">
-                  <div v-for="concept in activeTaxonomyData.alphaIndex[taxonomyAlphaFilter]" :key="concept.id" class="ob-concept-item">
+                  <div
+                    v-for="concept in activeTaxonomyData.alphaIndex[taxonomyAlphaFilter]"
+                    :key="concept.id"
+                    class="ob-concept-item"
+                  >
                     <div class="ob-concept-head">
                       <code class="ob-code-bold">{{ concept.id }}</code>
                       <span class="ob-concept-label">{{ concept.prefLabel }}</span>
-                      <span v-if="concept.altLabel" class="ob-muted ob-text-sm">({{ concept.altLabel }})</span>
+                      <span v-if="concept.altLabel" class="ob-muted ob-text-sm"
+                        >({{ concept.altLabel }})</span
+                      >
                     </div>
                     <p v-if="concept.definition" class="ob-concept-def">{{ concept.definition }}</p>
                     <div v-if="concept.broader" class="ob-concept-broader">
@@ -735,11 +1109,17 @@ onUnmounted(() => {
                   </div>
                 </template>
                 <template v-else>
-                  <div v-for="concept in activeTaxonomyData.concepts" :key="concept.id" class="ob-concept-item">
+                  <div
+                    v-for="concept in activeTaxonomyData.concepts"
+                    :key="concept.id"
+                    class="ob-concept-item"
+                  >
                     <div class="ob-concept-head">
                       <code class="ob-code-bold">{{ concept.id }}</code>
                       <span class="ob-concept-label">{{ concept.prefLabel }}</span>
-                      <span v-if="concept.altLabel" class="ob-muted ob-text-sm">({{ concept.altLabel }})</span>
+                      <span v-if="concept.altLabel" class="ob-muted ob-text-sm"
+                        >({{ concept.altLabel }})</span
+                      >
                     </div>
                     <p v-if="concept.definition" class="ob-concept-def">{{ concept.definition }}</p>
                     <div v-if="concept.broader" class="ob-concept-broader">
@@ -752,7 +1132,15 @@ onUnmounted(() => {
           </template>
 
           <!-- Empty state (no selection on non-overview) -->
-          <template v-if="currentView !== 'overview' && !activeClass && !activeShape && !activeProperty && !activeTaxonomyData">
+          <template
+            v-if="
+              currentView !== 'overview' &&
+              !activeClass &&
+              !activeShape &&
+              !activeProperty &&
+              !activeTaxonomyData
+            "
+          >
             <div class="ob-empty-state">
               <p>Select an entity from the sidebar to explore.</p>
             </div>
@@ -768,7 +1156,12 @@ onUnmounted(() => {
    ONTOLOGY BROWSER — LAYOUT
    ================================================================ */
 
-.ob { font-size: 0.875rem; max-width: 90rem; margin: 0 auto; padding: 0 1.5rem; }
+.ob {
+  font-size: 0.875rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
 
 .ob-loading {
   display: flex;
@@ -788,7 +1181,11 @@ onUnmounted(() => {
   animation: ob-spin 0.6s linear infinite;
 }
 
-@keyframes ob-spin { to { transform: rotate(360deg); } }
+@keyframes ob-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 /* --- Top bar --- */
 .ob-topbar {
@@ -830,7 +1227,9 @@ onUnmounted(() => {
   transition: border-color 0.15s;
 }
 
-.ob-search-input:focus { border-color: var(--g-brand); }
+.ob-search-input:focus {
+  border-color: var(--g-brand);
+}
 
 .ob-search-kbd {
   position: absolute;
@@ -855,7 +1254,7 @@ onUnmounted(() => {
   background: var(--g-bg);
   border: 1px solid var(--g-divider);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   max-height: 280px;
   overflow-y: auto;
   z-index: 20;
@@ -875,9 +1274,14 @@ onUnmounted(() => {
   font-size: 0.8125rem;
 }
 
-.ob-search-item:hover { background: var(--g-bg-soft); }
+.ob-search-item:hover {
+  background: var(--g-bg-soft);
+}
 
-.ob-search-item-label { flex: 1; font-weight: 500; }
+.ob-search-item-label {
+  flex: 1;
+  font-weight: 500;
+}
 
 .ob-search-item-compact {
   font-size: 0.6875rem;
@@ -899,16 +1303,43 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.ob-pill-class { background: rgba(41, 65, 91, 0.1); color: var(--g-class); }
-.ob-pill-prop { background: rgba(52, 121, 138, 0.1); color: var(--g-property); }
-.ob-pill-shape { background: rgba(161, 98, 7, 0.1); color: var(--g-shape); }
-.ob-pill-tax { background: rgba(124, 58, 237, 0.1); color: var(--g-taxonomy); }
-.ob-pill-neutral { background: var(--g-muted-soft); color: var(--g-text-2); }
+.ob-pill-class {
+  background: rgba(41, 65, 91, 0.1);
+  color: var(--g-class);
+}
+.ob-pill-prop {
+  background: rgba(52, 121, 138, 0.1);
+  color: var(--g-property);
+}
+.ob-pill-shape {
+  background: rgba(161, 98, 7, 0.1);
+  color: var(--g-shape);
+}
+.ob-pill-tax {
+  background: rgba(124, 58, 237, 0.1);
+  color: var(--g-taxonomy);
+}
+.ob-pill-neutral {
+  background: var(--g-muted-soft);
+  color: var(--g-text-2);
+}
 
-.dark .ob-pill-class { background: rgba(91, 147, 196, 0.15); color: var(--g-class); }
-.dark .ob-pill-prop { background: rgba(77, 212, 198, 0.15); color: var(--g-property); }
-.dark .ob-pill-shape { background: rgba(251, 191, 36, 0.15); color: var(--g-shape); }
-.dark .ob-pill-tax { background: rgba(167, 139, 250, 0.15); color: var(--g-taxonomy); }
+.dark .ob-pill-class {
+  background: rgba(91, 147, 196, 0.15);
+  color: var(--g-class);
+}
+.dark .ob-pill-prop {
+  background: rgba(77, 212, 198, 0.15);
+  color: var(--g-property);
+}
+.dark .ob-pill-shape {
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--g-shape);
+}
+.dark .ob-pill-tax {
+  background: rgba(167, 139, 250, 0.15);
+  color: var(--g-taxonomy);
+}
 
 /* --- Body --- */
 .ob-body {
@@ -949,11 +1380,18 @@ onUnmounted(() => {
   top: 56px;
 }
 
-.ob-tree { padding: 0.25rem 0; }
+.ob-tree {
+  padding: 0.25rem 0;
+}
 
-.ob-tree-top { padding: 0.5rem 0; border-bottom: 1px solid var(--g-divider); }
+.ob-tree-top {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--g-divider);
+}
 
-.ob-sidebar-section { border-top: 1px solid var(--g-divider); }
+.ob-sidebar-section {
+  border-top: 1px solid var(--g-divider);
+}
 
 .ob-section-header {
   display: flex;
@@ -973,7 +1411,9 @@ onUnmounted(() => {
   transition: background 0.1s;
 }
 
-.ob-section-header:hover { background: var(--g-bg-soft); }
+.ob-section-header:hover {
+  background: var(--g-bg-soft);
+}
 
 .ob-section-dot {
   width: 8px;
@@ -982,7 +1422,9 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.ob-section-label { flex: 1; }
+.ob-section-label {
+  flex: 1;
+}
 
 .ob-section-count {
   font-size: 0.625rem;
@@ -1024,7 +1466,13 @@ onUnmounted(() => {
   font-weight: 500;
 }
 
-.ob-tree-overview { font-weight: 500; color: var(--g-text-1); margin-bottom: 0.25rem; border-bottom: 1px solid var(--g-divider); padding-bottom: 0.5rem; }
+.ob-tree-overview {
+  font-weight: 500;
+  color: var(--g-text-1);
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--g-divider);
+  padding-bottom: 0.5rem;
+}
 
 .ob-tree-toggle {
   font-size: 0.625rem;
@@ -1034,9 +1482,20 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.ob-tree-leaf { font-size: 0.375rem; color: var(--g-text-3); width: 14px; text-align: center; flex-shrink: 0; }
+.ob-tree-leaf {
+  font-size: 0.375rem;
+  color: var(--g-text-3);
+  width: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
 
-.ob-tree-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-tree-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .ob-tree-count {
   font-size: 0.625rem;
@@ -1054,11 +1513,22 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.ob-dot-class, .ob-dot-obj { background: var(--g-class); }
-.ob-dot-dt { background: var(--g-shape); }
-.ob-dot-prop { background: var(--g-property); }
-.ob-dot-shape { background: var(--g-shape); }
-.ob-dot-taxonomy { background: var(--g-taxonomy); }
+.ob-dot-class,
+.ob-dot-obj {
+  background: var(--g-class);
+}
+.ob-dot-dt {
+  background: var(--g-shape);
+}
+.ob-dot-prop {
+  background: var(--g-property);
+}
+.ob-dot-shape {
+  background: var(--g-shape);
+}
+.ob-dot-taxonomy {
+  background: var(--g-taxonomy);
+}
 
 /* --- Main panel --- */
 .ob-main {
@@ -1072,8 +1542,16 @@ onUnmounted(() => {
    ONTOLOGY BROWSER — CONTENT
    ================================================================ */
 
-.ob-title { font-size: 1.375rem; font-weight: 700; margin-bottom: 0.25rem; }
-.ob-subtitle { font-size: 0.8125rem; color: var(--g-text-2); margin-bottom: 1rem; }
+.ob-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.ob-subtitle {
+  font-size: 0.8125rem;
+  color: var(--g-text-2);
+  margin-bottom: 1rem;
+}
 
 .ob-overview-desc {
   font-size: 0.875rem;
@@ -1083,8 +1561,12 @@ onUnmounted(() => {
   margin-bottom: 1.5rem;
 }
 
-.ob-overview-desc p { margin-bottom: 0.5rem; }
-.ob-overview-desc strong { color: var(--g-text-1); }
+.ob-overview-desc p {
+  margin-bottom: 0.5rem;
+}
+.ob-overview-desc strong {
+  color: var(--g-text-1);
+}
 
 /* Meta bar */
 .ob-meta-bar {
@@ -1104,11 +1586,26 @@ onUnmounted(() => {
   font-family: var(--g-font-mono);
 }
 
-.ob-meta-date { font-size: 0.6875rem; color: var(--g-text-3); }
-.ob-meta-link { font-size: 0.6875rem; color: var(--g-brand); text-decoration: none; }
-.ob-meta-link:hover { text-decoration: underline; }
+.ob-meta-date {
+  font-size: 0.6875rem;
+  color: var(--g-text-3);
+}
+.ob-meta-link {
+  font-size: 0.6875rem;
+  color: var(--g-brand);
+  text-decoration: none;
+}
+.ob-meta-link:hover {
+  text-decoration: underline;
+}
 
-.ob-meta-label { font-size: 0.6875rem; color: var(--g-text-3); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.ob-meta-label {
+  font-size: 0.6875rem;
+  color: var(--g-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
 
 .ob-imports {
   display: flex;
@@ -1139,16 +1636,36 @@ onUnmounted(() => {
 .ob-stat-card:hover {
   border-color: var(--g-brand);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-.ob-stat-num { display: block; font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
-.ob-stat-label { display: block; font-size: 0.6875rem; color: var(--g-text-3); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.25rem; }
+.ob-stat-num {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ob-stat-label {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--g-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 0.25rem;
+}
 
-.ob-color-class { color: var(--g-class); }
-.ob-color-prop { color: var(--g-property); }
-.ob-color-shape { color: var(--g-shape); }
-.ob-color-tax { color: var(--g-taxonomy); }
+.ob-color-class {
+  color: var(--g-class);
+}
+.ob-color-prop {
+  color: var(--g-property);
+}
+.ob-color-shape {
+  color: var(--g-shape);
+}
+.ob-color-tax {
+  color: var(--g-taxonomy);
+}
 
 /* Type badges */
 .ob-detail-type {
@@ -1162,15 +1679,35 @@ onUnmounted(() => {
   margin-bottom: 0.5rem;
 }
 
-.ob-color-class-badge { background: rgba(41, 65, 91, 0.1); color: var(--g-class); }
-.ob-color-prop-badge { background: rgba(52, 121, 138, 0.1); color: var(--g-property); }
-.ob-color-shape-badge { background: rgba(161, 98, 7, 0.1); color: var(--g-shape); }
-.ob-color-tax-badge { background: rgba(124, 58, 237, 0.1); color: var(--g-taxonomy); }
+.ob-color-class-badge {
+  background: rgba(41, 65, 91, 0.1);
+  color: var(--g-class);
+}
+.ob-color-prop-badge {
+  background: rgba(52, 121, 138, 0.1);
+  color: var(--g-property);
+}
+.ob-color-shape-badge {
+  background: rgba(161, 98, 7, 0.1);
+  color: var(--g-shape);
+}
+.ob-color-tax-badge {
+  background: rgba(124, 58, 237, 0.1);
+  color: var(--g-taxonomy);
+}
 
-.dark .ob-color-class-badge { background: rgba(91, 147, 196, 0.15); }
-.dark .ob-color-prop-badge { background: rgba(77, 212, 198, 0.15); }
-.dark .ob-color-shape-badge { background: rgba(251, 191, 36, 0.15); }
-.dark .ob-color-tax-badge { background: rgba(167, 139, 250, 0.15); }
+.dark .ob-color-class-badge {
+  background: rgba(91, 147, 196, 0.15);
+}
+.dark .ob-color-prop-badge {
+  background: rgba(77, 212, 198, 0.15);
+}
+.dark .ob-color-shape-badge {
+  background: rgba(251, 191, 36, 0.15);
+}
+.dark .ob-color-tax-badge {
+  background: rgba(167, 139, 250, 0.15);
+}
 
 /* Detail header */
 .ob-detail-head {
@@ -1220,21 +1757,54 @@ onUnmounted(() => {
   transition: background 0.15s;
 }
 
-.ob-link-class { color: var(--g-class); background: rgba(41, 65, 91, 0.08); }
-.ob-link-class:hover { background: rgba(41, 65, 91, 0.16); }
-.ob-link-prop { color: var(--g-property); background: rgba(52, 121, 138, 0.08); }
-.ob-link-prop:hover { background: rgba(52, 121, 138, 0.16); }
-.ob-link-tax { color: var(--g-taxonomy); background: rgba(124, 58, 237, 0.08); }
-.ob-link-tax:hover { background: rgba(124, 58, 237, 0.16); }
+.ob-link-class {
+  color: var(--g-class);
+  background: rgba(41, 65, 91, 0.08);
+}
+.ob-link-class:hover {
+  background: rgba(41, 65, 91, 0.16);
+}
+.ob-link-prop {
+  color: var(--g-property);
+  background: rgba(52, 121, 138, 0.08);
+}
+.ob-link-prop:hover {
+  background: rgba(52, 121, 138, 0.16);
+}
+.ob-link-tax {
+  color: var(--g-taxonomy);
+  background: rgba(124, 58, 237, 0.08);
+}
+.ob-link-tax:hover {
+  background: rgba(124, 58, 237, 0.16);
+}
 
-.dark .ob-link-class { color: var(--g-class); background: rgba(91, 147, 196, 0.12); }
-.dark .ob-link-class:hover { background: rgba(91, 147, 196, 0.2); }
-.dark .ob-link-prop { color: var(--g-property); background: rgba(77, 212, 198, 0.12); }
-.dark .ob-link-prop:hover { background: rgba(77, 212, 198, 0.2); }
-.dark .ob-link-tax { color: var(--g-taxonomy); background: rgba(167, 139, 250, 0.12); }
-.dark .ob-link-tax:hover { background: rgba(167, 139, 250, 0.2); }
+.dark .ob-link-class {
+  color: var(--g-class);
+  background: rgba(91, 147, 196, 0.12);
+}
+.dark .ob-link-class:hover {
+  background: rgba(91, 147, 196, 0.2);
+}
+.dark .ob-link-prop {
+  color: var(--g-property);
+  background: rgba(77, 212, 198, 0.12);
+}
+.dark .ob-link-prop:hover {
+  background: rgba(77, 212, 198, 0.2);
+}
+.dark .ob-link-tax {
+  color: var(--g-taxonomy);
+  background: rgba(167, 139, 250, 0.12);
+}
+.dark .ob-link-tax:hover {
+  background: rgba(167, 139, 250, 0.2);
+}
 
-.ob-arrow { color: var(--g-text-3); font-size: 0.75rem; }
+.ob-arrow {
+  color: var(--g-text-3);
+  font-size: 0.75rem;
+}
 
 /* Code */
 .ob-code {
@@ -1245,15 +1815,24 @@ onUnmounted(() => {
   font-family: var(--g-font-mono);
 }
 
-.ob-code-shape { color: var(--g-shape); background: rgba(161, 98, 7, 0.08); }
-.dark .ob-code-shape { color: var(--g-shape); background: rgba(251, 191, 36, 0.1); }
+.ob-code-shape {
+  color: var(--g-shape);
+  background: rgba(161, 98, 7, 0.08);
+}
+.dark .ob-code-shape {
+  color: var(--g-shape);
+  background: rgba(251, 191, 36, 0.1);
+}
 
 .ob-code-field {
   color: var(--g-teal);
   background: rgba(63, 182, 176, 0.08);
   font-weight: 600;
 }
-.dark .ob-code-field { color: var(--g-sea); background: rgba(63, 182, 176, 0.12); }
+.dark .ob-code-field {
+  color: var(--g-sea);
+  background: rgba(63, 182, 176, 0.12);
+}
 
 .ob-sub-heading {
   font-size: 0.75rem;
@@ -1271,12 +1850,23 @@ onUnmounted(() => {
   font-family: var(--g-font-mono);
 }
 
-.ob-muted { color: var(--g-text-3); }
-.ob-text-sm { font-size: 0.75rem; color: var(--g-text-2); }
-.ob-inverse { font-size: 0.625rem; color: var(--g-text-3); margin-top: 0.125rem; }
+.ob-muted {
+  color: var(--g-text-3);
+}
+.ob-text-sm {
+  font-size: 0.75rem;
+  color: var(--g-text-2);
+}
+.ob-inverse {
+  font-size: 0.625rem;
+  color: var(--g-text-3);
+  margin-top: 0.125rem;
+}
 
 /* Section & Heading */
-.ob-section { margin-bottom: 1.5rem; }
+.ob-section {
+  margin-bottom: 1.5rem;
+}
 
 .ob-heading {
   font-size: 0.9375rem;
@@ -1305,9 +1895,16 @@ onUnmounted(() => {
   font-weight: 500;
 }
 
-.ob-bc-link:hover { text-decoration: underline; }
-.ob-bc-sep { color: var(--g-text-3); }
-.ob-bc-current { color: var(--g-text-1); font-weight: 500; }
+.ob-bc-link:hover {
+  text-decoration: underline;
+}
+.ob-bc-sep {
+  color: var(--g-text-3);
+}
+.ob-bc-current {
+  color: var(--g-text-1);
+  font-weight: 500;
+}
 
 /* Chip grid (annotation properties) */
 .ob-chip-grid {
@@ -1326,7 +1923,10 @@ onUnmounted(() => {
   font-size: 0.75rem;
 }
 
-.ob-chip code { font-family: var(--g-font-mono); font-size: 0.6875rem; }
+.ob-chip code {
+  font-family: var(--g-font-mono);
+  font-size: 0.6875rem;
+}
 
 /* Tables */
 .ob-constraint-table,
@@ -1356,7 +1956,9 @@ onUnmounted(() => {
 }
 
 .ob-constraint-table tr:last-child td,
-.ob-prop-table tr:last-child td { border-bottom: none; }
+.ob-prop-table tr:last-child td {
+  border-bottom: none;
+}
 
 .ob-cardinality {
   font-family: var(--g-font-mono);
@@ -1370,7 +1972,9 @@ onUnmounted(() => {
   border-bottom: 1px solid var(--g-divider);
 }
 
-.ob-concept-item:last-child { border-bottom: none; }
+.ob-concept-item:last-child {
+  border-bottom: none;
+}
 
 .ob-concept-head {
   display: flex;
@@ -1378,7 +1982,9 @@ onUnmounted(() => {
   gap: 0.5rem;
 }
 
-.ob-concept-label { font-weight: 500; }
+.ob-concept-label {
+  font-weight: 500;
+}
 
 .ob-concept-def {
   font-size: 0.8125rem;
@@ -1418,7 +2024,9 @@ onUnmounted(() => {
   transition: background 0.15s;
 }
 
-.ob-hier-node:hover { background: var(--g-bg-soft); }
+.ob-hier-node:hover {
+  background: var(--g-bg-soft);
+}
 
 .ob-hier-root {
   font-weight: 600;
@@ -1441,7 +2049,9 @@ onUnmounted(() => {
   text-decoration: none;
 }
 
-.ob-hier-link:hover { text-decoration: underline; }
+.ob-hier-link:hover {
+  text-decoration: underline;
+}
 
 .ob-hier-count {
   font-size: 0.625rem;
@@ -1460,7 +2070,9 @@ onUnmounted(() => {
   margin-bottom: 0.75rem;
 }
 
-.ob-tax-header .ob-heading { margin-bottom: 0; }
+.ob-tax-header .ob-heading {
+  margin-bottom: 0;
+}
 
 .ob-alpha-nav {
   display: flex;
@@ -1506,7 +2118,9 @@ onUnmounted(() => {
   border-bottom: 1px solid var(--g-divider);
 }
 
-.ob-concept-list .ob-concept-item:last-child { border-bottom: none; }
+.ob-concept-list .ob-concept-item:last-child {
+  border-bottom: none;
+}
 
 /* ================================================================
    DARK MODE
@@ -1558,8 +2172,12 @@ onUnmounted(() => {
    ================================================================ */
 
 @media (max-width: 768px) {
-  .ob-sidebar-toggle { display: flex; }
-  .ob-overlay { display: block; }
+  .ob-sidebar-toggle {
+    display: flex;
+  }
+  .ob-overlay {
+    display: block;
+  }
   .ob-sidebar {
     display: none;
     position: fixed;
@@ -1569,14 +2187,26 @@ onUnmounted(() => {
     width: 280px;
     z-index: 50;
     background: var(--g-bg);
-    box-shadow: 4px 0 16px rgba(0,0,0,0.1);
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.1);
     max-height: 100vh;
   }
-  .ob-sidebar-open { display: block; }
-  .ob-stat-cards { grid-template-columns: repeat(2, 1fr); }
-  .ob-stat-pills { display: none; }
-  .ob-main { padding: 1rem; }
-  .ob { padding: 0 1rem; }
-  .ob-topbar { padding: 0.5rem 0; }
+  .ob-sidebar-open {
+    display: block;
+  }
+  .ob-stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ob-stat-pills {
+    display: none;
+  }
+  .ob-main {
+    padding: 1rem;
+  }
+  .ob {
+    padding: 0 1rem;
+  }
+  .ob-topbar {
+    padding: 0.5rem 0;
+  }
 }
 </style>

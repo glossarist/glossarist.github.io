@@ -72,7 +72,11 @@ const st = stats
 }
 
 @media (max-width: 640px) {
-  .hp-stats-inner { gap: 0.75rem; }
-  .hp-stat-num { font-size: 1.5rem; }
+  .hp-stats-inner {
+    gap: 0.75rem;
+  }
+  .hp-stat-num {
+    font-size: 1.5rem;
+  }
 }
 </style>

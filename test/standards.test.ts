@@ -21,7 +21,7 @@ describe('standards', () => {
   })
 
   it('includes the canonical ISO standards Glossarist aligns with', () => {
-    const codes = standards.map(s => s.code)
+    const codes = standards.map((s) => s.code)
     expect(codes).toContain('ISO 10241-1')
     expect(codes).toContain('ISO 704')
     expect(codes).toContain('ISO 30042')
@@ -30,24 +30,24 @@ describe('standards', () => {
   })
 
   it('includes the W3C semantic-web standards', () => {
-    const codes = standards.map(s => s.code)
+    const codes = standards.map((s) => s.code)
     expect(codes).toContain('OWL 2')
     expect(codes).toContain('SHACL')
     expect(codes).toContain('SKOS/XL')
   })
 
   it('every id is unique', () => {
-    const ids = standards.map(s => s.id)
+    const ids = standards.map((s) => s.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
   it('every code is unique', () => {
-    const codes = standards.map(s => s.code)
+    const codes = standards.map((s) => s.code)
     expect(new Set(codes).size).toBe(codes.length)
   })
 
   it('every URL is unique', () => {
-    const urls = standards.map(s => s.url)
+    const urls = standards.map((s) => s.url)
     expect(new Set(urls).size).toBe(urls.length)
   })
 

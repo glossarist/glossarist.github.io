@@ -5,6 +5,7 @@
 VitePress is optimized for documentation, but Glossarist.org has grown into a hybrid site: docs + blog + interactive viewers (OntologyBrowser, SchemaReference, RelationshipTypes) + a custom HomePage. The custom Vue work needed to express these in VitePress is fighting the framework — `frontmatter.fullscreen` hacks, layout overrides, manual `createContentLoader` usage.
 
 Astro gives us:
+
 - Native support for Vue islands (no theme override gymnastics).
 - Content Collections with typed frontmatter schema validation (replaces hand-rolled `posts.data.ts`).
 - File-based routing with dynamic params — easier to model the existing URL space.
@@ -16,6 +17,7 @@ Astro gives us:
 The migration must reproduce **every URL, every interactive surface, every visual state** of the VitePress site. The acceptance bar is: a visitor cannot tell which framework is rendering the page.
 
 Concretely, parity items:
+
 - All 68 docs pages + 7 blog posts + 4 software pages + ~10 top-level pages render at the same URL paths.
 - Dark mode works identically (CSS custom properties, `.dark` class, OS preference detection).
 - The 10 Vue components render with the same DOM, props, and event behavior:
@@ -66,15 +68,15 @@ This gives us type-checked frontmatter (which `posts.data.ts` did not) and a uni
 
 ### URL parity table
 
-| Route | VitePress | Astro |
-|---|---|---|
-| Home | `index.md` | `src/pages/index.astro` |
-| About | `about.md` | `src/pages/about.astro` |
-| Blog index | `blog/index.md` | `src/pages/blog/index.astro` |
-| Blog post | `blog/<slug>.md` | `src/pages/blog/[slug].astro` |
-| Docs page | `docs/<path>.md` | `src/pages/docs/[...path].astro` |
+| Route         | VitePress                 | Astro                                  |
+| ------------- | ------------------------- | -------------------------------------- |
+| Home          | `index.md`                | `src/pages/index.astro`                |
+| About         | `about.md`                | `src/pages/about.astro`                |
+| Blog index    | `blog/index.md`           | `src/pages/blog/index.astro`           |
+| Blog post     | `blog/<slug>.md`          | `src/pages/blog/[slug].astro`          |
+| Docs page     | `docs/<path>.md`          | `src/pages/docs/[...path].astro`       |
 | Software page | `docs/software/<slug>.md` | `src/pages/docs/software/[slug].astro` |
-| Reference | `reference/<slug>.md` | `src/pages/reference/[slug].astro` |
+| Reference     | `reference/<slug>.md`     | `src/pages/reference/[slug].astro`     |
 
 Trailing-slash behavior: VitePress serves `/docs/model/concepts` (no trailing slash, no `.html`). Astro defaults to directory-style with trailing slash. Match VitePress by setting `trailingSlash: 'never'` and `build.format: 'file'` in `astro.config.mjs` OR use redirects. **Decide in TODO 05.**
 
@@ -96,17 +98,17 @@ The four build scripts (`generate-ontology-data.mjs`, `generate-ontology-schema.
 
 ## Phases (the other TODO files)
 
-| # | File | Phase |
-|---|---|---|
-| 01 | `01-project-scaffolding.md` | Astro project init in `astro/` subdir |
-| 02 | `02-theme-and-layouts.md` | custom.css port + Layout.astro, BlogLayout.astro, DocLayout.astro |
-| 03 | `03-data-and-content-collections.md` | Move docs/, blog/ into content collections; port projects.ts, standards.ts, types.ts |
-| 04 | `04-components-port.md` | Vue components as islands; hydration strategy per component |
-| 05 | `05-pages-and-routing.md` | All pages at same URLs; dynamic `[...path].astro` for docs |
-| 06 | `06-search-and-navigation.md` | Pagefind, sidebar per-section, top nav |
-| 07 | `07-build-scripts-integration.md` | Wire `scripts/*.mjs` into Astro build; preserve outputs |
-| 08 | `08-deployment-cutover.md` | Swap root package.json scripts, update CI, retire VitePress |
-| 09 | `09-regression-tests.md` | Extend Vitest for Astro, visual diff, link check |
+| #   | File                                 | Phase                                                                                |
+| --- | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| 01  | `01-project-scaffolding.md`          | Astro project init in `astro/` subdir                                                |
+| 02  | `02-theme-and-layouts.md`            | custom.css port + Layout.astro, BlogLayout.astro, DocLayout.astro                    |
+| 03  | `03-data-and-content-collections.md` | Move docs/, blog/ into content collections; port projects.ts, standards.ts, types.ts |
+| 04  | `04-components-port.md`              | Vue components as islands; hydration strategy per component                          |
+| 05  | `05-pages-and-routing.md`            | All pages at same URLs; dynamic `[...path].astro` for docs                           |
+| 06  | `06-search-and-navigation.md`        | Pagefind, sidebar per-section, top nav                                               |
+| 07  | `07-build-scripts-integration.md`    | Wire `scripts/*.mjs` into Astro build; preserve outputs                              |
+| 08  | `08-deployment-cutover.md`           | Swap root package.json scripts, update CI, retire VitePress                          |
+| 09  | `09-regression-tests.md`             | Extend Vitest for Astro, visual diff, link check                                     |
 
 ## Working location
 
@@ -122,6 +124,7 @@ Astro project lives in `astro/` subdirectory of this repo. Both VitePress (root)
 ## Acceptance gate
 
 The migration is complete when ALL of these pass:
+
 1. `npm run test` — all Vitest tests pass against the Astro version.
 2. `npm run build` — Astro build succeeds with no warnings.
 3. Visual diff between VitePress build (`.vitepress/dist/`) and Astro build (`astro/dist/`) shows no regressions on key pages (home, blog index, a blog post, a docs page, an interactive viewer page).

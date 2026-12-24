@@ -1,6 +1,6 @@
 ---
-title: "A stability promise for the Glossarist API — and credentials that can be revoked"
-description: "Glossarist Server publishes GET /changelog and an API stability policy, resolves issuer status lists at verify time, validates its Turtle responses against SHACL in the golden suite, and ships clause-aware natural ordering, validated API descriptions, observability traces, and a signed webhook receiver."
+title: 'A stability promise for the Glossarist API — and credentials that can be revoked'
+description: 'Glossarist Server publishes GET /changelog and an API stability policy, resolves issuer status lists at verify time, validates its Turtle responses against SHACL in the golden suite, and ships clause-aware natural ordering, validated API descriptions, observability traces, and a signed webhook receiver.'
 authors:
   - Ribose
 date: 2026-12-19
@@ -42,7 +42,7 @@ are supported:
   bitstring (multibase base64url), read LSB-first. `0` is valid; `1` is the
   declared `statusPurpose` — `revocation` → revoked, `suspension` → suspended.
 - **A plain JSON status document** — `{"statuses": {"<credential id>":
-  "valid" | "suspended" | "revoked"}}` served at the `statusList` URL.
+"valid" | "suspended" | "revoked"}}` served at the `statusList` URL.
 
 Fetched documents are cached for 60 seconds at the edge — a courtesy, never a
 correctness requirement. An unreachable, malformed, or out-of-range list

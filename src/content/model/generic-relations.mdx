@@ -1,6 +1,6 @@
 ---
 title: Generic Relations
-description: "GenericHyperedge — the generalization (genus/species) specialization of Hyperedge per ISO 704:2022 §5.5.4.1 / §5.5.4.2.1. Multidimensionality (§5.6.3), per-species delimiting characteristics, and the inheritance principle."
+description: 'GenericHyperedge — the generalization (genus/species) specialization of Hyperedge per ISO 704:2022 §5.5.4.1 / §5.5.4.2.1. Multidimensionality (§5.6.3), per-species delimiting characteristics, and the inheritance principle.'
 ---
 
 # Generic Relations
@@ -13,34 +13,44 @@ This page covers what's **unique** to generic rakes. The shared model — MECE m
 
 Most generic relations in real datasets are pairwise: binary `broader_generic` / `narrower_generic` edges suffice for "X is-a Y" assertions.
 
-`GenericHyperedge` is for the case where the source diagram shows a **rake**: one genus at the top, multiple species dropping from a shared backline, where the membership, completeness, or per-member presence/count is *jointly* significant.
+`GenericHyperedge` is for the case where the source diagram shows a **rake**: one genus at the top, multiple species dropping from a shared backline, where the membership, completeness, or per-member presence/count is _jointly_ significant.
 
 The trigger condition: when a real dataset has generic rakes with multiple criterion-of-subdivision groups, binary edges can't express the grouping coherently.
 
-## The canonical ISO 704:2022 example — *computer mouse*
+## The canonical ISO 704:2022 example — _computer mouse_
 
-ISO 704:2022 §5.5.4.2.1 works through *computer mouse* in detail. The genus is decomposed under **two distinct criteria of subdivision** — a phenomenon ISO 704 calls **multidimensionality** (§5.6.3):
+ISO 704:2022 §5.5.4.2.1 works through _computer mouse_ in detail. The genus is decomposed under **two distinct criteria of subdivision** — a phenomenon ISO 704 calls **multidimensionality** (§5.6.3):
 
-- **By movement detection** → *mechanical mouse*, *optomechanical mouse*, *optical mouse*
-- **By computer connection** → *wired mouse*, *wireless mouse*
+- **By movement detection** → _mechanical mouse_, _optomechanical mouse_, _optical mouse_
+- **By computer connection** → _wired mouse_, _wireless mouse_
 
 Each rake is its own `GenericHyperedge` (its own file under `relations/<genus-id>/`):
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-computer-mouse.svg" alt="Generic hyperedge — computer mouse with two criteria of subdivision (ISO 704:2022 §5.5.4.2.1)" loading="lazy" />
-  <figcaption>Generic hyperedge — ISO 704:2022 §5.5.4.2.1 canonical computer-mouse example with two criterion rakes and per-species delimiting characteristics.</figcaption>
+  <img
+    src="/images/hyperedge-computer-mouse.svg"
+    alt="Generic hyperedge — computer mouse with two criteria of subdivision (ISO 704:2022 §5.5.4.2.1)"
+    loading="lazy"
+  />
+  <figcaption>
+    Generic hyperedge — ISO 704:2022 §5.5.4.2.1 canonical computer-mouse example with two criterion
+    rakes and per-species delimiting characteristics.
+  </figcaption>
 </figure>
-Species **within one rake** are coordinate concepts (share genus + share criterion). Species **across rakes** are NOT coordinate — *optical mouse* (criterion: movement detection) and *wireless mouse* (criterion: connection) share the genus but no criterion, so they don't belong to the same coordinate set.
+Species **within one rake** are coordinate concepts (share genus + share criterion). Species
+**across rakes** are NOT coordinate — *optical mouse* (criterion: movement detection) and *wireless
+mouse* (criterion: connection) share the genus but no criterion, so they don't belong to the same
+coordinate set.
 
 ### Per-species delimiting characteristic (ISO 704:2022 §5.5.4.2.1)
 
-ISO 704:2022 requires every species to carry at least one **delimiting characteristic** — the intension-difference that distinguishes it from coordinate concepts. For *computer mouse* under movement detection:
+ISO 704:2022 requires every species to carry at least one **delimiting characteristic** — the intension-difference that distinguishes it from coordinate concepts. For _computer mouse_ under movement detection:
 
-| Species | Delimiting characteristic |
-|---------|---------------------------|
-| mechanical mouse | detecting movement by means of rollers |
+| Species              | Delimiting characteristic                                |
+| -------------------- | -------------------------------------------------------- |
+| mechanical mouse     | detecting movement by means of rollers                   |
 | optomechanical mouse | detecting movement by means of rollers and light sensors |
-| optical mouse | detecting movement by means of light sensors |
+| optical mouse        | detecting movement by means of light sensors             |
 
 Unlike [partitive rakes](/model/partitive-relations#delimiting-parts-iso-7042022-55422), where `is_delimiting` is a boolean flag on `PartitiveMember` (some parts delimit, others don't), every `GenericMember` carries its delimiting characteristic **as data**: a required localized-string field holding the actual text. The canonical JSON Schema names this field `characteristic`; `glossarist-js`'s `GenericMember` class models it as the `delimitingCharacteristic` property. This is the intension-difference between the species and its coordinate siblings — without it, the rake is just a list of narrower concepts, not a coordinated decomposition.
 
@@ -50,25 +60,32 @@ Unlike [partitive rakes](/model/partitive-relations#delimiting-parts-iso-7042022
 
 > "If concept B is a specific concept of the generic concept A, then the intension of A is part of the intension of B."
 
-The species inherits the genus intension *plus* its delimiting characteristic. ISO 704 calls a vertical chain of generic relations a **concept ladder**; a group of coordinate concepts forms a **horizontal series**. The inheritance principle is a *validation test* for generic relations: if a putative species's intension does not include the genus intension, the relation is wrong.
+The species inherits the genus intension _plus_ its delimiting characteristic. ISO 704 calls a vertical chain of generic relations a **concept ladder**; a group of coordinate concepts forms a **horizontal series**. The inheritance principle is a _validation test_ for generic relations: if a putative species's intension does not include the genus intension, the relation is wrong.
 
 Glossarist does **not** materialize inherited characteristics on the species (that would duplicate the genus's definition onto every species). The inheritance principle is a reasoning pattern over correct definitions — see ["What we deliberately did not do"](/blog/2026-07-30-hyperedges-per-file-storage) in the v3.3 announcement.
 
 ## Multidimensionality in real data — OIML V 2-200:2010
 
-The *computer mouse* example has 2 criteria. Real terminology vocabularies go further: OIML V 2-200:2010 carries vocabularies where a single genus is decomposed under 6 distinct criteria.
+The _computer mouse_ example has 2 criteria. Real terminology vocabularies go further: OIML V 2-200:2010 carries vocabularies where a single genus is decomposed under 6 distinct criteria.
 
-| Genus | Criterion groups |
-|-------|------------------|
-| 5.1 *measurement standard* | 6 (by realization medium, by calibration role, by governance level, by metrological hierarchy, by reference/working, by travel) |
-| 1.9 *measurement unit* | 2 (by system membership, by unit multiple) |
-| *(precision condition of measurement)* [ExternalConcept] | 2 (by condition type, by precision level) |
+| Genus                                                    | Criterion groups                                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 5.1 _measurement standard_                               | 6 (by realization medium, by calibration role, by governance level, by metrological hierarchy, by reference/working, by travel) |
+| 1.9 _measurement unit_                                   | 2 (by system membership, by unit multiple)                                                                                      |
+| _(precision condition of measurement)_ [ExternalConcept] | 2 (by condition type, by precision level)                                                                                       |
 
 Each criterion group is a distinct `GenericHyperedge`. Without the hyperedge shape, these decompositions collapse into an undifferentiated list of binary `narrower_generic` edges with no way to say which species belong to which rake.
 
 <figure class="g-figure-light">
-  <img src="/images/hyperedge-generalization.svg" alt="Generalization hyperedge — measurement standard with two criterion groups" loading="lazy" />
-  <figcaption>Generalization hyperedge — OIML measurement standard with two criterion groups (multidimensionality).</figcaption>
+  <img
+    src="/images/hyperedge-generalization.svg"
+    alt="Generalization hyperedge — measurement standard with two criterion groups"
+    loading="lazy"
+  />
+  <figcaption>
+    Generalization hyperedge — OIML measurement standard with two criterion groups
+    (multidimensionality).
+  </figcaption>
 </figure>
 ## YAML authoring
 
@@ -92,8 +109,8 @@ criterion: { eng: by movement detection }
 sources:
   - type: authoritative
     origin:
-      ref: { source: ISO, id: "704:2022" }
-      locality: { type: figure, reference_from: "§5.5.4.2.1 Example 4" }
+      ref: { source: ISO, id: '704:2022' }
+      locality: { type: figure, reference_from: '§5.5.4.2.1 Example 4' }
 ```
 
 The companion rake lives next to it:
@@ -114,8 +131,8 @@ criterion: { eng: by computer connection }
 sources:
   - type: authoritative
     origin:
-      ref: { source: ISO, id: "704:2022" }
-      locality: { type: figure, reference_from: "§5.5.4.2.1 Example 4" }
+      ref: { source: ISO, id: '704:2022' }
+      locality: { type: figure, reference_from: '§5.5.4.2.1 Example 4' }
 ```
 
 The directory `relations/example-computer-mouse/` IS the index — every criterion group on `computer-mouse` enumerated as a sibling file.
@@ -129,13 +146,13 @@ type: generic_relation
 status: valid
 comprehensive:
   source: VIML
-  id: "5.1"
+  id: '5.1'
 members:
-  - ref: { source: VIML, id: "5.13" }
+  - ref: { source: VIML, id: '5.13' }
     characteristic: { eng: material sufficiently homogeneous and stable for a certified property }
-  - ref: { source: VIML, id: "3.2" }
+  - ref: { source: VIML, id: '3.2' }
     characteristic: { eng: assembly of measuring instruments and auxiliary apparatus }
-  - ref: { source: VIML, id: "3.6" }
+  - ref: { source: VIML, id: '3.6' }
     characteristic: { eng: device that reproduces a given quantity value during use }
 completeness: complete
 criterion:
@@ -144,36 +161,36 @@ criterion:
 sources:
   - type: authoritative
     origin:
-      ref: { source: OIML, id: "V 2-200:2010" }
-      locality: { type: figure, reference_from: "5.1/Fig.1" }
+      ref: { source: OIML, id: 'V 2-200:2010' }
+      locality: { type: figure, reference_from: '5.1/Fig.1' }
 ```
 
 The same genus carries 5 more hyperedges (one per remaining criterion group), each in its own file under `relations/viml-5-1/`.
 
 ## Field reference
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `$id` | string | `<comprehensive-id>/<criterion-slug>` — must match file path |
-| `type` | enum | `generic_relation` (wire discriminator) |
-| `comprehensive` | ConceptRef | The genus concept |
-| `members` | `GenericMember[2..*]` | The species concepts |
-| `completeness` | `complete` \| `partial` | Default: `complete` |
-| `criterion` | LocalizedString | ISO 12620 subdivision principle (disambiguates rakes on the same genus — multidimensionality) |
-| `sources` | ConceptSource[] | Bibliographic provenance |
-| `notes` | LocalizedString | Optional commentary |
-| `status` | ConceptStatus | Lifecycle (independent of genus) |
+| Field           | Type                    | Notes                                                                                         |
+| --------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| `$id`           | string                  | `<comprehensive-id>/<criterion-slug>` — must match file path                                  |
+| `type`          | enum                    | `generic_relation` (wire discriminator)                                                       |
+| `comprehensive` | ConceptRef              | The genus concept                                                                             |
+| `members`       | `GenericMember[2..*]`   | The species concepts                                                                          |
+| `completeness`  | `complete` \| `partial` | Default: `complete`                                                                           |
+| `criterion`     | LocalizedString         | ISO 12620 subdivision principle (disambiguates rakes on the same genus — multidimensionality) |
+| `sources`       | ConceptSource[]         | Bibliographic provenance                                                                      |
+| `notes`         | LocalizedString         | Optional commentary                                                                           |
+| `status`        | ConceptStatus           | Lifecycle (independent of genus)                                                              |
 
 ### GenericMember fields
 
 `GenericMember` extends [`HyperedgeMember`](/model/hyperedges#model) with one required field:
 
-| Field | Type | Notes |
-|-------|------|-------|
-| `ref` | ConceptRef | The species concept (inherited from `HyperedgeMember`) |
-| `presence` | `required` \| `optional` | ISO 704 line style; default `required` (inherited) |
-| `count` | `exactly_one` \| `at_least_one` \| `multiple` | ISO 704 line count; default `exactly_one` (inherited) |
-| `delimitingCharacteristic` | LocalizedString | **Required** — ISO 704 §5.5.4.2.1 intension-difference from coordinate concepts |
+| Field                      | Type                                          | Notes                                                                           |
+| -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `ref`                      | ConceptRef                                    | The species concept (inherited from `HyperedgeMember`)                          |
+| `presence`                 | `required` \| `optional`                      | ISO 704 line style; default `required` (inherited)                              |
+| `count`                    | `exactly_one` \| `at_least_one` \| `multiple` | ISO 704 line count; default `exactly_one` (inherited)                           |
+| `delimitingCharacteristic` | LocalizedString                               | **Required** — ISO 704 §5.5.4.2.1 intension-difference from coordinate concepts |
 
 The shared MECE dimensions (`presence`, `count`) are documented under [Hyperedges — MECE member multiplicity](/model/hyperedges#mece-member-multiplicity).
 
@@ -209,14 +226,14 @@ Shared validation rules are listed under [Hyperedges — Validators](/model/hype
 
 ## Relation to PartitiveHyperedge
 
-| | PartitiveHyperedge | GenericHyperedge |
-|---|---|---|
-| `comprehensive` means | the whole | the genus |
-| `members` are | parts | species |
-| ISO 704 section | §5.5.4.3 / §5.5.4.2.2 | §5.5.4.1 / §5.5.4.2.1 |
+|                             | PartitiveHyperedge                                            | GenericHyperedge                                                                        |
+| --------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `comprehensive` means       | the whole                                                     | the genus                                                                               |
+| `members` are               | parts                                                         | species                                                                                 |
+| ISO 704 section             | §5.5.4.3 / §5.5.4.2.2                                         | §5.5.4.1 / §5.5.4.2.1                                                                   |
 | Member delimiting semantics | `is_delimiting: boolean` (optional flag — some parts delimit) | `delimitingCharacteristic: LocalizedString` (required text — every species carries one) |
-| Wire shape | identical | identical |
-| Validators | shared (`NaryCoherence`) | shared |
+| Wire shape                  | identical                                                     | identical                                                                               |
+| Validators                  | shared (`NaryCoherence`)                                      | shared                                                                                  |
 
 The split between `is_delimiting` (on `PartitiveMember`) and `delimitingCharacteristic` (on `GenericMember`) is deliberate — the two leaves model genuinely different ISO 704 semantics, not a flag-vs-text rendering of the same concept. The abstract `HyperedgeMember` carries only the shared MECE pair; each leaf adds its own delimiting dimension.
 

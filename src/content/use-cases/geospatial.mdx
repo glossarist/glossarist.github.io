@@ -1,9 +1,9 @@
 ---
 title: Geospatial — ISO 19135 register and the ABFG concept register
-description: "How the geospatial community uses Glossarist to maintain the ISO 19135 register of geographic terms and cross-vocabulary concept equivalences across OGC, ISO/TC 211, and FAO."
+description: 'How the geospatial community uses Glossarist to maintain the ISO 19135 register of geographic terms and cross-vocabulary concept equivalences across OGC, ISO/TC 211, and FAO.'
 domain: Geospatial
 organization: ISO/TC 211 / OGC / FAO
-startDate: "2026-06-10"
+startDate: '2026-06-10'
 order: 2
 ---
 
@@ -17,8 +17,8 @@ Glossarist powers the multi-register concept graph that ties them together.
 
 Geospatial terminology work has unique pain points:
 
-- **Many overlapping vocabularies** — A concept like *feature* exists in ISO 19107 (spatial schema), OGC Simple Features, and INSPIRE; the designations and definitions overlap but aren't identical.
-- **Cross-vocabulary equivalences** — Adopters need to know "OGC's *feature* is `equivalent` to ISO 19107's *feature* and `close_match` to INSPIRE's *spatial object*".
+- **Many overlapping vocabularies** — A concept like _feature_ exists in ISO 19107 (spatial schema), OGC Simple Features, and INSPIRE; the designations and definitions overlap but aren't identical.
+- **Cross-vocabulary equivalences** — Adopters need to know "OGC's _feature_ is `equivalent` to ISO 19107's _feature_ and `close_match` to INSPIRE's _spatial object_".
 - **Register lifecycle** — ISO 19135 defines a register lifecycle (proposed → accepted → withdrawn) with governance semantics. Each concept's lifecycle must be auditable.
 - **Multilingual coverage** — UN languages (Arabic, Chinese, English, French, Russian, Spanish) plus regional languages.
 
@@ -32,14 +32,15 @@ Glossarist's relationship taxonomy implements SKOS mapping properties directly:
 # datasets/iso-19107/concepts/feature.yaml
 related:
   - type: equivalent
-    ref: { source: urn:ogc:def:spec, id: "feature" }
+    ref: { source: urn:ogc:def:spec, id: 'feature' }
   - type: close_match
-    ref: { source: urn:eu:inspire, id: "spatial-object" }
+    ref: { source: urn:eu:inspire, id: 'spatial-object' }
   - type: broad_match
-    ref: { source: urn:iso:19109, id: "gf-featuretype" }
+    ref: { source: urn:iso:19109, id: 'gf-featuretype' }
 ```
 
 These map to SKOS:
+
 - `equivalent` → `skos:exactMatch`
 - `close_match` → `skos:closeMatch`
 - `broad_match` → `skos:broadMatch`
@@ -53,15 +54,15 @@ See [Relationships — SKOS Alignment](/model/relationships#skos-alignment) for 
 `ManagedConcept.status` carries the ISO 19135 lifecycle states:
 
 ```yaml
-termid: "iso-19107:feature"
-status: valid              # was 'accepted' in ISO 19135
+termid: 'iso-19107:feature'
+status: valid # was 'accepted' in ISO 19135
 dates:
   - type: accepted
-    date: "2003-12-01"
-    event_description: "ISO 19107:2003 published"
+    date: '2003-12-01'
+    event_description: 'ISO 19107:2003 published'
   - type: review
-    date: "2019-12-01"
-    event_description: "ISO 19107:2019 revision reviewed"
+    date: '2019-12-01'
+    event_description: 'ISO 19107:2019 revision reviewed'
 ```
 
 The `dates` field captures governance events history — see [Concepts — ManagedConcept](/model/concepts#managedconcept).
@@ -71,7 +72,7 @@ The `dates` field captures governance events history — see [Concepts — Manag
 UN-language coverage is structural, not bolted on:
 
 ```yaml
-termid: "iso-19107:feature"
+termid: 'iso-19107:feature'
 status: valid
 
 localizations:
@@ -83,7 +84,7 @@ localizations:
         normative_status: preferred
     definition:
       - type: intensional
-        content: "Abstraction of real world phenomena."
+        content: 'Abstraction of real world phenomena.'
   ara:
     language: ara
     terms:
@@ -118,21 +119,21 @@ localizations:
 
 ### Generic hyperedges for concept-system types
 
-ISO 19107 organizes *feature* under a genus/species rake by spatial dimension:
+ISO 19107 organizes _feature_ under a genus/species rake by spatial dimension:
 
 ```yaml
 # relations/iso-19107-feature/by-spatial-dimension.yaml
 $id: iso-19107-feature/by-spatial-dimension
 type: generic_relation
-comprehensive: { source: ISO, id: "19107:feature" }
+comprehensive: { source: ISO, id: '19107:feature' }
 members:
-  - ref: { source: ISO, id: "19107:point-feature" }
+  - ref: { source: ISO, id: '19107:point-feature' }
     characteristic: { eng: has zero spatial extent }
-  - ref: { source: ISO, id: "19107:curve-feature" }
+  - ref: { source: ISO, id: '19107:curve-feature' }
     characteristic: { eng: has one spatial extent dimension }
-  - ref: { source: ISO, id: "19107:surface-feature" }
+  - ref: { source: ISO, id: '19107:surface-feature' }
     characteristic: { eng: has two spatial extent dimensions }
-  - ref: { source: ISO, id: "19107:solid-feature" }
+  - ref: { source: ISO, id: '19107:solid-feature' }
     characteristic: { eng: has three spatial extent dimensions }
 completeness: complete
 criterion: { eng: by spatial dimension }
@@ -142,13 +143,13 @@ This is a **monodimensional monohierarchical generic** concept system in the ISO
 
 ## Results
 
-| Metric | Before Glossarist | With Glossarist |
-|--------|-------------------|-----------------|
-| Cross-vocabulary equivalence lookup | Manual search across OGC/ISO/INSPIRE sites | One click in concept-browser; SPARQL queryable |
-| Register lifecycle auditability | Per-CVS-log archaeology | `dates[]` array on every concept; ISO 19135 states enforced |
-| UN language coverage | Maintained ad-hoc per project | All 6 UN languages structurally required by collection schema |
-| SKOS/RDF publication | Hand-crafted per release | Auto-generated from same YAML that produces the HTML register |
-| Time to add a new national-language term | Weeks (workflow coordination) | Minutes (one PR with a new localizations entry) |
+| Metric                                   | Before Glossarist                          | With Glossarist                                               |
+| ---------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| Cross-vocabulary equivalence lookup      | Manual search across OGC/ISO/INSPIRE sites | One click in concept-browser; SPARQL queryable                |
+| Register lifecycle auditability          | Per-CVS-log archaeology                    | `dates[]` array on every concept; ISO 19135 states enforced   |
+| UN language coverage                     | Maintained ad-hoc per project              | All 6 UN languages structurally required by collection schema |
+| SKOS/RDF publication                     | Hand-crafted per release                   | Auto-generated from same YAML that produces the HTML register |
+| Time to add a new national-language term | Weeks (workflow coordination)              | Minutes (one PR with a new localizations entry)               |
 
 ## Try it
 

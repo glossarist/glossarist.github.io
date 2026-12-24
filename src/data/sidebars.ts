@@ -37,9 +37,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
     },
     {
       text: 'Schemas',
-      items: [
-        { text: 'YAML Schemas', link: '/model/schemas/' },
-      ],
+      items: [{ text: 'YAML Schemas', link: '/model/schemas/' }],
     },
   ],
   '/reference/': [
@@ -95,7 +93,10 @@ export const sidebars: Record<string, SidebarGroup[]> = {
       text: 'Tutorials',
       items: [
         { text: 'Making a Change', link: '/docs/software/desktop/tutorials/create-change-request' },
-        { text: 'Reviewing a Change', link: '/docs/software/desktop/tutorials/review-change-request' },
+        {
+          text: 'Reviewing a Change',
+          link: '/docs/software/desktop/tutorials/review-change-request',
+        },
         { text: 'Linking Concepts', link: '/docs/software/desktop/tutorials/linking-concepts' },
       ],
     },
@@ -111,7 +112,10 @@ export const sidebars: Record<string, SidebarGroup[]> = {
       text: 'Topics',
       items: [
         { text: 'Synchronization', link: '/docs/software/desktop/topics/synchronization' },
-        { text: 'Concept Relationships', link: '/docs/software/desktop/topics/concept-relationships' },
+        {
+          text: 'Concept Relationships',
+          link: '/docs/software/desktop/topics/concept-relationships',
+        },
         { text: 'Application Settings', link: '/docs/software/desktop/topics/settings' },
       ],
     },
@@ -164,7 +168,7 @@ export const sidebars: Record<string, SidebarGroup[]> = {
 
 export function sidebarFor(pathname: string): SidebarGroup[] {
   const match = Object.keys(sidebars)
-    .filter(prefix => pathname.startsWith(prefix))
+    .filter((prefix) => pathname.startsWith(prefix))
     .sort((a, b) => b.length - a.length)[0]
   return match ? sidebars[match] : []
 }
@@ -196,9 +200,9 @@ function normalizePath(p: string): string {
  */
 export function pagerFor(pathname: string): Pager {
   const sidebar = sidebarFor(pathname)
-  const items = sidebar.flatMap(group => group.items)
+  const items = sidebar.flatMap((group) => group.items)
   const current = normalizePath(pathname)
-  const index = items.findIndex(item => normalizePath(item.link) === current)
+  const index = items.findIndex((item) => normalizePath(item.link) === current)
   if (index === -1) return { prev: null, next: null }
   return {
     prev: index > 0 ? items[index - 1] : null,

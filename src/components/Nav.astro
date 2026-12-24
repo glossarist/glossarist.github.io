@@ -505,7 +505,8 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault()
-      dialog?.open ? close() : open()
+      if (dialog?.open) close()
+      else open()
     }
     if (e.key === 'Escape' && dialog?.open) close()
     if (dialog?.open && resultsEl) {
@@ -536,6 +537,7 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
   let pagefind: PagefindInstance | null = null
   // Pagefind's entry module only exists after `astro build` (it writes dist/pagefind/).
   // Hide the dynamic import from Vite's static analyzer via `new Function`.
+  // eslint-disable-next-line no-new-func -- dynamic import hidden from Vite's static analyzer
   const runtimeImport = new Function('url', 'return import(url)') as (url: string) => Promise<{ default: PagefindInstance }>
   async function ensurePagefind(): Promise<PagefindInstance | null> {
     if (pagefind) return pagefind

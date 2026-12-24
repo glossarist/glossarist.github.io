@@ -19,10 +19,10 @@ imported), and the model is `rov:RegisteredOrganization`-aligned.
 
 ## Classes
 
-| Class | Description |
-|-------|-------------|
-| `gloss:RecognizedEntity` | A role holder or attested organization recognized by a register's own published procedure configuration. `rdfs:subClassOf gloss:Organization`. |
-| `gloss:Attestation` | A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim: the signed credential plus the envelope fields (proof suite, temporal validity, status list pointer, provenance, recording time). Verification is a read model. |
+| Class                    | Description                                                                                                                                                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gloss:RecognizedEntity` | A role holder or attested organization recognized by a register's own published procedure configuration. `rdfs:subClassOf gloss:Organization`.                                                                                                                             |
+| `gloss:Attestation`      | A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim: the signed credential plus the envelope fields (proof suite, temporal validity, status list pointer, provenance, recording time). Verification is a read model. |
 
 ```turtle
 gloss:RecognizedEntity a owl:Class ;
@@ -33,29 +33,29 @@ gloss:Attestation a owl:Class .
 
 ## RecognizedEntity properties
 
-| Property | Range | Description |
-|----------|-------|-------------|
-| `gloss:entityName` | `xsd:string` | Display name of the recognized entity. |
-| `gloss:entityType` | `xsd:string` | Entity kind: `organization`, `role-class`, `person`, `laboratory` or `body`. |
-| `gloss:entityIdentifier` | `xsd:string` | External identifier (e.g. ROR, ORCID, accreditation number) where declared. |
-| `gloss:entityCountry` | `xsd:string` | Country where declared (ISO 3166-1 alpha-2). |
-| `gloss:entityStatus` | `xsd:string` | Register-side lifecycle through the procedure: `proposed`, `recognized`, `suspended` or `withdrawn`. |
-| `gloss:entityValidFrom` | `xsd:dateTime` | Start of the entity's register-side validity window. |
-| `gloss:entityValidTo` | `xsd:dateTime` | End of the entity's register-side validity window. |
-| `gloss:recognizedRole` | `xsd:string` | A role the register's published procedure configuration names this entity for. |
-| `gloss:hasAttestation` | `gloss:Attestation` | A verifiable-credential attestation recorded for this entity. |
+| Property                 | Range               | Description                                                                                          |
+| ------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `gloss:entityName`       | `xsd:string`        | Display name of the recognized entity.                                                               |
+| `gloss:entityType`       | `xsd:string`        | Entity kind: `organization`, `role-class`, `person`, `laboratory` or `body`.                         |
+| `gloss:entityIdentifier` | `xsd:string`        | External identifier (e.g. ROR, ORCID, accreditation number) where declared.                          |
+| `gloss:entityCountry`    | `xsd:string`        | Country where declared (ISO 3166-1 alpha-2).                                                         |
+| `gloss:entityStatus`     | `xsd:string`        | Register-side lifecycle through the procedure: `proposed`, `recognized`, `suspended` or `withdrawn`. |
+| `gloss:entityValidFrom`  | `xsd:dateTime`      | Start of the entity's register-side validity window.                                                 |
+| `gloss:entityValidTo`    | `xsd:dateTime`      | End of the entity's register-side validity window.                                                   |
+| `gloss:recognizedRole`   | `xsd:string`        | A role the register's published procedure configuration names this entity for.                       |
+| `gloss:hasAttestation`   | `gloss:Attestation` | A verifiable-credential attestation recorded for this entity.                                        |
 
 ## Attestation properties
 
-| Property | Range | Description |
-|----------|-------|-------------|
-| `gloss:attestationCredential` | `xsd:string` | The signed credential document, stored verbatim (JSON). |
-| `gloss:proofSuite` | `xsd:string` | Cryptosuite id of the credential proof (e.g. `eddsa-jcs-2023-poc`, `mlds-poc`). |
-| `gloss:attestationValidFrom` | `xsd:dateTime` | Start of the attestation envelope's temporal validity. |
-| `gloss:attestationValidTo` | `xsd:dateTime` | End of the attestation envelope's temporal validity. |
-| `gloss:statusList` | `xsd:anyURI` | URL of the issuer's status list pointer for this attestation. |
-| `gloss:attestationSource` | `xsd:string` | Where the attestation was obtained — provenance, recorded with the attestation. |
-| `gloss:recordedAt` | `xsd:dateTime` | When the register recorded the attestation. |
+| Property                      | Range          | Description                                                                     |
+| ----------------------------- | -------------- | ------------------------------------------------------------------------------- |
+| `gloss:attestationCredential` | `xsd:string`   | The signed credential document, stored verbatim (JSON).                         |
+| `gloss:proofSuite`            | `xsd:string`   | Cryptosuite id of the credential proof (e.g. `eddsa-jcs-2023-poc`, `mlds-poc`). |
+| `gloss:attestationValidFrom`  | `xsd:dateTime` | Start of the attestation envelope's temporal validity.                          |
+| `gloss:attestationValidTo`    | `xsd:dateTime` | End of the attestation envelope's temporal validity.                            |
+| `gloss:statusList`            | `xsd:anyURI`   | URL of the issuer's status list pointer for this attestation.                   |
+| `gloss:attestationSource`     | `xsd:string`   | Where the attestation was obtained — provenance, recorded with the attestation. |
+| `gloss:recordedAt`            | `xsd:dateTime` | When the register recorded the attestation.                                     |
 
 ## Verification is a read model
 
@@ -69,7 +69,7 @@ checked against the issuer's live status list:
   GZIP-compressed bitstring (multibase base64url), read LSB-first, 0 = valid,
   1 = the `statusPurpose` (`revocation` → revoked, `suspension` → suspended).
 - **Plain JSON status document** — `{"statuses": {"<credential id>": "valid" |
-  "suspended" | "revoked"}}` served at the `statusList` URL.
+"suspended" | "revoked"}}` served at the `statusList` URL.
 
 Unreachable, malformed or out-of-range lists return `status-unavailable` — the
 honesty rule holds. Fetched documents are cached briefly (60 s) at the edge;

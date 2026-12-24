@@ -15,7 +15,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 describe('stats sync (concept-model SSOT drift guard)', () => {
   it('src/data/stats.json equals the build-derived public/data/stats.json', () => {
     const generatedPath = resolve(root, 'public/data/stats.json')
-    expect(existsSync(generatedPath), 'public/data/stats.json missing — run npm run build:data first').toBe(true)
+    expect(
+      existsSync(generatedPath),
+      'public/data/stats.json missing — run npm run build:data first',
+    ).toBe(true)
     const generated = JSON.parse(readFileSync(generatedPath, 'utf-8'))
     const shipped = JSON.parse(readFileSync(resolve(root, 'src/data/stats.json'), 'utf-8'))
     expect(shipped).toEqual(generated)

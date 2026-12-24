@@ -1,6 +1,6 @@
 ---
 title: Concept Browser Architecture
-description: "How concept-browser turns YAML datasets into a browsable terminology site — data pipeline, citation resolution, TypeScript layers, and deployment model."
+description: 'How concept-browser turns YAML datasets into a browsable terminology site — data pipeline, citation resolution, TypeScript layers, and deployment model.'
 ---
 
 # Concept Browser Architecture
@@ -30,14 +30,14 @@ site-config.yml   ─────┘    │  build manifest + edges  │
 
 ### What each script does
 
-| Script | Responsibility |
-|--------|---------------|
-| `generate-data.ts` | Orchestrator: YAML → JSON-LD + RDF + manifest |
-| `build-edges.ts` | Pre-compute cross-reference edges between concepts |
-| `bridge-to-astro.ts` | Bridge generated data to Astro content collections |
-| `process-about-pages.ts` | Compile markdown/AsciiDoc about pages |
-| `generate-ontology-data.ts` | Parse OWL ontology into browsable JSON |
-| `generate-ontology-schema.ts` | Extract SHACL shapes from ontology |
+| Script                        | Responsibility                                     |
+| ----------------------------- | -------------------------------------------------- |
+| `generate-data.ts`            | Orchestrator: YAML → JSON-LD + RDF + manifest      |
+| `build-edges.ts`              | Pre-compute cross-reference edges between concepts |
+| `bridge-to-astro.ts`          | Bridge generated data to Astro content collections |
+| `process-about-pages.ts`      | Compile markdown/AsciiDoc about pages              |
+| `generate-ontology-data.ts`   | Parse OWL ontology into browsable JSON             |
+| `generate-ontology-schema.ts` | Extract SHACL shapes from ontology                 |
 
 ## TypeScript layers
 
@@ -59,11 +59,11 @@ All code is TypeScript, with two graduated strictness levels:
 
 Three MECE layers describe the data shapes that cross system boundaries:
 
-| Layer | File | What it types |
-|-------|------|---------------|
-| YAML author format | `scripts/lib/yaml-types.ts` | What dataset authors write |
-| JSON-LD browser format | `src/adapters/jsonld-types.ts` | What the SPA reads |
-| Runtime model | `glossarist` npm package | Concept, LocalizedConcept, etc. |
+| Layer                  | File                           | What it types                   |
+| ---------------------- | ------------------------------ | ------------------------------- |
+| YAML author format     | `scripts/lib/yaml-types.ts`    | What dataset authors write      |
+| JSON-LD browser format | `src/adapters/jsonld-types.ts` | What the SPA reads              |
+| Runtime model          | `glossarist` npm package       | Concept, LocalizedConcept, etc. |
 
 Single barrel at `src/adapters/wire/index.ts` re-exports all three layers — one import path for consumers.
 
@@ -72,6 +72,7 @@ Single barrel at `src/adapters/wire/index.ts` re-exports all three layers — on
 `src/adapters/model-bridge.ts` converts JSON-LD wire objects → glossarist-js `Concept` instances. All downstream Vue components work exclusively with `Concept` instances — they never touch raw JSON-LD.
 
 This means:
+
 - Changing the wire format (e.g., renaming a `gl:*` key) is a one-place edit in the bridge
 - Adding a new glossarist-js field is a one-place edit in the bridge
 - Vue components are insulated from wire-format evolution

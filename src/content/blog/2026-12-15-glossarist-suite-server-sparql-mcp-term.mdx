@@ -1,6 +1,6 @@
 ---
-title: "The Glossarist suite ships: Server, SPARQL, MCP, and Term"
-description: "Glossarist Server 0.1 brings REST, /docs, SPARQL, MCP, cited answers, and verifiable credentials to Cloudflare Workers — alongside the Glossarist SPARQL 0.2 engine, Glossarist MCP 0.3 agent tools, and the <glossarist-term> embeddable web component."
+title: 'The Glossarist suite ships: Server, SPARQL, MCP, and Term'
+description: 'Glossarist Server 0.1 brings REST, /docs, SPARQL, MCP, cited answers, and verifiable credentials to Cloudflare Workers — alongside the Glossarist SPARQL 0.2 engine, Glossarist MCP 0.3 agent tools, and the <glossarist-term> embeddable web component.'
 authors:
   - Ribose
 date: 2026-12-15
@@ -93,17 +93,17 @@ VS Code) query authoritative terminology instead of guessing from training
 data. Local mode runs over `stdio` against any `dist/data` directory; the live
 mode rides Glossarist Server's `/mcp` (Streamable HTTP):
 
-| Tool | What it does |
-|------|--------------|
-| `list_registers` | Registers with concept counts and languages |
-| `search_concepts` | Keyword designation search across registers/languages |
-| `search_concepts_semantic` | Multilingual semantic search by meaning |
-| `get_concept` | Full concept entry — designations, definitions, sources, relations |
-| `get_lineage` | Cross-edition supersession chain |
-| `list_editions` | Edition series across registers |
-| `resolve_citation` | Citation URN → bibliographic record |
-| `resolve_entity` | Recognized organization/control-body entity and attestation |
-| `ask_register` | Natural-language answer strictly from retrieved entries, with citations |
+| Tool                       | What it does                                                            |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `list_registers`           | Registers with concept counts and languages                             |
+| `search_concepts`          | Keyword designation search across registers/languages                   |
+| `search_concepts_semantic` | Multilingual semantic search by meaning                                 |
+| `get_concept`              | Full concept entry — designations, definitions, sources, relations      |
+| `get_lineage`              | Cross-edition supersession chain                                        |
+| `list_editions`            | Edition series across registers                                         |
+| `resolve_citation`         | Citation URN → bibliographic record                                     |
+| `resolve_entity`           | Recognized organization/control-body entity and attestation             |
+| `ask_register`             | Natural-language answer strictly from retrieved entries, with citations |
 
 ```json
 {
@@ -129,11 +129,7 @@ light/dark support:
 ```html
 <script src="/assets/glossarist-term.iife.js"></script>
 
-<glossarist-term
-  base="https://vocab.oimlsmart.org"
-  register="vim-2012"
-  uuid="1.6"
-  lang="eng">
+<glossarist-term base="https://vocab.oimlsmart.org" register="vim-2012" uuid="1.6" lang="eng">
 </glossarist-term>
 ```
 

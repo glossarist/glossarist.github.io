@@ -1,6 +1,7 @@
 # 10 — Extract i18n types to dedicated module + add hreflang tags
 
 ## Status
+
 ◐ Partially complete
 
 ## Motivation

@@ -1,5 +1,5 @@
 ---
-title: "ISO 25964: Thesauri"
+title: 'ISO 25964: Thesauri'
 description: Thesaurus interoperability with SKOS — hierarchical and mapping relationships for cross-vocabulary concept alignment
 ---
 
@@ -44,33 +44,40 @@ ISO 25964 Part 2 aligns with [SKOS](https://www.w3.org/TR/skos-reference/) (the 
 The concept hierarchy in Glossarist implements the full ISO 25964 three-subtype model:
 
 <figure>
-  <img src="/images/model/Concepts.png" alt="UML class diagram of the Glossarist Concept model showing the relationship hierarchy" />
-  <figcaption><strong>Concept model hierarchy.</strong> ManagedConcept and LocalizedConcept types, their relationship collections, and how typed semantic links (broader/narrower with generic, partitive, and instantial subtypes) connect concepts into navigable systems.</figcaption>
+  <img
+    src="/images/model/Concepts.png"
+    alt="UML class diagram of the Glossarist Concept model showing the relationship hierarchy"
+  />
+  <figcaption>
+    <strong>Concept model hierarchy.</strong> ManagedConcept and LocalizedConcept types, their
+    relationship collections, and how typed semantic links (broader/narrower with generic,
+    partitive, and instantial subtypes) connect concepts into navigable systems.
+  </figcaption>
 </figure>
 
 Glossarist implements all three ISO 25964 hierarchical subtypes:
 
-| ISO 25964 | Glossarist type | Direction |
-|-----------|-----------------|-----------|
-| BT (broader term) | `broader` | concept → parent |
-| NT (narrower term) | `narrower` | concept → child |
-| BTG (broader generic) | `broader_generic` | genus direction |
-| NTG (narrower generic) | `narrower_generic` | species direction |
-| BTP (broader partitive) | `broader_partitive` | whole direction |
-| NTP (narrower partitive) | `narrower_partitive` | part direction |
-| BTI (broader instantial) | `broader_instantial` | class direction |
+| ISO 25964                 | Glossarist type       | Direction          |
+| ------------------------- | --------------------- | ------------------ |
+| BT (broader term)         | `broader`             | concept → parent   |
+| NT (narrower term)        | `narrower`            | concept → child    |
+| BTG (broader generic)     | `broader_generic`     | genus direction    |
+| NTG (narrower generic)    | `narrower_generic`    | species direction  |
+| BTP (broader partitive)   | `broader_partitive`   | whole direction    |
+| NTP (narrower partitive)  | `narrower_partitive`  | part direction     |
+| BTI (broader instantial)  | `broader_instantial`  | class direction    |
 | NTI (narrower instantial) | `narrower_instantial` | instance direction |
 
 ### Mapping relationships
 
 ISO 25964 / SKOS defines five mapping types for aligning concepts across different vocabularies:
 
-| SKOS property | Glossarist type | Meaning |
-|---------------|-----------------|---------|
-| `skos:exactMatch` | `equivalent` | Concepts are exactly equivalent |
-| `skos:closeMatch` | `close_match` | Concepts are approximately equivalent |
-| `skos:broadMatch` | `broad_match` | Target concept is broader |
-| `skos:narrowMatch` | `narrow_match` | Target concept is narrower |
+| SKOS property       | Glossarist type | Meaning                                      |
+| ------------------- | --------------- | -------------------------------------------- |
+| `skos:exactMatch`   | `equivalent`    | Concepts are exactly equivalent              |
+| `skos:closeMatch`   | `close_match`   | Concepts are approximately equivalent        |
+| `skos:broadMatch`   | `broad_match`   | Target concept is broader                    |
+| `skos:narrowMatch`  | `narrow_match`  | Target concept is narrower                   |
 | `skos:relatedMatch` | `related_match` | Target concept is related (not hierarchical) |
 
 These mappings enable interoperability between Glossarist-managed registries and external vocabularies (e.g., mapping an ISO/TC 211 concept to a corresponding INSPIRE concept).
@@ -79,19 +86,19 @@ These mappings enable interoperability between Glossarist-managed registries and
 
 Glossarist implements a 54-type SKOS relationship taxonomy spanning five standards. The ISO 25964 contribution is the hierarchical and associative system:
 
-| Category | Standard | Types |
-|----------|----------|-------|
-| Hierarchical — generic | ISO 25964 / SKOS | `broader`, `narrower`, `broader_generic`, `narrower_generic` |
-| Hierarchical — partitive | ISO 25964 / ISO 19135 | `broader_partitive`, `narrower_partitive`, `has_part`, `is_part_of` |
-| Hierarchical — instantial | ISO 25964 / ISO 19135 | `broader_instantial`, `narrower_instantial`, `instance_of`, `has_instance` |
-| Equivalence | ISO 10241-1 / SKOS | `equivalent` |
-| SKOS mapping | SKOS | `close_match`, `broad_match`, `narrow_match`, `related_match` |
-| Associative | ISO 10241-1 / ISO 25964 | `see`, `references`, `related_concept`, `related_concept_broader`, `related_concept_narrower` |
-| Spatiotemporal | ISO 25964 / TBX | `sequentially_related`, `spatially_related`, `temporally_related` |
-| Lifecycle | ISO 10241-1 / ISO 19135 | `deprecates`, `deprecated_by`, `supersedes`, `superseded_by`, `replaces`, `replaced_by`, `invalidates`, `invalidated_by`, `retires`, `retired_by` |
-| Lexical | ISO 12620 / TBX | `homograph`, `false_friend` |
-| Comparative | ISO 10241-1 | `compare`, `contrast` |
-| Designation-level | ISO 10241-1 | `abbreviated_form_for`, `short_form_for` |
+| Category                  | Standard                | Types                                                                                                                                             |
+| ------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hierarchical — generic    | ISO 25964 / SKOS        | `broader`, `narrower`, `broader_generic`, `narrower_generic`                                                                                      |
+| Hierarchical — partitive  | ISO 25964 / ISO 19135   | `broader_partitive`, `narrower_partitive`, `has_part`, `is_part_of`                                                                               |
+| Hierarchical — instantial | ISO 25964 / ISO 19135   | `broader_instantial`, `narrower_instantial`, `instance_of`, `has_instance`                                                                        |
+| Equivalence               | ISO 10241-1 / SKOS      | `equivalent`                                                                                                                                      |
+| SKOS mapping              | SKOS                    | `close_match`, `broad_match`, `narrow_match`, `related_match`                                                                                     |
+| Associative               | ISO 10241-1 / ISO 25964 | `see`, `references`, `related_concept`, `related_concept_broader`, `related_concept_narrower`                                                     |
+| Spatiotemporal            | ISO 25964 / TBX         | `sequentially_related`, `spatially_related`, `temporally_related`                                                                                 |
+| Lifecycle                 | ISO 10241-1 / ISO 19135 | `deprecates`, `deprecated_by`, `supersedes`, `superseded_by`, `replaces`, `replaced_by`, `invalidates`, `invalidated_by`, `retires`, `retired_by` |
+| Lexical                   | ISO 12620 / TBX         | `homograph`, `false_friend`                                                                                                                       |
+| Comparative               | ISO 10241-1             | `compare`, `contrast`                                                                                                                             |
+| Designation-level         | ISO 10241-1             | `abbreviated_form_for`, `short_form_for`                                                                                                          |
 
 ### Cross-dataset navigation
 

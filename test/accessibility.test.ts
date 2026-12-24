@@ -63,7 +63,9 @@ describe('Accessibility invariants (TODO 13)', () => {
       }
     }
     if (offenders.length > 0) {
-      console.warn(`[a11y] Images without alt (${offenders.length}):\n${offenders.slice(0, 10).join('\n')}`)
+      console.warn(
+        `[a11y] Images without alt (${offenders.length}):\n${offenders.slice(0, 10).join('\n')}`,
+      )
     }
     expect(offenders, `${offenders.length} images without alt text (WCAG 1.1.1)`).toEqual([])
   })
@@ -79,7 +81,7 @@ describe('Accessibility invariants (TODO 13)', () => {
       if (h1Count > 1) offenders.push(`${page.replace(root + '/dist/', '')}: ${h1Count} h1 tags`)
     }
     // Multiple h1s is a clear violation. Zero h1 is acceptable for utility pages.
-    const multi = offenders.filter(o => o.includes('h1 tags'))
+    const multi = offenders.filter((o) => o.includes('h1 tags'))
     expect(multi, `pages with multiple h1:\n${multi.join('\n')}`).toEqual([])
   })
 
@@ -87,7 +89,7 @@ describe('Accessibility invariants (TODO 13)', () => {
     const offenders: string[] = []
     for (const page of pages) {
       const html = readFileSync(page, 'utf-8')
-      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
       const seen = new Set<string>()
       for (const id of ids) {
         if (seen.has(id)) {

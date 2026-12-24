@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readBuilt, exists, existsSync, readdirSync, readFileSync, join, root } from "./_helpers"
-
+import { readBuilt, existsSync, readdirSync, readFileSync, join, root } from './_helpers'
 
 // Find the BaseLayout CSS bundle (filename hash changes when styles change).
 function readBaseLayoutCss(): string {

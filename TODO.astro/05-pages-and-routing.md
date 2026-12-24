@@ -5,14 +5,17 @@
 ## URL inventory (must all work after migration)
 
 ### Top-level
+
 - `/` (home, uses HomePage component)
 - `/about`
 
 ### Blog
+
 - `/blog/` (index, uses BlogIndex component)
 - `/blog/{slug}` (7 posts)
 
 ### Docs
+
 - `/docs/` (model landing)
 - `/docs/standards`
 - `/docs/model/`, `/docs/model/concepts`, `/docs/model/designations`, `/docs/model/relationships`, `/docs/model/sources`, `/docs/model/datasets`, `/docs/model/non-verbal`, `/docs/model/term-types`
@@ -23,6 +26,7 @@
 - `/docs/software/`, `/docs/software/{glossarist-ruby,glossarist-js,concept-browser,desktop}`
 
 ### Reference
+
 - `/reference/`, `/reference/schema-browser`, `/reference/entity-fields`, `/reference/ontology`
 
 **Total: 80+ distinct routes.**
@@ -30,6 +34,7 @@
 ## Routing strategy
 
 ### Static `.astro` files for top-level
+
 ```
 src/pages/index.astro           → /
 src/pages/about.astro           → /about
@@ -39,6 +44,7 @@ src/pages/reference/index.astro → /reference/
 ```
 
 ### Dynamic `[...path].astro` for content collections
+
 ```
 src/pages/blog/[slug].astro     → /blog/{slug}
 src/pages/docs/[...path].astro  → /docs/{any-path}
@@ -70,10 +76,12 @@ const { sidebar } = entry.data.sidebar || {}
 VitePress serves `/docs/model/concepts` — no `.html`, no trailing slash.
 
 Astro options:
+
 1. `trailingSlash: 'never'` + `build.format: 'file'` — emits `/docs/model/concepts.html` directly. **Closest match.**
 2. `trailingSlash: 'always'` — emits `/docs/model/concepts/index.html`. Requires redirects.
 
 **Pick option 1.** Add to `astro.config.mjs`:
+
 ```js
 trailingSlash: 'never',
 build: { format: 'file' },
@@ -107,23 +115,28 @@ Verify with `lychee` link checker after build.
 ### 5.4 — Page-specific behaviors
 
 **Home page** (`src/pages/index.astro`):
+
 - Frontmatter: `layout: home`
 - Renders `<HomePage client:load />`
 - No sidebar, no doc chrome
 
 **Blog post** (`src/pages/blog/[slug].astro`):
+
 - Renders markdown Content + `<BlogByline client:load ... />`
 - BlogLayout (no sidebar)
 
 **Doc page** (`src/pages/docs/[...path].astro`):
+
 - DocLayout with sidebar + outline
 - Per-section sidebar from `src/data/sidebars.ts`
 
 **Software pages** (`src/pages/docs/software/[slug].astro`):
+
 - Static for now (4 known slugs) OR catch-all driven by `projects.ts`
 - Render the markdown content from `docs/software/{slug}.md`
 
 **Schema browser / Ontology browser / RelationshipTypes**:
+
 - fullscreen layout
 - Render markdown (if any) + the relevant Vue component island
 
@@ -146,6 +159,7 @@ sitemap: {
 ### 5.7 — robots.txt + CNAME
 
 `public/robots.txt` and `public/CNAME` already in repo root. Either:
+
 - Copy to `astro/public/` (and keep in sync until cutover), OR
 - Use symlink / shared publicDir
 

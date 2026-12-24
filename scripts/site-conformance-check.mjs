@@ -31,54 +31,51 @@
 //   3. Internal links resolve: every local href in the built HTML maps to a
 //      file (directory mode) or returns a non-error response (URL mode).
 
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
-import { parseArgs } from "node:util";
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
+import { parseArgs } from 'node:util'
 
 const REQUIRED_ROUTES = [
-  { id: "home", label: "/", routes: ["/"] },
+  { id: 'home', label: '/', routes: ['/'] },
   {
-    id: "privacy",
-    label: "/privacy/ (or /privacy)",
-    routes: ["/privacy/", "/privacy"],
+    id: 'privacy',
+    label: '/privacy/ (or /privacy)',
+    routes: ['/privacy/', '/privacy'],
   },
-  { id: "terms", label: "/terms/ (or /terms)", routes: ["/terms/", "/terms"] },
+  { id: 'terms', label: '/terms/ (or /terms)', routes: ['/terms/', '/terms'] },
   {
-    id: "not-found",
-    label: "404 handling (/404.html)",
-    routes: ["/404.html"],
-    kind: "404",
+    id: 'not-found',
+    label: '404 handling (/404.html)',
+    routes: ['/404.html'],
+    kind: '404',
   },
   {
-    id: "sitemap",
-    label: "/sitemap-index.xml (or /sitemap.xml)",
-    routes: ["/sitemap-index.xml", "/sitemap.xml"],
+    id: 'sitemap',
+    label: '/sitemap-index.xml (or /sitemap.xml)',
+    routes: ['/sitemap-index.xml', '/sitemap.xml'],
   },
-  { id: "robots", label: "/robots.txt", routes: ["/robots.txt"] },
+  { id: 'robots', label: '/robots.txt', routes: ['/robots.txt'] },
   {
-    id: "newsml",
-    label: "/news-data/newsml.xml",
-    routes: ["/news-data/newsml.xml"],
+    id: 'newsml',
+    label: '/news-data/newsml.xml',
+    routes: ['/news-data/newsml.xml'],
   },
-];
+]
 
-const MAX_REPORTED_BROKEN = 25;
-const GROUP_ROUTES = "Required routes";
-const GROUP_ELEMENTS = "Home page elements";
-const GROUP_LINKS = "Internal link integrity";
+const MAX_REPORTED_BROKEN = 25
+const GROUP_ROUTES = 'Required routes'
+const GROUP_ELEMENTS = 'Home page elements'
+const GROUP_LINKS = 'Internal link integrity'
 
-const results = [];
-const context = { mode: null, target: null, origin: null };
+const results = []
+const context = { mode: null, target: null, origin: null }
 
-function add(group, status, label, detail = "", details = []) {
-  results.push({ group, status, label, detail, details });
+function add(group, status, label, detail = '', details = []) {
+  results.push({ group, status, label, detail, details })
 }
-const pass = (group, label, detail = "") =>
-  add(group, "pass", label, detail);
-const fail = (group, label, detail = "", details = []) =>
-  add(group, "fail", label, detail, details);
-const skip = (group, label, detail = "") =>
-  add(group, "skip", label, detail);
+const pass = (group, label, detail = '') => add(group, 'pass', label, detail)
+const fail = (group, label, detail = '', details = []) => add(group, 'fail', label, detail, details)
+const skip = (group, label, detail = '') => add(group, 'skip', label, detail)
 
 function printUsage() {
   console.log(`Usage:
@@ -95,222 +92,208 @@ Options:
   --skip-prefix <p>  Comma-separated pathname prefixes to skip in link checks
   --hub              Corporate hub mode (skip spoke-only attribution check)
   --json             Emit a machine-readable report
-  -h, --help         Show this help`);
+  -h, --help         Show this help`)
 }
 
-let opts;
+let opts
 try {
   opts = parseArgs({
     options: {
-      "site-dir": { type: "string" },
-      url: { type: "string" },
-      origin: { type: "string" },
-      timeout: { type: "string", default: "10000" },
-      "max-pages": { type: "string", default: "200" },
-      "skip-prefix": { type: "string", default: "" },
-      hub: { type: "boolean", default: false },
-      json: { type: "boolean", default: false },
-      help: { type: "boolean", short: "h", default: false },
+      'site-dir': { type: 'string' },
+      url: { type: 'string' },
+      origin: { type: 'string' },
+      timeout: { type: 'string', default: '10000' },
+      'max-pages': { type: 'string', default: '200' },
+      'skip-prefix': { type: 'string', default: '' },
+      hub: { type: 'boolean', default: false },
+      json: { type: 'boolean', default: false },
+      help: { type: 'boolean', short: 'h', default: false },
     },
-  }).values;
+  }).values
 } catch (err) {
-  console.error(`site-conformance-check: ${err.message}`);
-  printUsage();
-  process.exit(2);
+  console.error(`site-conformance-check: ${err.message}`)
+  printUsage()
+  process.exit(2)
 }
 
 if (opts.help) {
-  printUsage();
-  process.exit(0);
+  printUsage()
+  process.exit(0)
 }
-if (opts.url && opts["site-dir"]) {
-  console.error(
-    "site-conformance-check: use either --url or --site-dir, not both",
-  );
-  process.exit(2);
+if (opts.url && opts['site-dir']) {
+  console.error('site-conformance-check: use either --url or --site-dir, not both')
+  process.exit(2)
 }
 if (opts.url && opts.origin) {
-  console.error(
-    "site-conformance-check: --origin only applies to --site-dir mode",
-  );
-  process.exit(2);
+  console.error('site-conformance-check: --origin only applies to --site-dir mode')
+  process.exit(2)
 }
 
-const timeout = Number.parseInt(opts.timeout, 10);
+const timeout = Number.parseInt(opts.timeout, 10)
 if (!Number.isFinite(timeout) || timeout <= 0) {
-  console.error(`site-conformance-check: invalid --timeout: ${opts.timeout}`);
-  process.exit(2);
+  console.error(`site-conformance-check: invalid --timeout: ${opts.timeout}`)
+  process.exit(2)
 }
-const maxPages = Number.parseInt(opts["max-pages"], 10);
+const maxPages = Number.parseInt(opts['max-pages'], 10)
 if (!Number.isFinite(maxPages) || maxPages <= 0) {
-  console.error(
-    `site-conformance-check: invalid --max-pages: ${opts["max-pages"]}`,
-  );
-  process.exit(2);
+  console.error(`site-conformance-check: invalid --max-pages: ${opts['max-pages']}`)
+  process.exit(2)
 }
-const siteDir = opts["site-dir"] || "dist";
-const skipPrefixes = (opts["skip-prefix"] || "")
-  .split(",")
+const siteDir = opts['site-dir'] || 'dist'
+const skipPrefixes = (opts['skip-prefix'] || '')
+  .split(',')
   .map((s) => s.trim())
-  .filter(Boolean);
+  .filter(Boolean)
 
 // ---------------------------------------------------------------------------
 // HTML helpers (regex-based: no DOM dependency, good enough for conformance).
 // ---------------------------------------------------------------------------
 
 function decodeEntities(input) {
-  return input.replace(
-    /&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi,
-    (match, entity) => {
-      const lower = entity.toLowerCase();
-      switch (lower) {
-        case "amp":
-          return "&";
-        case "lt":
-          return "<";
-        case "gt":
-          return ">";
-        case "quot":
-          return '"';
-        case "apos":
-          return "'";
-        case "nbsp":
-          return " ";
-        case "copy":
-          return "©";
-        case "hellip":
-          return "…";
-        case "mdash":
-          return "—";
-        case "ndash":
-          return "–";
-        default:
-          break;
+  return input.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, (match, entity) => {
+    const lower = entity.toLowerCase()
+    switch (lower) {
+      case 'amp':
+        return '&'
+      case 'lt':
+        return '<'
+      case 'gt':
+        return '>'
+      case 'quot':
+        return '"'
+      case 'apos':
+        return "'"
+      case 'nbsp':
+        return ' '
+      case 'copy':
+        return '©'
+      case 'hellip':
+        return '…'
+      case 'mdash':
+        return '—'
+      case 'ndash':
+        return '–'
+      default:
+        break
+    }
+    try {
+      if (lower.startsWith('#x')) {
+        return String.fromCodePoint(Number.parseInt(lower.slice(2), 16))
       }
-      try {
-        if (lower.startsWith("#x")) {
-          return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
-        }
-        if (lower.startsWith("#")) {
-          return String.fromCodePoint(Number.parseInt(lower.slice(1), 10));
-        }
-      } catch {
-        // Invalid code point: leave the entity untouched.
+      if (lower.startsWith('#')) {
+        return String.fromCodePoint(Number.parseInt(lower.slice(1), 10))
       }
-      return match;
-    },
-  );
+    } catch {
+      // Invalid code point: leave the entity untouched.
+    }
+    return match
+  })
 }
 
 function stripTagBlock(html, tagName, replacement) {
-  const openToken = `<${tagName}`;
-  const closeToken = `</${tagName}`;
-  let current = html;
+  const openToken = `<${tagName}`
+  const closeToken = `</${tagName}`
+  let current = html
   for (;;) {
-    const lower = current.toLowerCase();
-    let start = lower.indexOf(openToken);
+    const lower = current.toLowerCase()
+    let start = lower.indexOf(openToken)
     while (start !== -1) {
-      const nextChar = lower[start + openToken.length];
-      if (!nextChar || /[\s/>]/.test(nextChar)) break;
-      start = lower.indexOf(openToken, start + openToken.length);
+      const nextChar = lower[start + openToken.length]
+      if (!nextChar || /[\s/>]/.test(nextChar)) break
+      start = lower.indexOf(openToken, start + openToken.length)
     }
-    if (start === -1) break;
-    const closeStart = lower.indexOf(closeToken, start + openToken.length);
+    if (start === -1) break
+    const closeStart = lower.indexOf(closeToken, start + openToken.length)
     if (closeStart === -1) {
-      current = current.slice(0, start) + replacement;
-      break;
+      current = current.slice(0, start) + replacement
+      break
     }
-    const closeEnd = current.indexOf(">", closeStart + closeToken.length);
+    const closeEnd = current.indexOf('>', closeStart + closeToken.length)
     if (closeEnd === -1) {
-      current = current.slice(0, start) + replacement;
-      break;
+      current = current.slice(0, start) + replacement
+      break
     }
-    current = current.slice(0, start) + replacement + current.slice(closeEnd + 1);
+    current = current.slice(0, start) + replacement + current.slice(closeEnd + 1)
   }
-  return current;
+  return current
 }
 
 function stripComments(html, replacement) {
-  let current = html;
+  let current = html
   for (;;) {
-    const start = current.indexOf("<!--");
-    if (start === -1) break;
-    const end = current.indexOf("-->", start + 4);
+    const start = current.indexOf('<!--')
+    if (start === -1) break
+    const end = current.indexOf('-->', start + 4)
     if (end === -1) {
-      current = current.slice(0, start) + replacement;
-      break;
+      current = current.slice(0, start) + replacement
+      break
     }
-    current = current.slice(0, start) + replacement + current.slice(end + 3);
+    current = current.slice(0, start) + replacement + current.slice(end + 3)
   }
-  return current;
+  return current
 }
 
 function htmlToText(html) {
-  let cleaned = stripTagBlock(html, "script", " ");
-  cleaned = stripTagBlock(cleaned, "style", " ");
-  cleaned = stripComments(cleaned, " ");
-  let prev;
+  let cleaned = stripTagBlock(html, 'script', ' ')
+  cleaned = stripTagBlock(cleaned, 'style', ' ')
+  cleaned = stripComments(cleaned, ' ')
+  let prev
   do {
-    prev = cleaned;
-    cleaned = cleaned.replace(/<[^>]+>/g, " ");
-  } while (cleaned !== prev);
-  return decodeEntities(cleaned).replace(/\s+/g, " ").trim();
+    prev = cleaned
+    cleaned = cleaned.replace(/<[^>]+>/g, ' ')
+  } while (cleaned !== prev)
+  return decodeEntities(cleaned).replace(/\s+/g, ' ').trim()
 }
 
 function stripNonMarkup(html) {
-  let cleaned = stripTagBlock(html, "script", "");
-  cleaned = stripTagBlock(cleaned, "style", "");
-  cleaned = stripTagBlock(cleaned, "code", "");
-  cleaned = stripComments(cleaned, "");
-  return cleaned;
+  let cleaned = stripTagBlock(html, 'script', '')
+  cleaned = stripTagBlock(cleaned, 'style', '')
+  cleaned = stripTagBlock(cleaned, 'code', '')
+  cleaned = stripComments(cleaned, '')
+  return cleaned
 }
 
 function extractHrefs(html) {
-  const hrefs = [];
-  const pattern = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  const hrefs = []
+  const pattern = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi
   for (const match of html.matchAll(pattern)) {
-    const raw = match[1] ?? match[2] ?? match[3] ?? "";
-    hrefs.push(decodeEntities(raw.trim()));
+    const raw = match[1] ?? match[2] ?? match[3] ?? ''
+    hrefs.push(decodeEntities(raw.trim()))
   }
-  return hrefs;
+  return hrefs
 }
 
 function findAnchor(html, pattern) {
-  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  const anchorPattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi
   for (const match of html.matchAll(anchorPattern)) {
-    const attrs = match[1];
-    const hrefMatch = attrs.match(
-      /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i,
-    );
+    const attrs = match[1]
+    const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i)
     const href = decodeEntities(
-      hrefMatch
-        ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? "")
-        : "",
-    );
-    const text = htmlToText(match[2]);
+      hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? '') : '',
+    )
+    const text = htmlToText(match[2])
     if (pattern.test(href) || pattern.test(text)) {
-      return { href, text };
+      return { href, text }
     }
   }
-  return null;
+  return null
 }
 
 function findControl(html, pattern) {
-  const tagPattern = /<(?:button|input|select|label|summary)\b[^>]*>/gi;
+  const tagPattern = /<(?:button|input|select|label|summary)\b[^>]*>/gi
   for (const match of html.matchAll(tagPattern)) {
-    if (pattern.test(match[0])) return match[0];
+    if (pattern.test(match[0])) return match[0]
   }
-  const rolePattern =
-    /<[a-z][a-z0-9-]*\b[^>]*\brole=["'](?:button|switch)["'][^>]*>/gi;
+  const rolePattern = /<[a-z][a-z0-9-]*\b[^>]*\brole=["'](?:button|switch)["'][^>]*>/gi
   for (const match of html.matchAll(rolePattern)) {
-    if (pattern.test(match[0])) return match[0];
+    if (pattern.test(match[0])) return match[0]
   }
-  return null;
+  return null
 }
 
 function snippet(html, limit = 120) {
-  const compact = html.replace(/\s+/g, " ").trim();
-  return compact.length > limit ? `${compact.slice(0, limit)}…` : compact;
+  const compact = html.replace(/\s+/g, ' ').trim()
+  return compact.length > limit ? `${compact.slice(0, limit)}…` : compact
 }
 
 // ---------------------------------------------------------------------------
@@ -318,123 +301,99 @@ function snippet(html, limit = 120) {
 // ---------------------------------------------------------------------------
 
 function checkHomeElements(html) {
-  const footerMatch = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i);
-  const footer = footerMatch ? footerMatch[1] : "";
-  const footerText = htmlToText(footer);
+  const footerMatch = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i)
+  const footer = footerMatch ? footerMatch[1] : ''
+  const footerText = htmlToText(footer)
 
   if (!footer) {
-    fail(GROUP_ELEMENTS, "footer element", "no <footer> found on /");
+    fail(GROUP_ELEMENTS, 'footer element', 'no <footer> found on /')
   } else {
-    pass(GROUP_ELEMENTS, "footer element", "<footer> found on /");
+    pass(GROUP_ELEMENTS, 'footer element', '<footer> found on /')
   }
 
   if (opts.hub) {
     skip(
       GROUP_ELEMENTS,
       'footer Ribose attribution ("An open source project of Ribose")',
-      "corporate hub (--hub)",
-    );
+      'corporate hub (--hub)',
+    )
   } else if (/an open source project of ribose/i.test(footerText)) {
-    pass(
-      GROUP_ELEMENTS,
-      'footer Ribose attribution ("An open source project of Ribose")',
-    );
+    pass(GROUP_ELEMENTS, 'footer Ribose attribution ("An open source project of Ribose")')
   } else {
     fail(
       GROUP_ELEMENTS,
       'footer Ribose attribution ("An open source project of Ribose")',
-      footer
-        ? `footer text: "${snippet(footerText, 160)}"`
-        : "no <footer> to inspect",
-    );
+      footer ? `footer text: "${snippet(footerText, 160)}"` : 'no <footer> to inspect',
+    )
   }
 
-  const hasCopyrightMark = /(?:©|&copy;|copyright)/i.test(footerText);
-  const hasYear = /\b(?:19|20)\d{2}\b/.test(footerText);
-  const hasRibose = /\bribose\b/i.test(footerText);
+  const hasCopyrightMark = /(?:©|&copy;|copyright)/i.test(footerText)
+  const hasYear = /\b(?:19|20)\d{2}\b/.test(footerText)
+  const hasRibose = /\bribose\b/i.test(footerText)
   if (hasCopyrightMark && hasYear && hasRibose) {
-    pass(GROUP_ELEMENTS, "footer copyright line (© year Ribose)");
+    pass(GROUP_ELEMENTS, 'footer copyright line (© year Ribose)')
   } else {
     const missing = [
-      !hasCopyrightMark ? "©/copyright" : null,
-      !hasYear ? "year" : null,
-      !hasRibose ? "Ribose" : null,
+      !hasCopyrightMark ? '©/copyright' : null,
+      !hasYear ? 'year' : null,
+      !hasRibose ? 'Ribose' : null,
     ]
       .filter(Boolean)
-      .join(", ");
+      .join(', ')
     fail(
       GROUP_ELEMENTS,
-      "footer copyright line (© year Ribose)",
-      missing ? `missing: ${missing}` : "footer not found",
-    );
+      'footer copyright line (© year Ribose)',
+      missing ? `missing: ${missing}` : 'footer not found',
+    )
   }
 
-  const riboseLink = findAnchor(footer, /(?:^|\.)ribose\.com(?:\/|$)/i);
+  const riboseLink = findAnchor(footer, /(?:^|\.)ribose\.com(?:\/|$)/i)
   if (riboseLink) {
-    pass(GROUP_ELEMENTS, "footer link to ribose.com", riboseLink.href);
+    pass(GROUP_ELEMENTS, 'footer link to ribose.com', riboseLink.href)
   } else {
     fail(
       GROUP_ELEMENTS,
-      "footer link to ribose.com",
-      footer ? "no anchor to ribose.com in footer" : "no <footer> to inspect",
-    );
+      'footer link to ribose.com',
+      footer ? 'no anchor to ribose.com in footer' : 'no <footer> to inspect',
+    )
   }
 
-  const githubLink = findAnchor(html, /github\.com\//i);
+  const githubLink = findAnchor(html, /github\.com\//i)
   if (githubLink) {
-    pass(
-      GROUP_ELEMENTS,
-      "GitHub link (nav or footer)",
-      githubLink.href || githubLink.text,
-    );
+    pass(GROUP_ELEMENTS, 'GitHub link (nav or footer)', githubLink.href || githubLink.text)
   } else {
-    fail(GROUP_ELEMENTS, "GitHub link (nav or footer)", "no github.com link");
+    fail(GROUP_ELEMENTS, 'GitHub link (nav or footer)', 'no github.com link')
   }
 
   const themeControl = findControl(
     html,
     /theme|dark[\s_-]?mode|light[\s_-]?dark|color[\s_-]?scheme/i,
-  );
+  )
   if (themeControl) {
-    pass(GROUP_ELEMENTS, "theme toggle control", snippet(themeControl));
+    pass(GROUP_ELEMENTS, 'theme toggle control', snippet(themeControl))
   } else {
-    fail(
-      GROUP_ELEMENTS,
-      "theme toggle control",
-      "no button/control with a theme/dark label or id",
-    );
+    fail(GROUP_ELEMENTS, 'theme toggle control', 'no button/control with a theme/dark label or id')
   }
 
-  const navControl = findControl(
-    html,
-    /menu|navigation|\bnav\b|hamburger|drawer/i,
-  );
+  const navControl = findControl(html, /menu|navigation|\bnav\b|hamburger|drawer/i)
   if (navControl) {
-    pass(GROUP_ELEMENTS, "mobile nav control", snippet(navControl));
+    pass(GROUP_ELEMENTS, 'mobile nav control', snippet(navControl))
   } else {
-    fail(
-      GROUP_ELEMENTS,
-      "mobile nav control",
-      "no button/control with a menu/nav label or id",
-    );
+    fail(GROUP_ELEMENTS, 'mobile nav control', 'no button/control with a menu/nav label or id')
   }
 
   const licenseLink = findAnchor(
     footer,
     /creativecommons\.org|\blicen[cs]e\b|licensing|cc[\s_-]?by/i,
-  );
+  )
   if (licenseLink) {
-    pass(
-      GROUP_ELEMENTS,
-      "footer content license link",
-      licenseLink.href || licenseLink.text,
-    );
+    pass(GROUP_ELEMENTS, 'footer content license link', licenseLink.href || licenseLink.text)
   } else {
     fail(
       GROUP_ELEMENTS,
-      "footer content license link",
-      footer ? "no license anchor in footer" : "no <footer> to inspect",
-    );
+      'footer content license link',
+      footer ? 'no license anchor in footer' : 'no <footer> to inspect',
+    )
   }
 }
 
@@ -444,58 +403,56 @@ function checkHomeElements(html) {
 
 function safeDecode(value) {
   try {
-    return decodeURIComponent(value);
+    return decodeURIComponent(value)
   } catch {
-    return value;
+    return value
   }
 }
 
 function candidateFiles(routePath) {
-  const decoded = safeDecode(
-    (routePath || "/").split("?")[0].split("#")[0],
-  );
-  const relativePath = decoded.replace(/^\/+/, "");
-  if (relativePath === "") return ["index.html"];
-  if (decoded.endsWith("/")) return [`${relativePath}index.html`];
-  return [relativePath, `${relativePath}.html`, `${relativePath}/index.html`];
+  const decoded = safeDecode((routePath || '/').split('?')[0].split('#')[0])
+  const relativePath = decoded.replace(/^\/+/, '')
+  if (relativePath === '') return ['index.html']
+  if (decoded.endsWith('/')) return [`${relativePath}index.html`]
+  return [relativePath, `${relativePath}.html`, `${relativePath}/index.html`]
 }
 
 function safeJoin(root, relativePath) {
-  const full = resolve(root, relativePath);
-  if (full !== root && !full.startsWith(root + sep)) return null;
-  return full;
+  const full = resolve(root, relativePath)
+  if (full !== root && !full.startsWith(root + sep)) return null
+  return full
 }
 
 function findFsFile(root, routePath) {
   for (const candidate of candidateFiles(routePath)) {
-    const full = safeJoin(root, candidate);
+    const full = safeJoin(root, candidate)
     if (full && existsSync(full) && statSync(full).isFile()) {
-      return full;
+      return full
     }
   }
-  return null;
+  return null
 }
 
 function relativeToRoot(root, file) {
-  return relative(root, file).split(sep).join("/");
+  return relative(root, file).split(sep).join('/')
 }
 
 function fileToRoute(root, file) {
-  const relativePath = relativeToRoot(root, file);
-  if (relativePath === "index.html") return "/";
-  if (relativePath.endsWith("/index.html")) {
-    return `/${relativePath.slice(0, -"index.html".length)}`;
+  const relativePath = relativeToRoot(root, file)
+  if (relativePath === 'index.html') return '/'
+  if (relativePath.endsWith('/index.html')) {
+    return `/${relativePath.slice(0, -'index.html'.length)}`
   }
-  return `/${relativePath}`;
+  return `/${relativePath}`
 }
 
 function walkHtmlFiles(dir, out) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
+    const full = join(dir, entry.name)
     if (entry.isDirectory()) {
-      walkHtmlFiles(full, out);
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
-      out.push(full);
+      walkHtmlFiles(full, out)
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      out.push(full)
     }
   }
 }
@@ -503,200 +460,168 @@ function walkHtmlFiles(dir, out) {
 function configuredOrigin(dir, explicit) {
   if (explicit) {
     try {
-      return new URL(explicit).origin;
+      return new URL(explicit).origin
     } catch {
-      console.error(
-        `site-conformance-check: invalid --origin URL: ${explicit}`,
-      );
-      process.exit(2);
+      console.error(`site-conformance-check: invalid --origin URL: ${explicit}`)
+      process.exit(2)
     }
   }
-  const parent = resolve(dir, "..");
-  for (const name of ["astro.config.mjs", "astro.config.ts", "astro.config.js"]) {
+  const parent = resolve(dir, '..')
+  for (const name of ['astro.config.mjs', 'astro.config.ts', 'astro.config.js']) {
     try {
-      const source = readFileSync(join(parent, name), "utf8");
-      const match = source.match(
-        /\bsite\s*:\s*["'`]([^"'`]+)["'`]/,
-      );
-      if (match) return new URL(match[1]).origin;
+      const source = readFileSync(join(parent, name), 'utf8')
+      const match = source.match(/\bsite\s*:\s*["'`]([^"'`]+)["'`]/)
+      if (match) return new URL(match[1]).origin
     } catch {
       // No readable Astro config next to the build directory.
     }
   }
-  return null;
+  return null
 }
 
 function localHrefTarget(rawHref, sourceRoute, origin) {
-  const href = rawHref.trim();
-  if (!href || href.startsWith("#")) return null;
+  const href = rawHref.trim()
+  if (!href || href.startsWith('#')) return null
   if (/^(?:mailto:|tel:|javascript:|data:|blob:|ftp:)/i.test(href)) {
-    return null;
+    return null
   }
-  if (href.startsWith("//")) {
-    let url;
+  if (href.startsWith('//')) {
+    let url
     try {
-      url = new URL(`https:${href}`);
+      url = new URL(`https:${href}`)
     } catch {
-      return null;
+      return null
     }
-    if (!origin || url.origin !== origin) return null;
-    return { pathname: safeDecode(url.pathname) };
+    if (!origin || url.origin !== origin) return null
+    return { pathname: safeDecode(url.pathname) }
   }
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
-    let url;
+    let url
     try {
-      url = new URL(href);
+      url = new URL(href)
     } catch {
-      return null;
+      return null
     }
-    if (!/^https?:$/.test(url.protocol)) return null;
-    if (!origin || url.origin !== origin) return null;
-    return { pathname: safeDecode(url.pathname) };
+    if (!/^https?:$/.test(url.protocol)) return null
+    if (!origin || url.origin !== origin) return null
+    return { pathname: safeDecode(url.pathname) }
   }
-  let url;
+  let url
   try {
-    url = new URL(href, `https://local.invalid${sourceRoute}`);
+    url = new URL(href, `https://local.invalid${sourceRoute}`)
   } catch {
-    return null;
+    return null
   }
-  return { pathname: safeDecode(url.pathname) };
+  return { pathname: safeDecode(url.pathname) }
 }
 
 function crawlFilesystem(root, origin) {
-  const htmlFiles = [];
-  walkHtmlFiles(root, htmlFiles);
+  const htmlFiles = []
+  walkHtmlFiles(root, htmlFiles)
 
-  const broken = [];
-  let checked = 0;
+  const broken = []
+  let checked = 0
   for (const file of htmlFiles) {
-    const sourceRoute = fileToRoute(root, file);
-    const html = stripNonMarkup(readFileSync(file, "utf8"));
+    const sourceRoute = fileToRoute(root, file)
+    const html = stripNonMarkup(readFileSync(file, 'utf8'))
     for (const href of extractHrefs(html)) {
-      const target = localHrefTarget(href, sourceRoute, origin);
-      if (!target) continue;
-      if (skipPrefixes.some((p) => target.pathname.startsWith(p))) continue;
-      if (sourceRoute === "/404.html" && target.pathname === "/404/") continue;
-      checked++;
+      const target = localHrefTarget(href, sourceRoute, origin)
+      if (!target) continue
+      if (skipPrefixes.some((p) => target.pathname.startsWith(p))) continue
+      if (sourceRoute === '/404.html' && target.pathname === '/404/') continue
+      checked++
       if (!findFsFile(root, target.pathname)) {
         broken.push({
           source: sourceRoute,
           href,
           target: target.pathname,
-        });
+        })
       }
     }
   }
-  return { pages: htmlFiles.length, checked, broken };
+  return { pages: htmlFiles.length, checked, broken }
 }
 
 function checkFilesystem() {
-  const root = resolve(siteDir);
+  const root = resolve(siteDir)
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     console.error(
       `site-conformance-check: site directory not found: ${siteDir}\n` +
-        "Build the site first (npm run build).",
-    );
-    process.exit(2);
+        'Build the site first (npm run build).',
+    )
+    process.exit(2)
   }
-  const origin = configuredOrigin(root, opts.origin);
-  context.mode = "filesystem";
-  context.target = root;
-  context.origin = origin;
+  const origin = configuredOrigin(root, opts.origin)
+  context.mode = 'filesystem'
+  context.target = root
+  context.origin = origin
 
   if (!opts.json) {
-    console.log(`target: ${root} (filesystem)`);
-    console.log(
-      `origin: ${origin || "unknown (absolute internal links are not checked)"}`,
-    );
+    console.log(`target: ${root} (filesystem)`)
+    console.log(`origin: ${origin || 'unknown (absolute internal links are not checked)'}`)
   }
 
-  let homeHtml = null;
+  let homeHtml = null
   for (const spec of REQUIRED_ROUTES) {
-    if (spec.kind === "404") {
-      const file = findFsFile(root, "/404.html");
+    if (spec.kind === '404') {
+      const file = findFsFile(root, '/404.html')
       if (file && statSync(file).size > 0) {
-        pass(GROUP_ROUTES, spec.label, relativeToRoot(root, file));
+        pass(GROUP_ROUTES, spec.label, relativeToRoot(root, file))
       } else {
-        fail(
-          GROUP_ROUTES,
-          spec.label,
-          "no non-empty dist/404.html (Astro: src/pages/404.astro)",
-        );
+        fail(GROUP_ROUTES, spec.label, 'no non-empty dist/404.html (Astro: src/pages/404.astro)')
       }
-      continue;
+      continue
     }
 
-    let found = null;
+    let found = null
     for (const route of spec.routes) {
-      const file = findFsFile(root, route);
+      const file = findFsFile(root, route)
       if (file && statSync(file).size > 0) {
-        found = { route, file };
-        break;
+        found = { route, file }
+        break
       }
     }
     if (found) {
-      const via =
-        found.route !== spec.routes[0] ? ` (via ${found.route})` : "";
-      pass(
-        GROUP_ROUTES,
-        spec.label,
-        `${relativeToRoot(root, found.file)}${via}`,
-      );
-      if (spec.id === "home") {
-        homeHtml = readFileSync(found.file, "utf8");
+      const via = found.route !== spec.routes[0] ? ` (via ${found.route})` : ''
+      pass(GROUP_ROUTES, spec.label, `${relativeToRoot(root, found.file)}${via}`)
+      if (spec.id === 'home') {
+        homeHtml = readFileSync(found.file, 'utf8')
       }
     } else {
-      fail(
-        GROUP_ROUTES,
-        spec.label,
-        `no non-empty file for ${spec.routes.join(" or ")}`,
-      );
+      fail(GROUP_ROUTES, spec.label, `no non-empty file for ${spec.routes.join(' or ')}`)
     }
   }
 
   if (homeHtml) {
-    checkHomeElements(homeHtml);
+    checkHomeElements(homeHtml)
   } else {
-    skip(
-      GROUP_ELEMENTS,
-      "all home page element checks",
-      "home page missing or empty",
-    );
+    skip(GROUP_ELEMENTS, 'all home page element checks', 'home page missing or empty')
   }
 
   if (homeHtml) {
-    const crawl = crawlFilesystem(root, origin);
+    const crawl = crawlFilesystem(root, origin)
     const details = crawl.broken
       .slice(0, MAX_REPORTED_BROKEN)
-      .map(
-        (broken) =>
-          `${broken.source} -> ${broken.href} (no file for ${broken.target})`,
-      );
+      .map((broken) => `${broken.source} -> ${broken.href} (no file for ${broken.target})`)
     if (crawl.broken.length > MAX_REPORTED_BROKEN) {
-      details.push(
-        `… and ${crawl.broken.length - MAX_REPORTED_BROKEN} more`,
-      );
+      details.push(`… and ${crawl.broken.length - MAX_REPORTED_BROKEN} more`)
     }
     if (crawl.broken.length === 0) {
       pass(
         GROUP_LINKS,
         `${crawl.checked} local hrefs checked across ${crawl.pages} HTML pages`,
-        "0 broken",
-      );
+        '0 broken',
+      )
     } else {
       fail(
         GROUP_LINKS,
         `${crawl.checked} local hrefs checked across ${crawl.pages} HTML pages`,
         `${crawl.broken.length} broken`,
         details,
-      );
+      )
     }
   } else {
-    skip(
-      GROUP_LINKS,
-      "internal link integrity",
-      "home page missing; crawl skipped",
-    );
+    skip(GROUP_LINKS, 'internal link integrity', 'home page missing; crawl skipped')
   }
 }
 
@@ -705,121 +630,116 @@ function checkFilesystem() {
 // ---------------------------------------------------------------------------
 
 function joinBase(base, route) {
-  const url = new URL(base.href);
-  const prefix = url.pathname.replace(/\/+$/, "");
-  url.pathname = `${prefix}${route.startsWith("/") ? route : `/${route}`}`;
-  url.search = "";
-  url.hash = "";
-  return url;
+  const url = new URL(base.href)
+  const prefix = url.pathname.replace(/\/+$/, '')
+  url.pathname = `${prefix}${route.startsWith('/') ? route : `/${route}`}`
+  url.search = ''
+  url.hash = ''
+  return url
 }
 
 async function fetchWithTimeout(url, timeoutMs) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     return await fetch(url, {
-      redirect: "follow",
+      redirect: 'follow',
       signal: controller.signal,
-      headers: { "user-agent": "ribose-site-conformance/1.0" },
-    });
+      headers: { 'user-agent': 'ribose-site-conformance/1.0' },
+    })
   } finally {
-    clearTimeout(timer);
+    clearTimeout(timer)
   }
 }
 
 function describeFetchError(err) {
-  if (err && err.name === "AbortError") return "timeout";
-  return (err && err.message) || String(err);
+  if (err && err.name === 'AbortError') return 'timeout'
+  return (err && err.message) || String(err)
 }
 
 async function discardBody(response) {
   try {
-    await response.body?.cancel();
+    await response.body?.cancel()
   } catch {
     // Response already consumed or closed.
   }
 }
 
 async function probeRoutes(base, routes) {
-  const failures = [];
+  const failures = []
   for (const route of routes) {
-    const url = joinBase(base, route);
+    const url = joinBase(base, route)
     try {
-      const response = await fetchWithTimeout(url, timeout);
-      const body = await response.text();
+      const response = await fetchWithTimeout(url, timeout)
+      const body = await response.text()
       if (response.ok && body.trim().length > 0) {
         return {
           ok: true,
           route,
           bytes: body.length,
           body,
-        };
+        }
       }
-      failures.push(
-        `${route} -> ${response.status}${body.trim() ? "" : " (empty)"}`,
-      );
+      failures.push(`${route} -> ${response.status}${body.trim() ? '' : ' (empty)'}`)
     } catch (err) {
-      failures.push(`${route} -> ${describeFetchError(err)}`);
+      failures.push(`${route} -> ${describeFetchError(err)}`)
     }
   }
-  return { ok: false, detail: failures.join("; ") };
+  return { ok: false, detail: failures.join('; ') }
 }
 
 async function probe404(base) {
   try {
-    const response = await fetchWithTimeout(joinBase(base, "/404.html"), timeout);
-    const body = await response.text();
+    const response = await fetchWithTimeout(joinBase(base, '/404.html'), timeout)
+    const body = await response.text()
     if (response.ok && body.trim().length > 0) {
-      return { ok: true, detail: "/404.html served (200)" };
+      return { ok: true, detail: '/404.html served (200)' }
     }
   } catch {
     // Fall through to the unknown-path probe.
   }
-  const missingPath = `/_conformance_missing_${Date.now()}`;
+  const missingPath = `/_conformance_missing_${Date.now()}`
   try {
-    const response = await fetchWithTimeout(
-      joinBase(base, missingPath),
-      timeout,
-    );
-    await discardBody(response);
+    const response = await fetchWithTimeout(joinBase(base, missingPath), timeout)
+    await discardBody(response)
     if (response.status === 404) {
-      return { ok: true, detail: "unknown path returns 404" };
+      return { ok: true, detail: 'unknown path returns 404' }
     }
     return {
       ok: false,
       detail: `unknown path returned ${response.status}, expected 404`,
-    };
+    }
   } catch (err) {
     return {
       ok: false,
       detail: `unknown path probe failed: ${describeFetchError(err)}`,
-    };
+    }
   }
 }
 
 async function crawlRemote(base, homeUrl) {
-  const queue = [{ url: homeUrl.href, source: "/" }];
-  const seen = new Set();
-  const broken = [];
-  let requests = 0;
-  let pages = 0;
+  const queue = [{ url: homeUrl.href, source: '/' }]
+  const seen = new Set()
+  const broken = []
+  let requests = 0
+  let pages = 0
 
   while (queue.length > 0 && requests < maxPages) {
-    const current = queue.shift();
-    if (seen.has(current.url)) continue;
-    seen.add(current.url);
-    requests++;
+    const current = queue.shift()
+    if (seen.has(current.url)) continue
+    seen.add(current.url)
+    requests++
 
-    let response;
+    let response
     try {
-      response = await fetchWithTimeout(current.url, timeout);
+      response = await fetchWithTimeout(current.url, timeout)
     } catch (err) {
       broken.push({
         source: current.source,
         href: current.url,
         detail: describeFetchError(err),
-      });
-      continue;
+      })
+      continue
     }
 
     if (!response.ok) {
@@ -827,34 +747,34 @@ async function crawlRemote(base, homeUrl) {
         source: current.source,
         href: current.url,
         detail: `HTTP ${response.status}`,
-      });
-      await discardBody(response);
-      continue;
+      })
+      await discardBody(response)
+      continue
     }
 
-    const contentType = response.headers.get("content-type") || "";
+    const contentType = response.headers.get('content-type') || ''
     if (!/text\/html/i.test(contentType)) {
-      await discardBody(response);
-      continue;
+      await discardBody(response)
+      continue
     }
 
-    pages++;
-    const html = stripNonMarkup(await response.text());
+    pages++
+    const html = stripNonMarkup(await response.text())
     for (const href of extractHrefs(html)) {
-      if (!href || href.startsWith("#")) continue;
-      let target;
+      if (!href || href.startsWith('#')) continue
+      let target
       try {
-        target = new URL(href, current.url);
+        target = new URL(href, current.url)
       } catch {
-        continue;
+        continue
       }
-      if (!/^https?:$/.test(target.protocol)) continue;
-      if (target.origin !== base.origin) continue;
-      if (target.pathname.startsWith("/cdn-cgi/")) continue;
-      target.search = "";
-      target.hash = "";
-      if (seen.has(target.href)) continue;
-      queue.push({ url: target.href, source: current.url });
+      if (!/^https?:$/.test(target.protocol)) continue
+      if (target.origin !== base.origin) continue
+      if (target.pathname.startsWith('/cdn-cgi/')) continue
+      target.search = ''
+      target.hash = ''
+      if (seen.has(target.href)) continue
+      queue.push({ url: target.href, source: current.url })
     }
   }
 
@@ -863,100 +783,77 @@ async function crawlRemote(base, homeUrl) {
     pages,
     broken,
     truncated: queue.length > 0,
-  };
+  }
 }
 
 async function checkRemote() {
-  let base;
+  let base
   try {
-    base = new URL(opts.url.endsWith("/") ? opts.url : `${opts.url}/`);
+    base = new URL(opts.url.endsWith('/') ? opts.url : `${opts.url}/`)
   } catch {
-    console.error(
-      `site-conformance-check: invalid --url base: ${opts.url}`,
-    );
-    process.exit(2);
+    console.error(`site-conformance-check: invalid --url base: ${opts.url}`)
+    process.exit(2)
   }
   if (!/^https?:$/.test(base.protocol)) {
-    console.error(
-      `site-conformance-check: --url must be http(s), got ${base.protocol}`,
-    );
-    process.exit(2);
+    console.error(`site-conformance-check: --url must be http(s), got ${base.protocol}`)
+    process.exit(2)
   }
 
-  context.mode = "remote";
-  context.target = base.href;
-  context.origin = base.origin;
+  context.mode = 'remote'
+  context.target = base.href
+  context.origin = base.origin
 
   if (!opts.json) {
-    console.log(`target: ${base.href} (remote)`);
+    console.log(`target: ${base.href} (remote)`)
   }
 
-  let homeHtml = null;
+  let homeHtml = null
   for (const spec of REQUIRED_ROUTES) {
-    if (spec.kind === "404") {
-      const outcome = await probe404(base);
+    if (spec.kind === '404') {
+      const outcome = await probe404(base)
       if (outcome.ok) {
-        pass(GROUP_ROUTES, spec.label, outcome.detail);
+        pass(GROUP_ROUTES, spec.label, outcome.detail)
       } else {
-        fail(GROUP_ROUTES, spec.label, outcome.detail);
+        fail(GROUP_ROUTES, spec.label, outcome.detail)
       }
-      continue;
+      continue
     }
 
-    const outcome = await probeRoutes(base, spec.routes);
+    const outcome = await probeRoutes(base, spec.routes)
     if (outcome.ok) {
-      pass(
-        GROUP_ROUTES,
-        spec.label,
-        `${outcome.route} (200, ${outcome.bytes} bytes)`,
-      );
-      if (spec.id === "home") homeHtml = outcome.body;
+      pass(GROUP_ROUTES, spec.label, `${outcome.route} (200, ${outcome.bytes} bytes)`)
+      if (spec.id === 'home') homeHtml = outcome.body
     } else {
-      fail(GROUP_ROUTES, spec.label, outcome.detail);
+      fail(GROUP_ROUTES, spec.label, outcome.detail)
     }
   }
 
   if (homeHtml) {
-    checkHomeElements(homeHtml);
-    const crawl = await crawlRemote(base, joinBase(base, "/"));
+    checkHomeElements(homeHtml)
+    const crawl = await crawlRemote(base, joinBase(base, '/'))
     const details = crawl.broken
       .slice(0, MAX_REPORTED_BROKEN)
-      .map(
-        (broken) =>
-          `${broken.source} -> ${broken.href} (${broken.detail})`,
-      );
+      .map((broken) => `${broken.source} -> ${broken.href} (${broken.detail})`)
     if (crawl.broken.length > MAX_REPORTED_BROKEN) {
-      details.push(
-        `… and ${crawl.broken.length - MAX_REPORTED_BROKEN} more`,
-      );
+      details.push(`… and ${crawl.broken.length - MAX_REPORTED_BROKEN} more`)
     }
     if (crawl.broken.length === 0) {
       pass(
         GROUP_LINKS,
         `${crawl.requests} internal URLs checked across ${crawl.pages} HTML pages`,
-        crawl.truncated
-          ? `0 broken (crawl capped at --max-pages ${maxPages})`
-          : "0 broken",
-      );
+        crawl.truncated ? `0 broken (crawl capped at --max-pages ${maxPages})` : '0 broken',
+      )
     } else {
       fail(
         GROUP_LINKS,
         `${crawl.requests} internal URLs checked across ${crawl.pages} HTML pages`,
-        `${crawl.broken.length} broken${crawl.truncated ? ` (crawl capped at --max-pages ${maxPages})` : ""}`,
+        `${crawl.broken.length} broken${crawl.truncated ? ` (crawl capped at --max-pages ${maxPages})` : ''}`,
         details,
-      );
+      )
     }
   } else {
-    skip(
-      GROUP_ELEMENTS,
-      "all home page element checks",
-      "home page missing or empty",
-    );
-    skip(
-      GROUP_LINKS,
-      "internal link integrity",
-      "home page missing; crawl skipped",
-    );
+    skip(GROUP_ELEMENTS, 'all home page element checks', 'home page missing or empty')
+    skip(GROUP_LINKS, 'internal link integrity', 'home page missing; crawl skipped')
   }
 }
 
@@ -965,10 +862,10 @@ async function checkRemote() {
 // ---------------------------------------------------------------------------
 
 function report() {
-  const passed = results.filter((r) => r.status === "pass").length;
-  const failed = results.filter((r) => r.status === "fail").length;
-  const skipped = results.filter((r) => r.status === "skip").length;
-  const summary = { passed, failed, skipped };
+  const passed = results.filter((r) => r.status === 'pass').length
+  const failed = results.filter((r) => r.status === 'fail').length
+  const skipped = results.filter((r) => r.status === 'skip').length
+  const summary = { passed, failed, skipped }
 
   if (opts.json) {
     console.log(
@@ -983,43 +880,35 @@ function report() {
         null,
         2,
       ),
-    );
+    )
   } else {
-    let currentGroup = null;
+    let currentGroup = null
     for (const result of results) {
       if (result.group !== currentGroup) {
-        console.log(`\n${result.group}`);
-        currentGroup = result.group;
+        console.log(`\n${result.group}`)
+        currentGroup = result.group
       }
-      const detail = result.detail ? `  ${result.detail}` : "";
-      console.log(
-        `  ${result.status.toUpperCase().padEnd(4)}  ${result.label}${detail}`,
-      );
+      const detail = result.detail ? `  ${result.detail}` : ''
+      console.log(`  ${result.status.toUpperCase().padEnd(4)}  ${result.label}${detail}`)
       for (const line of result.details) {
-        console.log(`        ${line}`);
+        console.log(`        ${line}`)
       }
     }
-    console.log(
-      `\nSummary: ${passed} passed, ${failed} failed, ${skipped} skipped`,
-    );
-    console.log(
-      failed === 0
-        ? "Conformance check PASSED"
-        : "Conformance check FAILED",
-    );
+    console.log(`\nSummary: ${passed} passed, ${failed} failed, ${skipped} skipped`)
+    console.log(failed === 0 ? 'Conformance check PASSED' : 'Conformance check FAILED')
   }
 
-  process.exit(failed > 0 ? 1 : 0);
+  process.exit(failed > 0 ? 1 : 0)
 }
 
 if (!opts.json) {
-  console.log("Ribose property-site conformance check\n");
+  console.log('Ribose property-site conformance check\n')
 }
 
 if (opts.url) {
-  await checkRemote();
+  await checkRemote()
 } else {
-  checkFilesystem();
+  checkFilesystem()
 }
 
-report();
+report()

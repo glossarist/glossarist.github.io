@@ -1,6 +1,6 @@
 # Test fixture: concept with an unknown related.type
 # Used by: ValidatorPlayground tests (related-types rule)
-termid: "broken-2"
+termid: 'broken-2'
 status: valid
 
 localizations:
@@ -13,5 +13,5 @@ localizations:
       - content: A test concept.
 
 related:
-  - type: is_kind_of        # not in the 52-type enum
-    ref: { source: VIM, id: "1" }
+  - type: is_kind_of # not in the 52-type enum
+    ref: { source: VIM, id: '1' }

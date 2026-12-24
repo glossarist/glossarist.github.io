@@ -1,9 +1,9 @@
 ---
 title: Chemistry — IUPAC nomenclature and term harmonization
-description: "How IUPAC uses Glossarist to maintain color nomenclature, gold book terms, and cross-language chemistry vocabularies with strict designations and appellations."
+description: 'How IUPAC uses Glossarist to maintain color nomenclature, gold book terms, and cross-language chemistry vocabularies with strict designations and appellations.'
 domain: Chemistry
 organization: IUPAC
-startDate: "2026-06-15"
+startDate: '2026-06-15'
 order: 3
 ---
 
@@ -18,14 +18,14 @@ Chemistry terminology is unusually designation-heavy:
 - **Multiple designation types per concept** — Every compound has a systematic name (IUPAC nomenclature), a common name, often a trade name, plus a molecular formula and a structural formula. All are designations of the same concept.
 - **Strict appellations** — Color names (e.g. "C.I. Acid Red 1") are appellations, not generic terms. ISO 704:2022 §7.3.3 categorizes appellations as designations of unique entities.
 - **Multi-script chemical names** — A compound's name in English, Chinese, Japanese, and Arabic all refer to the same molecule; structural formulas are language-independent.
-- **Term history** — Old names like *oil of vitriol* (sulfuric acid) are still encountered but deprecated. ISO 704:2022 §7.1 requires recording the temporal sequence of designations.
+- **Term history** — Old names like _oil of vitriol_ (sulfuric acid) are still encountered but deprecated. ISO 704:2022 §7.1 requires recording the temporal sequence of designations.
 
 ## The Glossarist solution
 
 ### Multiple designations per concept
 
 ```yaml
-termid: "iupac:sulfuric-acid"
+termid: 'iupac:sulfuric-acid'
 status: valid
 
 localizations:
@@ -46,7 +46,7 @@ localizations:
         term_type: formula
     definition:
       - type: intensional
-        content: "A strong mineral acid composed of sulfur, oxygen, and hydrogen."
+        content: 'A strong mineral acid composed of sulfur, oxygen, and hydrogen.'
 ```
 
 See [Designations](/model/designations) for the designation model and [Term Types](/model/term-types) for the full term_type enumeration.
@@ -56,21 +56,21 @@ See [Designations](/model/designations) for the designation model and [Term Type
 Colour Index names follow ISO 704:2022 §7.3.3 — they designate unique commercial/industrial entities. Glossarist models them as expression designations with the appellation role recorded as usage information:
 
 ```yaml
-termid: "ci:14745"
+termid: 'ci:14745'
 status: valid
 localizations:
   eng:
     terms:
       - type: expression
-        designation: "C.I. Acid Red 1"
+        designation: 'C.I. Acid Red 1'
         normative_status: preferred
-        usage_info: "Colour Index generic name — appellation of a unique colorant (ISO 704:2022 §7.3.3)"
+        usage_info: 'Colour Index generic name — appellation of a unique colorant (ISO 704:2022 §7.3.3)'
       - type: expression
-        designation: "Acid Red 1"
+        designation: 'Acid Red 1'
         normative_status: admitted
     definition:
       - type: intensional
-        content: "An azo dye used as a colorant in food, cosmetics, and textiles."
+        content: 'An azo dye used as a colorant in food, cosmetics, and textiles.'
 ```
 
 ### Structural formula as non-verbal representation
@@ -80,8 +80,8 @@ localizations:
   eng:
     non_verbal_rep:
       - type: image
-        ref: "structures/sulfuric-acid.svg"
-        text: "H₂SO₄ — two hydroxyl groups bonded to a central sulfur atom with two double-bonded oxygens"
+        ref: 'structures/sulfuric-acid.svg'
+        text: 'H₂SO₄ — two hydroxyl groups bonded to a central sulfur atom with two double-bonded oxygens'
 ```
 
 See [Non-verbal Entities](/model/non-verbal) for the model.
@@ -124,13 +124,13 @@ localizations:
   eng:
     dates:
       - type: accepted
-        date: "1800-01-01"
-        event_description: "sulphuric acid in established use"
+        date: '1800-01-01'
+        event_description: 'sulphuric acid in established use'
       - type: amended
-        date: "1957-01-01"
+        date: '1957-01-01'
         event_description: "IUPAC 1957 nomenclature standardizes 'sulfuric acid'"
       - type: amended
-        date: "1990-01-01"
+        date: '1990-01-01'
         event_description: "IUPAC spelling standardization to 'sulfur'"
     terms:
       - type: expression
@@ -144,13 +144,13 @@ localizations:
 
 ## Results
 
-| Metric | Before Glossarist | With Glossarist |
-|--------|-------------------|-----------------|
-| Designation history auditability | Per-edition prose | Structured `dates[]` lifecycle events per concept |
-| Cross-language name alignment | Manual per release | Localizations map enforces structural parity |
-| Appellation vs term distinction | Conflated | Appellation role recorded in `usage_info` per ISO 704 §7.3.3 |
-| Structural formula preservation | Per-PDF | `non_verbal_rep[]` indexed alongside terms |
-| SKOS publication | Per-release manual export | Auto-generated RDF |
+| Metric                           | Before Glossarist         | With Glossarist                                              |
+| -------------------------------- | ------------------------- | ------------------------------------------------------------ |
+| Designation history auditability | Per-edition prose         | Structured `dates[]` lifecycle events per concept            |
+| Cross-language name alignment    | Manual per release        | Localizations map enforces structural parity                 |
+| Appellation vs term distinction  | Conflated                 | Appellation role recorded in `usage_info` per ISO 704 §7.3.3 |
+| Structural formula preservation  | Per-PDF                   | `non_verbal_rep[]` indexed alongside terms                   |
+| SKOS publication                 | Per-release manual export | Auto-generated RDF                                           |
 
 ## Try it
 

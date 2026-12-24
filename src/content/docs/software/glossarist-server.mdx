@@ -17,23 +17,23 @@ vocabularies at [vocab.oimlsmart.org](https://vocab.oimlsmart.org).
 
 ## Surfaces
 
-| Surface | Route | What it serves |
-|---|---|---|
-| Origin front door | `/` | Deployment-branded landing page rendered live from D1 + `site-config.json` |
-| Human browser | `/vocab/` | The [Concept Browser](/docs/software/concept-browser) build — per-concept pages, search, relation sphere, edition series |
-| Interactive API docs | `/docs` | Zero-CDN API explorer generated live from `/openapi.json` |
-| FAIR identifiers | `/id/{register}/concept/{uuid}` | Dereferenceable IRIs, content-negotiated (303) |
-| REST API | `/v1/*` | Registers, editions, concepts, relations, lineage, citations, exports |
-| Ask | `/v1/ask` | Natural-language answers grounded in register entries, with citations — one-hop concept-graph expansion (typed relations, edition lineage, hyperedges) with `?graph=off` as the flat-RAG control |
-| SPARQL | `/sparql` | Read-only SPARQL 1.1 over the whole corpus, named graphs per register |
-| Agents | `/mcp` · `/llms.txt` | [Glossarist MCP](/docs/software/glossarist-mcp) over Streamable HTTP + AI discovery indexes |
-| Trust | `/v1/keys` · `/conformance` | Verifiable entry/entity credentials (with issuer status-list resolution), self-checked conformance classes |
-| Catalog & provenance | `/dcat` · `/prov` | DCAT 3 catalogue, PROV-O build provenance |
-| Ontology & shapes | `/ontologies/gloss` · `/ontologies/re` | Bundled GLOSS and recognized-entity (`re`) OWL ontologies + SHACL validation shapes (`/ontologies/gloss-shacl`, `/ontologies/re-shacl`) |
-| API stability | `/changelog` | Public API changelog and `/v1` additive-change stability policy |
-| OAuth discovery | `/.well-known/oauth-protected-resource/mcp` | RFC 9728 OAuth Protected Resource Metadata for `/mcp` — authorization server = configured `OIDC_ISSUER` (404 `oauth_not_configured` when unset) |
-| Product webhooks | `/admin/events` · outbox | Signed (`X-Glossarist-Signature: t=…,v1=…`, ±300 s replay window) deliveries of `proposal.state-changed`, `register.build-published`, and `catalog.updated` from a D1 outbox with 24 h exponential-backoff retries |
-| Operations | `/hooks/cloudflare-issues` | Cloudflare Notifications webhook receiver (secret-checked, 15-minute body-hash replay window) |
+| Surface              | Route                                       | What it serves                                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Origin front door    | `/`                                         | Deployment-branded landing page rendered live from D1 + `site-config.json`                                                                                                                                         |
+| Human browser        | `/vocab/`                                   | The [Concept Browser](/docs/software/concept-browser) build — per-concept pages, search, relation sphere, edition series                                                                                           |
+| Interactive API docs | `/docs`                                     | Zero-CDN API explorer generated live from `/openapi.json`                                                                                                                                                          |
+| FAIR identifiers     | `/id/{register}/concept/{uuid}`             | Dereferenceable IRIs, content-negotiated (303)                                                                                                                                                                     |
+| REST API             | `/v1/*`                                     | Registers, editions, concepts, relations, lineage, citations, exports                                                                                                                                              |
+| Ask                  | `/v1/ask`                                   | Natural-language answers grounded in register entries, with citations — one-hop concept-graph expansion (typed relations, edition lineage, hyperedges) with `?graph=off` as the flat-RAG control                   |
+| SPARQL               | `/sparql`                                   | Read-only SPARQL 1.1 over the whole corpus, named graphs per register                                                                                                                                              |
+| Agents               | `/mcp` · `/llms.txt`                        | [Glossarist MCP](/docs/software/glossarist-mcp) over Streamable HTTP + AI discovery indexes                                                                                                                        |
+| Trust                | `/v1/keys` · `/conformance`                 | Verifiable entry/entity credentials (with issuer status-list resolution), self-checked conformance classes                                                                                                         |
+| Catalog & provenance | `/dcat` · `/prov`                           | DCAT 3 catalogue, PROV-O build provenance                                                                                                                                                                          |
+| Ontology & shapes    | `/ontologies/gloss` · `/ontologies/re`      | Bundled GLOSS and recognized-entity (`re`) OWL ontologies + SHACL validation shapes (`/ontologies/gloss-shacl`, `/ontologies/re-shacl`)                                                                            |
+| API stability        | `/changelog`                                | Public API changelog and `/v1` additive-change stability policy                                                                                                                                                    |
+| OAuth discovery      | `/.well-known/oauth-protected-resource/mcp` | RFC 9728 OAuth Protected Resource Metadata for `/mcp` — authorization server = configured `OIDC_ISSUER` (404 `oauth_not_configured` when unset)                                                                    |
+| Product webhooks     | `/admin/events` · outbox                    | Signed (`X-Glossarist-Signature: t=…,v1=…`, ±300 s replay window) deliveries of `proposal.state-changed`, `register.build-published`, and `catalog.updated` from a D1 outbox with 24 h exponential-backoff retries |
+| Operations           | `/hooks/cloudflare-issues`                  | Cloudflare Notifications webhook receiver (secret-checked, 15-minute body-hash replay window)                                                                                                                      |
 
 Every response is content-negotiated (JSON-LD default, Turtle, TBX, CSV, JSON),
 cache-validated (ETag/304), CORS-open, and errors are RFC 9457 Problem Details.

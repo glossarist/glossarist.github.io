@@ -9,24 +9,24 @@ description: "ISO 10241-1:2011 §5.3 Table 1 data categories for standardized te
 
 ## Primary data categories (ISO 10241-1 §5.3 Table 1)
 
-| ISO 10241-1 data category | Mandatory? | Repeatable? | Glossarist field | Notes |
-|---------------------------|------------|-------------|------------------|-------|
-| entry number | mandatory | non-repeatable | `ManagedConcept.identifier` (rendered as `termid` in YAML) | Glossarist also accepts `uri` for URN-based identifiers |
-| term (in order: preferred, admitted, deprecated) | mandatory | repeatable | `LocalizedConcept.designations[]` with `normative_status: preferred \| admitted \| deprecated` | Five-half-high-dots slot holder (ISO 10241-1 §6.2) is not needed — Glossarist's `designation` field is optional during draft |
-| grammatical info (gender, number, part of speech) | optional | repeatable (per term) | `Designation.grammar_info.{gender, number, part_of_speech}` | Driven by [ISO 12620](https://www.iso.org/standard/37244.html) taxonomies in Glossarist |
-| language code / script code | optional | repeatable | `LocalizedConcept.language` (ISO 639-3) + `LocalizedConcept.script` (ISO 15924) | The localizations map is keyed by language code |
-| geographical use | optional | repeatable | `Designation.geographical_area` (country code) | |
-| pronunciation | optional | repeatable | `Designation.pronunciation` | IPA notation expected |
-| normative status | optional | repeatable | `Designation.normative_status` | `preferred \| admitted \| deprecated` |
-| letter symbol | optional (mandatory if internationally standardized) | repeatable | `Designation` with `type: letter_symbol` | See [Term Types](/model/term-types) for the full designation vocabulary |
-| graphical symbol | optional (mandatory if internationally standardized) | repeatable | `Designation` with `type: graphical_symbol` | |
-| definition | mandatory (unless non-verbal representation is used) | non-repeatable | `LocalizedConcept.definition[]` of `DetailedDefinition` objects | Glossarist permits multiple definitions per language (intensional + partitive + translated) — see [Definitions](/model/definitions) |
-| non-verbal representation | mandatory if exists | non-repeatable | `LocalizedConcept.non_verbal_rep[]` (`type: image \| table \| formula` with `ref` or `text`) | See [Non-verbal Entities](/model/non-verbal) |
-| example | optional | repeatable | `LocalizedConcept.examples[]` | |
-| note to entry | optional | repeatable | `LocalizedConcept.notes[]` | Glossarist separates `notes` from `annotations` (editorial vs reader-facing) |
-| note to term | optional | repeatable | `Designation.usage_info` | Free-text usage note attached to the designation |
-| note to definition | optional | repeatable | `DetailedDefinition.examples[]` (scoped) | Scoped sub-examples; free-text notes on definitions are not modeled separately |
-| source | optional | repeatable | `ConceptSource` on the relevant object | See [Sources](/model/sources) for the model |
+| ISO 10241-1 data category                         | Mandatory?                                           | Repeatable?           | Glossarist field                                                                               | Notes                                                                                                                               |
+| ------------------------------------------------- | ---------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| entry number                                      | mandatory                                            | non-repeatable        | `ManagedConcept.identifier` (rendered as `termid` in YAML)                                     | Glossarist also accepts `uri` for URN-based identifiers                                                                             |
+| term (in order: preferred, admitted, deprecated)  | mandatory                                            | repeatable            | `LocalizedConcept.designations[]` with `normative_status: preferred \| admitted \| deprecated` | Five-half-high-dots slot holder (ISO 10241-1 §6.2) is not needed — Glossarist's `designation` field is optional during draft        |
+| grammatical info (gender, number, part of speech) | optional                                             | repeatable (per term) | `Designation.grammar_info.{gender, number, part_of_speech}`                                    | Driven by [ISO 12620](https://www.iso.org/standard/37244.html) taxonomies in Glossarist                                             |
+| language code / script code                       | optional                                             | repeatable            | `LocalizedConcept.language` (ISO 639-3) + `LocalizedConcept.script` (ISO 15924)                | The localizations map is keyed by language code                                                                                     |
+| geographical use                                  | optional                                             | repeatable            | `Designation.geographical_area` (country code)                                                 |                                                                                                                                     |
+| pronunciation                                     | optional                                             | repeatable            | `Designation.pronunciation`                                                                    | IPA notation expected                                                                                                               |
+| normative status                                  | optional                                             | repeatable            | `Designation.normative_status`                                                                 | `preferred \| admitted \| deprecated`                                                                                               |
+| letter symbol                                     | optional (mandatory if internationally standardized) | repeatable            | `Designation` with `type: letter_symbol`                                                       | See [Term Types](/model/term-types) for the full designation vocabulary                                                             |
+| graphical symbol                                  | optional (mandatory if internationally standardized) | repeatable            | `Designation` with `type: graphical_symbol`                                                    |                                                                                                                                     |
+| definition                                        | mandatory (unless non-verbal representation is used) | non-repeatable        | `LocalizedConcept.definition[]` of `DetailedDefinition` objects                                | Glossarist permits multiple definitions per language (intensional + partitive + translated) — see [Definitions](/model/definitions) |
+| non-verbal representation                         | mandatory if exists                                  | non-repeatable        | `LocalizedConcept.non_verbal_rep[]` (`type: image \| table \| formula` with `ref` or `text`)   | See [Non-verbal Entities](/model/non-verbal)                                                                                        |
+| example                                           | optional                                             | repeatable            | `LocalizedConcept.examples[]`                                                                  |                                                                                                                                     |
+| note to entry                                     | optional                                             | repeatable            | `LocalizedConcept.notes[]`                                                                     | Glossarist separates `notes` from `annotations` (editorial vs reader-facing)                                                        |
+| note to term                                      | optional                                             | repeatable            | `Designation.usage_info`                                                                       | Free-text usage note attached to the designation                                                                                    |
+| note to definition                                | optional                                             | repeatable            | `DetailedDefinition.examples[]` (scoped)                                                       | Scoped sub-examples; free-text notes on definitions are not modeled separately                                                      |
+| source                                            | optional                                             | repeatable            | `ConceptSource` on the relevant object                                                         | See [Sources](/model/sources) for the model                                                                                         |
 
 ## Mandatory/optional summary
 
@@ -42,11 +42,11 @@ Everything else is optional. Glossarist's validators enforce the same three inva
 
 ISO 10241-1 specifies three orders for terminological entries in a published standard:
 
-| Order | Description | Glossarist support |
-|-------|-------------|---------------------|
-| **Systematic** (preferred) | Arranged according to the concept system | The concept-browser renders datasets in concept-system order by default — see [Concept System Types](/model/concept-system-types) |
-| **Mixed** | Concept-system-derived headings, language-specific within | The `domains` field on `ManagedConcept` enables grouping; the browser can sort by domain |
-| **Language-specific** (least preferred) | Alphabetical or per-language convention | Not recommended; the browser can render this via `tags` filtering |
+| Order                                   | Description                                               | Glossarist support                                                                                                                |
+| --------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Systematic** (preferred)              | Arranged according to the concept system                  | The concept-browser renders datasets in concept-system order by default — see [Concept System Types](/model/concept-system-types) |
+| **Mixed**                               | Concept-system-derived headings, language-specific within | The `domains` field on `ManagedConcept` enables grouping; the browser can sort by domain                                          |
+| **Language-specific** (least preferred) | Alphabetical or per-language convention                   | Not recommended; the browser can render this via `tags` filtering                                                                 |
 
 For multilingual standards, ISO 10241-1 §5.1.4 requires the order within each subdivision to **not** be language-specific. Glossarist's localization-keyed model (`localizations: { eng: …, fra: … }`) makes this natural — the same concept appears once with multiple language entries.
 
@@ -63,16 +63,16 @@ ISO 10241-1 §5.2 requires documentation of:
 
 Glossarist's data model maps cleanly to [TBX](https://www.iso.org/standard/62510.html) (TermBase eXchange, ISO 30042). [glossarist-ruby](/docs/software/glossarist-ruby) exports TBX for any dataset (`glossarist export --format tbx`). The mapping is:
 
-| TBX element | Glossarist field |
-|-------------|------------------|
-| `<termEntry>` | `ManagedConcept` |
-| `<descrip type="definition">` | `LocalizedConcept.definition[].content` |
-| `<descrip type="subjectField">` | `ManagedConcept.domains` |
-| `<term>` | `Designation.designation` |
-| `<termNote type="termType">` | `Designation.term_type` |
+| TBX element                      | Glossarist field                          |
+| -------------------------------- | ----------------------------------------- |
+| `<termEntry>`                    | `ManagedConcept`                          |
+| `<descrip type="definition">`    | `LocalizedConcept.definition[].content`   |
+| `<descrip type="subjectField">`  | `ManagedConcept.domains`                  |
+| `<term>`                         | `Designation.designation`                 |
+| `<termNote type="termType">`     | `Designation.term_type`                   |
 | `<termNote type="partOfSpeech">` | `Designation.grammar_info.part_of_speech` |
-| `<admin type="source">` | `ConceptSource` |
-| `<admin type="entryStatus">` | `LocalizedConcept.entry_status` |
+| `<admin type="source">`          | `ConceptSource`                           |
+| `<admin type="entryStatus">`     | `LocalizedConcept.entry_status`           |
 
 For the full TBX emission reference, see the [glossarist-ruby](/docs/software/glossarist-ruby) documentation.
 
@@ -81,7 +81,7 @@ For the full TBX emission reference, see the [glossarist-ruby](/docs/software/gl
 A minimal ISO 10241-1-compliant terminological entry in Glossarist YAML:
 
 ```yaml
-termid: "3.1.1.1"
+termid: '3.1.1.1'
 status: valid
 
 localizations:
@@ -95,10 +95,10 @@ localizations:
           part_of_speech: noun
     definition:
       - type: intensional
-        content: "A concrete or abstract thing."
+        content: 'A concrete or abstract thing.'
     sources:
       - type: authoritative
-        origin: "ISO 19107:2003"
+        origin: 'ISO 19107:2003'
 ```
 
 This satisfies all three ISO 10241-1 mandatory categories (entry number, term, definition) plus several optional ones (part of speech, source).

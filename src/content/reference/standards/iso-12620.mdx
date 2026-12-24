@@ -1,5 +1,5 @@
 ---
-title: "ISO 12620: Data Categories"
+title: 'ISO 12620: Data Categories'
 description: Data category registry for terminology — the controlled vocabulary of term type classifications and metadata fields
 ---
 
@@ -29,15 +29,23 @@ Without ISO 12620, every terminology system invents its own field names and valu
 The most prominent ISO 12620 contribution to Glossarist is the **term type** vocabulary. Every designation in Glossarist can carry a `term_type` field whose value must come from the ISO 12620 / TBX registry. The classification applies across all seven designation types:
 
 <figure>
-  <img src="/images/model/Designations.png" alt="UML class diagram of the Designation type hierarchy" />
-  <figcaption><strong>Designation type hierarchy.</strong> The seven designation types (expression, abbreviation, symbol, letter_symbol, graphical_symbol, prefix, suffix) all inherit the <code>term_type</code> field, which classifies each designation using the ISO 12620 data category registry.</figcaption>
+  <img
+    src="/images/model/Designations.png"
+    alt="UML class diagram of the Designation type hierarchy"
+  />
+  <figcaption>
+    <strong>Designation type hierarchy.</strong> The seven designation types (expression,
+    abbreviation, symbol, letter_symbol, graphical_symbol, prefix, suffix) all inherit the{' '}
+    <code>term_type</code> field, which classifies each designation using the ISO 12620 data
+    category registry.
+  </figcaption>
 </figure>
 
-| Category | Term type values |
-|----------|-----------------|
-| **Orthographic / structural** | `full_form`, `abbreviation`, `acronym`, `initialism`, `clipped_term`, `short_form`, `transliterated_form`, `transcribed_form`, `truncation`, `variant` |
-| **Symbolic / formulaic** | `symbol`, `formula`, `equation`, `logical_expression`, `mathematical_expression`, `reference_symbol`, `figure_symbol`, `graphic_symbol`, `letter_symbol`, `roman_numeral` |
-| **Usage / provenance** | `code`, `common_name`, `entry_term`, `internationalism`, `international_scientific_term`, `part_number`, `phrase`, `phraseological_unit`, `scientific_name`, `shortcut`, `sku`, `standard_text`, `synonym`, `synonymous_phrase` |
+| Category                      | Term type values                                                                                                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Orthographic / structural** | `full_form`, `abbreviation`, `acronym`, `initialism`, `clipped_term`, `short_form`, `transliterated_form`, `transcribed_form`, `truncation`, `variant`                                                                          |
+| **Symbolic / formulaic**      | `symbol`, `formula`, `equation`, `logical_expression`, `mathematical_expression`, `reference_symbol`, `figure_symbol`, `graphic_symbol`, `letter_symbol`, `roman_numeral`                                                       |
+| **Usage / provenance**        | `code`, `common_name`, `entry_term`, `internationalism`, `international_scientific_term`, `part_number`, `phrase`, `phraseological_unit`, `scientific_name`, `shortcut`, `sku`, `standard_text`, `synonym`, `synonymous_phrase` |
 
 See [Term Types](/model/term-types) for the full taxonomy with definitions.
 
@@ -46,47 +54,47 @@ See [Term Types](/model/term-types) for the full taxonomy with definitions.
 ISO 12620 defines a closed list of parts of speech. Glossarist implements this via `grammar_info.part_of_speech`:
 
 | ISO 12620 value | Glossarist value |
-|-----------------|------------------|
-| `noun` | `noun` |
-| `verb` | `verb` |
-| `adjective` | `adj` |
-| `adverb` | `adverb` |
-| `preposition` | `preposition` |
-| `participle` | `participle` |
+| --------------- | ---------------- |
+| `noun`          | `noun`           |
+| `verb`          | `verb`           |
+| `adjective`     | `adj`            |
+| `adverb`        | `adverb`         |
+| `preposition`   | `preposition`    |
+| `participle`    | `participle`     |
 
 ### Grammatical number
 
 | ISO 12620 value | Glossarist value |
-|-----------------|------------------|
-| `singular` | `singular` |
-| `dual` | `dual` |
-| `plural` | `plural` |
+| --------------- | ---------------- |
+| `singular`      | `singular`       |
+| `dual`          | `dual`           |
+| `plural`        | `plural`         |
 
 ### Grammatical gender
 
-| ISO 12620 value | Glossarist value |
-|-----------------|------------------|
-| `masculine` | `masculine` |
-| `feminine` | `feminine` |
-| `neuter` | `neuter` |
-| `common` | `common` (for languages that combine m/f) |
+| ISO 12620 value | Glossarist value                          |
+| --------------- | ----------------------------------------- |
+| `masculine`     | `masculine`                               |
+| `feminine`      | `feminine`                                |
+| `neuter`        | `neuter`                                  |
+| `common`        | `common` (for languages that combine m/f) |
 
 ### Source status
 
 ISO 12620 / TBX defines how a source relates to the entry it documents. Glossarist implements these as the `ConceptSource.status` field. Each describes how the entry's content relates to the cited source:
 
-| Status | Meaning |
-|--------|---------|
-| `identical` | Content is identical to what appears in the source |
-| `modified` | Content has been modified from the source |
-| `restyle` | Content has been restyled (formatting changes only) |
-| `context_added` | Additional context has been added to the source content |
-| `generalisation` | Content is a generalisation of the source content |
-| `specialisation` | Content is a specialisation of the source content |
-| `unspecified` | The relationship to the source is unspecified |
-| `similar` | Content is similar but not identical to the source |
-| `related` | Content is related to the source but not derived from it |
-| `not_equal` | Content explicitly differs from the source |
+| Status           | Meaning                                                  |
+| ---------------- | -------------------------------------------------------- |
+| `identical`      | Content is identical to what appears in the source       |
+| `modified`       | Content has been modified from the source                |
+| `restyle`        | Content has been restyled (formatting changes only)      |
+| `context_added`  | Additional context has been added to the source content  |
+| `generalisation` | Content is a generalisation of the source content        |
+| `specialisation` | Content is a specialisation of the source content        |
+| `unspecified`    | The relationship to the source is unspecified            |
+| `similar`        | Content is similar but not identical to the source       |
+| `related`        | Content is related to the source but not derived from it |
+| `not_equal`      | Content explicitly differs from the source               |
 
 The optional `modification` field on each `ConceptSource` provides a free-text description of what changed relative to the original.
 

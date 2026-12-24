@@ -60,16 +60,19 @@ Move `index.md` → `astro/src/pages/index.astro` (uses HomePage component)
 ### 3.3 — Replace `posts.data.ts` logic
 
 Old:
+
 ```ts
 import { createContentLoader } from 'vitepress'
 export default createContentLoader('blog/*.md', { ... })
 ```
 
 New — in any Astro page or component:
+
 ```ts
 import { getCollection } from 'astro:content'
-const posts = (await getCollection('blog'))
-  .sort((a, b) => Date.parse(b.data.date) - Date.parse(a.data.date))
+const posts = (await getCollection('blog')).sort(
+  (a, b) => Date.parse(b.data.date) - Date.parse(a.data.date),
+)
 ```
 
 This is now type-safe and validated by the schema.
@@ -79,13 +82,14 @@ This is now type-safe and validated by the schema.
 VitePress sidebars are configured inline in `.vitepress/config.ts`. Port each section's sidebar to a data file:
 
 `astro/src/data/sidebars.ts`:
+
 ```ts
 export const sidebars = {
-  '/docs/desktop/': [ /* desktop sidebar from config.ts */ ],
-  '/docs/model/': [ /* model sidebar */ ],
-  '/docs/core-concepts/': [ /* core-concepts sidebar */ ],
-  '/docs/adopt/': [ /* adopt sidebar */ ],
-  '/docs/software/': [ /* software sidebar */ ],
+  '/docs/desktop/': [/* desktop sidebar from config.ts */],
+  '/docs/model/': [/* model sidebar */],
+  '/docs/core-concepts/': [/* core-concepts sidebar */],
+  '/docs/adopt/': [/* adopt sidebar */],
+  '/docs/software/': [/* software sidebar */],
 }
 ```
 

@@ -1,16 +1,19 @@
 # 06 — Replace duck-typing patterns with proper type guards
 
 ## Status
+
 ◐ In progress (no `respond_to?`-equivalent in TS; this TODO covers `typeof`/`instanceof` discipline)
 
 ## Motivation
 
 Project's global rules forbid:
+
 - `send` to call private methods
 - `instance_variable_set`/`get`
 - `respond_to?` for type checking
 
 TS analogs of these anti-patterns:
+
 - `(obj as any).privateMethod()` — bypasses type system
 - `obj['somePrivateField']` — bypasses encapsulation
 - `if (typeof obj.method === 'function')` instead of a proper type guard

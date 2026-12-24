@@ -13,14 +13,14 @@ Use these fields when a definition alone is insufficient. Especially common in a
 
 Glossarist distinguishes examples from notes structurally (as separate fields with `sources`); the ISO §6.6 sub-kinds are an editorial distinction carried by the entry's content and cited sources rather than a schema field:
 
-| ISO 704 §6.6 | Glossarist field | When to use |
-|--------------|------------------|-------------|
-| §6.6.2 Context | `LocalizedConcept.examples[]` (cited, with `sources`) | Cited text that lets readers infer the concept by implication |
-| §6.6.3 Encyclopaedic description | `LocalizedConcept.notes[]` | Detail beyond essential characteristics — non-delimiting info |
-| §6.6.4 Explanation | `LocalizedConcept.notes[]` | Paraphrase in simpler/different words |
-| §6.6.5 Note | `LocalizedConcept.notes[]` | Non-essential characteristics or optional parts |
-| §6.6.6 Example | `LocalizedConcept.examples[]` | Specific object instantiating the concept |
-| §6.6.7 Other description | `LocalizedConcept.notes[]` | Historical, cultural, or usage commentary |
+| ISO 704 §6.6                     | Glossarist field                                      | When to use                                                   |
+| -------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------- |
+| §6.6.2 Context                   | `LocalizedConcept.examples[]` (cited, with `sources`) | Cited text that lets readers infer the concept by implication |
+| §6.6.3 Encyclopaedic description | `LocalizedConcept.notes[]`                            | Detail beyond essential characteristics — non-delimiting info |
+| §6.6.4 Explanation               | `LocalizedConcept.notes[]`                            | Paraphrase in simpler/different words                         |
+| §6.6.5 Note                      | `LocalizedConcept.notes[]`                            | Non-essential characteristics or optional parts               |
+| §6.6.6 Example                   | `LocalizedConcept.examples[]`                         | Specific object instantiating the concept                     |
+| §6.6.7 Other description         | `LocalizedConcept.notes[]`                            | Historical, cultural, or usage commentary                     |
 
 ## Contexts (§6.6.2)
 
@@ -35,12 +35,12 @@ localizations:
         type: expression
         normative_status: preferred
     definition:
-      - content: "A wrench used to apply a measured torque..."
+      - content: 'A wrench used to apply a measured torque...'
     examples:
       - content: "Use a torque wrench to tighten the bolts to 25 N·m per the manufacturer's specification."
         sources:
           - type: authoritative
-            origin: "ISO 6789-1:2017, §6.2"
+            origin: 'ISO 6789-1:2017, §6.2'
 ```
 
 Per ISO 704:2022 §6.6.2, contexts are valuable because they show the term in actual use, which can be more informative than a definition for ambiguous concepts.
@@ -49,13 +49,13 @@ Per ISO 704:2022 §6.6.2, contexts are valuable because they show the term in ac
 
 An **encyclopaedic description** provides detail beyond the essential characteristics — non-delimiting information that enriches understanding. Distinguished from a definition: a definition's main purpose is to distinguish the concept; an encyclopaedic description's main purpose is to inform.
 
-> **EXAMPLE (ISO 704:2022 §6.6.3)** — An encyclopaedic source for *penguin* would mention that they live in the south temperate and Antarctic regions. This information is NOT part of the definition (it doesn't distinguish penguins from other birds) but it's useful encyclopaedic context.
+> **EXAMPLE (ISO 704:2022 §6.6.3)** — An encyclopaedic source for _penguin_ would mention that they live in the south temperate and Antarctic regions. This information is NOT part of the definition (it doesn't distinguish penguins from other birds) but it's useful encyclopaedic context.
 
 ```yaml
 localizations:
   eng:
     notes:
-      - content: "Penguins are found in the Southern Hemisphere, with the exception of the Galápagos penguin which lives near the equator."
+      - content: 'Penguins are found in the Southern Hemisphere, with the exception of the Galápagos penguin which lives near the equator.'
 ```
 
 ## Explanations (§6.6.4)
@@ -66,9 +66,9 @@ An **explanation** paraphrases the concept in simpler or different words, often 
 localizations:
   eng:
     definition:
-      - content: "Pointing device that detects movement by means of rollers and light sensors..."
+      - content: 'Pointing device that detects movement by means of rollers and light sensors...'
     notes:
-      - content: "The computer mouse, named from its shape and size, is a piece of hardware used as a pointing device for onscreen data and for executing functions by clicking its surface."
+      - content: 'The computer mouse, named from its shape and size, is a piece of hardware used as a pointing device for onscreen data and for executing functions by clicking its surface.'
 ```
 
 ## Notes (§6.6.5)
@@ -79,9 +79,9 @@ A **note** describes non-essential characteristics or optional parts often assoc
 localizations:
   eng:
     definition:
-      - content: "Computer mouse in which movement is detected by light sensors."
+      - content: 'Computer mouse in which movement is detected by light sensors.'
     notes:
-      - content: "Optical mice are available in wired and wireless options."
+      - content: 'Optical mice are available in wired and wireless options.'
 ```
 
 ## Examples (§6.6.6)
@@ -95,7 +95,7 @@ localizations:
       - content: "ISO 7010 — P004 'Warning: Guarded machinery' instantiates the concept 'single safety sign'."
     non_verbal_rep:
       - type: image
-        ref: "/images/iso-7010-p004.svg"
+        ref: '/images/iso-7010-p004.svg'
 ```
 
 ## Other descriptions (§6.6.7)
@@ -106,22 +106,22 @@ Historical, cultural, or usage commentary. Often cited from existing sources. No
 localizations:
   eng:
     notes:
-      - content: "The Internet of Things (IoT) has broad use in industry and society today. Various IoT applications and services have adopted techniques that were not possible a few years ago..."
+      - content: 'The Internet of Things (IoT) has broad use in industry and society today. Various IoT applications and services have adopted techniques that were not possible a few years ago...'
         sources:
           - type: authoritative
-            origin: "ISO/IEC 30141:2018, Introduction"
+            origin: 'ISO/IEC 30141:2018, Introduction'
 ```
 
 ## When to use each
 
-| If the reader needs... | Use |
-|-----------------------|-----|
-| To see the concept in actual use | Context |
-| Non-distinguishing background detail | Encyclopaedic description |
-| A simpler paraphrase of the definition | Explanation |
-| To know about optional/related characteristics | Note |
-| A concrete instance | Example |
-| Historical or cultural commentary | Other description |
+| If the reader needs...                         | Use                       |
+| ---------------------------------------------- | ------------------------- |
+| To see the concept in actual use               | Context                   |
+| Non-distinguishing background detail           | Encyclopaedic description |
+| A simpler paraphrase of the definition         | Explanation               |
+| To know about optional/related characteristics | Note                      |
+| A concrete instance                            | Example                   |
+| Historical or cultural commentary              | Other description         |
 
 ## Indicating sources (§6.7)
 
@@ -129,20 +129,22 @@ ISO 704:2022 §6.7 requires that definitions and supplementary information be ac
 
 ```yaml
 notes:
-  - content: "..."
+  - content: '...'
     sources:
       - type: authoritative
-        origin: "ISO/IEC 30141:2018, Introduction"
+        origin: 'ISO/IEC 30141:2018, Introduction'
 ```
 
 ## Validator support
 
 Glossarist's schema and model validators check:
+
 - `examples[]` entries have non-empty `content`
 - `notes[]` entries have non-empty `content`
 - `sources[]` entries follow the `ConceptSource` shape when present
 
 What is NOT auto-checked:
+
 - Whether the cited source actually exists (requires cross-dataset resolution)
 - Whether the context's `content` actually contains the designation (would require NLP)
 

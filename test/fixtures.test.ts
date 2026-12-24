@@ -39,8 +39,9 @@ describe('Test fixtures (test/__fixtures__/)', () => {
 
     it('FIXTURE_EXTERNAL_NO_PROVIDED_BY has status:external and no provided_by', () => {
       expect(FIXTURE_EXTERNAL_NO_PROVIDED_BY.status).toBe('external')
-      const hasProvidedBy = (FIXTURE_EXTERNAL_NO_PROVIDED_BY.related ?? [])
-        .some(r => r.type === 'provided_by')
+      const hasProvidedBy = (FIXTURE_EXTERNAL_NO_PROVIDED_BY.related ?? []).some(
+        (r) => r.type === 'provided_by',
+      )
       expect(hasProvidedBy).toBe(false)
     })
 
@@ -56,15 +57,16 @@ describe('Test fixtures (test/__fixtures__/)', () => {
     it('FIXTURE_PARTITIVE_VALID has 3 members with distinct multiplicities', () => {
       const members = FIXTURE_PARTITIVE_VALID.members ?? []
       expect(members.length).toBe(3)
-      const counts = members.map(m => `${m.presence ?? 'required'} · ${m.count ?? 'exactly_one'}`)
+      const counts = members.map((m) => `${m.presence ?? 'required'} · ${m.count ?? 'exactly_one'}`)
       expect(counts).toContain('required · exactly_one')
       expect(counts).toContain('required · at_least_one')
       expect(counts).toContain('optional · exactly_one')
     })
 
     it('FIXTURE_PARTITIVE_INVALID_MECE has the bad combo', () => {
-      const bad = (FIXTURE_PARTITIVE_INVALID_MECE.members ?? [])
-        .find(m => m.presence === 'optional' && m.count === 'at_least_one')
+      const bad = (FIXTURE_PARTITIVE_INVALID_MECE.members ?? []).find(
+        (m) => m.presence === 'optional' && m.count === 'at_least_one',
+      )
       expect(bad).toBeTruthy()
     })
 
@@ -78,7 +80,7 @@ describe('Test fixtures (test/__fixtures__/)', () => {
 
     it('FIXTURE_GENERIC_MISSING_CHARACTERISTIC is missing delimitingCharacteristic', () => {
       const members = FIXTURE_GENERIC_MISSING_CHARACTERISTIC.members ?? []
-      const allMissing = members.every(m => !m.delimitingCharacteristic)
+      const allMissing = members.every((m) => !m.delimitingCharacteristic)
       expect(allMissing).toBe(true)
     })
 

@@ -16,7 +16,7 @@ npm install astro-pagefind
 // astro.config.mjs
 import pagefind from 'astro-pagefind'
 export default defineConfig({
-  integrations: [/* ... */, pagefind()],
+  integrations: [, /* ... */ pagefind()],
 })
 ```
 
@@ -52,7 +52,7 @@ Match VitePress behavior — it shows a search modal triggered by Ctrl/Cmd+K or 
 VitePress binds Cmd+K / Ctrl+K to focus search. Reproduce:
 
 ```js
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
     e.preventDefault()
     document.getElementById('search-input')?.focus()
@@ -65,6 +65,7 @@ document.addEventListener('keydown', e => {
 ### Port from `.vitepress/config.ts`
 
 The nav structure:
+
 ```
 - Model (dropdown: Overview, Concepts, Designations, Relationships, Sources, Datasets & Sections, Non-verbal Entities, Term Types, Standards)
 - Reference (dropdown: Overview, Schema Browser, Entity Fields, Ontology Browser)
@@ -121,6 +122,7 @@ export const nav = [
 ### Per-section sidebars
 
 VitePress configures 5 distinct sidebars keyed by URL prefix:
+
 - `/docs/desktop/`
 - `/docs/model/`
 - `/docs/core-concepts/`
@@ -142,10 +144,10 @@ export const sidebars: Record<string, SidebarGroup[]> = {
     },
     // ... Tutorials, Interface Reference, Topics
   ],
-  '/docs/model/': [ /* ... */ ],
-  '/docs/core-concepts/': [ /* ... */ ],
-  '/docs/adopt/': [ /* ... */ ],
-  '/docs/software/': [ /* ... */ ],
+  '/docs/model/': [/* ... */],
+  '/docs/core-concepts/': [/* ... */],
+  '/docs/adopt/': [/* ... */],
+  '/docs/software/': [/* ... */],
 }
 ```
 

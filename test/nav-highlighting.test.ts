@@ -144,7 +144,10 @@ describe('Nav active highlighting', () => {
     it('does not highlight any dropdown parent on /', () => {
       const header = readHeader('dist/index.html')
       for (const label of ['Model', 'Reference', 'Software', 'Docs', 'Blog', 'About']) {
-        expect(classesOnElementContaining(header, label).some(isActive), `${label} should not be active on home`).toBe(false)
+        expect(
+          classesOnElementContaining(header, label).some(isActive),
+          `${label} should not be active on home`,
+        ).toBe(false)
       }
     })
   })

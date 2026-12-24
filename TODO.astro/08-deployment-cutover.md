@@ -44,10 +44,12 @@ mv package.json.new package.json
 ### 8.2 — Consolidate `public/`
 
 We have two `public/` directories during migration:
+
 - `public/` (VitePress root) — has favicons, robots.txt, CNAME, images
 - `astro/public/` (or symlinked)
 
 After cutover, **merge**:
+
 - Keep `public/CNAME` (critical for Pages)
 - Keep `public/robots.txt`
 - Keep `public/favicon.*`, `public/apple-touch-icon.png`, `public/site.webmanifest`, `public/web-app-manifest-*.png`
@@ -58,16 +60,17 @@ After cutover, **merge**:
 
 ```yaml
 - name: Build
-  run: npm run build   # now runs astro build
+  run: npm run build # now runs astro build
 - name: Upload artifact
   uses: actions/upload-pages-artifact@v4
   with:
-    path: dist   # was .vitepress/dist
+    path: dist # was .vitepress/dist
 ```
 
 ### 8.4 — Update `package.json` scripts
 
 Before (VitePress):
+
 ```json
 "scripts": {
   "dev": "vitepress dev",
@@ -79,6 +82,7 @@ Before (VitePress):
 ```
 
 After (Astro):
+
 ```json
 "scripts": {
   "dev": "astro dev",
@@ -103,12 +107,14 @@ Files to remove (after a 1-2 week cooling-off period post-cutover, in case rollb
 - `index.md` (replaced by `src/pages/index.astro`)
 
 **Do not delete** until:
+
 - Production has run on Astro for 2 weeks with no rollback
 - Git history contains all the cutover commits for forensic recovery
 
 ### 8.6 — Update `CLAUDE.md`
 
 Replace the VitePress architecture section with Astro's:
+
 - Astro project structure
 - Content collections
 - Vue islands
@@ -118,6 +124,7 @@ Replace the VitePress architecture section with Astro's:
 ### 8.7 — Update `lychee.toml`
 
 `include` paths may need updating:
+
 ```toml
 include = [
   "dist/**/*.html"  # was .vitepress/dist
@@ -127,6 +134,7 @@ include = [
 ## Rollback plan
 
 If the Astro build fails in production:
+
 1. Revert the merge commit on `main`.
 2. VitePress build resumes automatically from the previous state.
 3. Investigate the failure on a feature branch.

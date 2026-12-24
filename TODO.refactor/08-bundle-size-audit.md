@@ -1,6 +1,7 @@
 # 08 — Bundle size audit + budget enforcement
 
 ## Status
+
 ☐ Not started
 
 ## Motivation

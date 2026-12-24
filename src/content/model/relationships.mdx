@@ -3,7 +3,6 @@ title: Relationships
 description: Typed semantic relationship types between concepts, defined by the Glossarist concept model
 ---
 
-
 # Relationships
 
 Concepts in Glossarist are connected by **typed semantic relationships** — directional links that express how one concept relates to another. Every relationship has a type, a source concept, and a target concept. See the [RelatedConcept entity definition](/reference/entity-fields#entity-RelatedConcept) for the authoritative field list.
@@ -33,39 +32,46 @@ Relationships are expressed in concept YAML files under the top-level `related` 
 ### Hierarchical relationships
 
 ```yaml
-termid: "3.1.1.1"
+termid: '3.1.1.1'
 status: valid
 eng:
   terms:
     - type: expression
-      designation: "entity"
+      designation: 'entity'
       normative_status: preferred
   definition:
-    - content: "A concrete or abstract thing"
+    - content: 'A concrete or abstract thing'
   sources:
     - type: authoritative
-      origin: "ISO 19107:2003"
+      origin: 'ISO 19107:2003'
 
 # Relationships to other concepts
 related:
   - type: broader
-    content: "3.1.1"          # This concept is narrower than 3.1.1
+    content: '3.1.1' # This concept is narrower than 3.1.1
   - type: narrower
-    content: "3.1.1.1.1"      # This concept is broader than 3.1.1.1.1
+    content: '3.1.1.1.1' # This concept is broader than 3.1.1.1.1
   - type: broader_generic
-    content: "3.1.1"          # BTG: this is a kind of 3.1.1
+    content: '3.1.1' # BTG: this is a kind of 3.1.1
   - type: narrower_partitive
-    content: "3.1.1.1.2"      # NTP: 3.1.1.1.2 is a part of this
+    content: '3.1.1.1.2' # NTP: 3.1.1.1.2 is a part of this
 ```
 
 <figure>
-  <img src="/images/model/relations/binary-has-part.svg" alt="Two concept boxes connected by a labeled arrow. The left box 'bicycle' points to the right box 'wheel' via an arrow labeled 'has_part' (inverse: is_part_of)." loading="lazy" />
-  <figcaption>Binary partitive edge. Use for single pairwise assertions without completeness or multiplicity claims.</figcaption>
+  <img
+    src="/images/model/relations/binary-has-part.svg"
+    alt="Two concept boxes connected by a labeled arrow. The left box 'bicycle' points to the right box 'wheel' via an arrow labeled 'has_part' (inverse: is_part_of)."
+    loading="lazy"
+  />
+  <figcaption>
+    Binary partitive edge. Use for single pairwise assertions without completeness or multiplicity
+    claims.
+  </figcaption>
 </figure>
 
 ### Partitive relations (n-ary)
 
-When a partitive decomposition is *one-to-many* and the membership,
+When a partitive decomposition is _one-to-many_ and the membership,
 completeness, or per-member multiplicity is jointly significant, use
 a `PartitiveHyperedge` (ISO 704:2022 §5.5.4.3) instead of N binary
 `has_part` / `is_part_of` edges. Each hyperedge carries:
@@ -82,10 +88,10 @@ a `PartitiveHyperedge` (ISO 704:2022 §5.5.4.3) instead of N binary
 # relations/viml-112-02-09/measurement-result-composition.yaml
 $id: viml-112-02-09/measurement-result-composition
 type: partitive_relation
-comprehensive: { source: VIM, id: "112-02-09" }
+comprehensive: { source: VIM, id: '112-02-09' }
 members:
-  - ref: { source: VIM, id: "112-02-10" }
-  - ref: { source: VIM, id: "112-03-26" }
+  - ref: { source: VIM, id: '112-02-10' }
+  - ref: { source: VIM, id: '112-03-26' }
 completeness: complete
 criterion: { eng: measurement result composition }
 ```
@@ -101,13 +107,28 @@ the full model, YAML authoring, RDF emission, and validation rules,
 and [Hyperedges](/model/hyperedges) for the shared abstract base.
 
 <figure>
-  <img src="/images/model/relations/generic-tree.svg" alt="ISO 704 generic-relation tree. A superordinate concept 'measurement unit' at the top branches down to 'SI unit' and 'off-system unit', with three dots indicating more specific concepts exist." loading="lazy" />
-  <figcaption>ISO 704 generic relation (genus-species). Tree notation distinguishes it from the partitive rake. A heavy starting line marks a separate terminological dimension; three dots indicate further species exist.</figcaption>
+  <img
+    src="/images/model/relations/generic-tree.svg"
+    alt="ISO 704 generic-relation tree. A superordinate concept 'measurement unit' at the top branches down to 'SI unit' and 'off-system unit', with three dots indicating more specific concepts exist."
+    loading="lazy"
+  />
+  <figcaption>
+    ISO 704 generic relation (genus-species). Tree notation distinguishes it from the partitive
+    rake. A heavy starting line marks a separate terminological dimension; three dots indicate
+    further species exist.
+  </figcaption>
 </figure>
 
 <figure>
-  <img src="/images/model/relations/associative.svg" alt="Two concept boxes connected by a double-headed arrow labeled 'related_concept (associative)'." loading="lazy" />
-  <figcaption>ISO 704 / 10241-1 associative relation. Non-hierarchical thematic connection; all associative subtypes use this single double-headed arrow form.</figcaption>
+  <img
+    src="/images/model/relations/associative.svg"
+    alt="Two concept boxes connected by a double-headed arrow labeled 'related_concept (associative)'."
+    loading="lazy"
+  />
+  <figcaption>
+    ISO 704 / 10241-1 associative relation. Non-hierarchical thematic connection; all associative
+    subtypes use this single double-headed arrow form.
+  </figcaption>
 </figure>
 
 ### ExternalConcept resolution
@@ -128,12 +149,12 @@ external concept stays; its substance just comes from elsewhere.
 
 ```yaml
 related:
-  - type: equivalent         # Exact match in another vocabulary
-    content: "iso-19107:entity"
+  - type: equivalent # Exact match in another vocabulary
+    content: 'iso-19107:entity'
   - type: broad_match
-    content: "iso-19109:object"   # Broader concept in another vocabulary
+    content: 'iso-19109:object' # Broader concept in another vocabulary
   - type: close_match
-    content: "3.1.1.1"            # Close match in same vocabulary
+    content: '3.1.1.1' # Close match in same vocabulary
 ```
 
 ### Associative and lifecycle
@@ -141,13 +162,13 @@ related:
 ```yaml
 related:
   - type: compare
-    content: "3.1.1.2"            # Compare with another concept
+    content: '3.1.1.2' # Compare with another concept
   - type: see
-    content: "3.1.2"              # See also
+    content: '3.1.2' # See also
   - type: deprecates
-    content: "3.1.1.0"            # This concept deprecates 3.1.1.0
+    content: '3.1.1.0' # This concept deprecates 3.1.1.0
   - type: supersedes
-    content: "3.1.1.0"            # This concept supersedes 3.1.1.0
+    content: '3.1.1.0' # This concept supersedes 3.1.1.0
 ```
 
 ### Cross-dataset relationships
@@ -175,15 +196,15 @@ A concept can have many relationships of different types:
 ```yaml
 related:
   - type: broader_generic
-    content: "3.1"
+    content: '3.1'
   - type: narrower_generic
-    content: "3.1.1.1"
+    content: '3.1.1.1'
   - type: related_concept
-    content: "3.2.5"
+    content: '3.2.5'
   - type: compare
-    content: "3.1.2"
+    content: '3.1.2'
   - type: equivalent
-    content: "iso-tc211:entity"
+    content: 'iso-tc211:entity'
 ```
 
 ### Designation-level relationships
@@ -212,17 +233,17 @@ Glossarist derives inverse relationships automatically from the relationship gra
 
 This means you only author the forward direction. Inverse relationships appear in the concept-browser automatically:
 
-| Authored type | Derived inverse |
-|---|---|
-| `supersedes` | `superseded_by` |
-| `deprecates` | `deprecated_by` |
-| `replaces` | `replaced_by` |
+| Authored type | Derived inverse  |
+| ------------- | ---------------- |
+| `supersedes`  | `superseded_by`  |
+| `deprecates`  | `deprecated_by`  |
+| `replaces`    | `replaced_by`    |
 | `invalidates` | `invalidated_by` |
-| `retires` | `retired_by` |
-| `broader` | `narrower` |
-| `has_part` | `is_part_of` |
-| `instance_of` | `has_instance` |
-| `has_version` | `version_of` |
+| `retires`     | `retired_by`     |
+| `broader`     | `narrower`       |
+| `has_part`    | `is_part_of`     |
+| `instance_of` | `has_instance`   |
+| `has_version` | `version_of`     |
 
 Symmetric types (`equivalent`, `compare`, `contrast`, `close_match`, `related_match`, `related_concept`) are their own inverse — no derivation needed.
 
@@ -271,22 +292,22 @@ This enables users navigating G18 to jump directly to the authoritative VIM defi
 
 Glossarist relationship types map to standard SKOS and ISO 25964 ontology properties:
 
-| Glossarist type | SKOS / ISO 25964 property | Notes |
-|----------------|---------------------------|-------|
-| `broader` | `skos:broader` | Generic broader |
-| `narrower` | `skos:narrower` | Generic narrower |
-| `broader_generic` | `iso-thes:broaderGeneric` | ISO 25964 BTG |
-| `narrower_generic` | `iso-thes:narrowerGeneric` | ISO 25964 NTG |
-| `broader_partitive` | `iso-thes:broaderPartitive` | ISO 25964 BTP |
-| `narrower_partitive` | `iso-thes:narrowerPartitive` | ISO 25964 NTP |
-| `broader_instantial` | `iso-thes:broaderInstantial` | ISO 25964 BTI |
-| `narrower_instantial` | `iso-thes:narrowerInstantial` | ISO 25964 NTI |
-| `equivalent` | `skos:exactMatch` | Within- and cross-vocabulary |
-| `close_match` | `skos:closeMatch` | Cross-vocabulary |
-| `broad_match` | `skos:broadMatch` | Cross-vocabulary |
-| `narrow_match` | `skos:narrowMatch` | Cross-vocabulary |
-| `related_match` | `skos:relatedMatch` | Cross-vocabulary |
-| `related_concept` | `skos:semanticRelation` | General associative |
+| Glossarist type       | SKOS / ISO 25964 property     | Notes                        |
+| --------------------- | ----------------------------- | ---------------------------- |
+| `broader`             | `skos:broader`                | Generic broader              |
+| `narrower`            | `skos:narrower`               | Generic narrower             |
+| `broader_generic`     | `iso-thes:broaderGeneric`     | ISO 25964 BTG                |
+| `narrower_generic`    | `iso-thes:narrowerGeneric`    | ISO 25964 NTG                |
+| `broader_partitive`   | `iso-thes:broaderPartitive`   | ISO 25964 BTP                |
+| `narrower_partitive`  | `iso-thes:narrowerPartitive`  | ISO 25964 NTP                |
+| `broader_instantial`  | `iso-thes:broaderInstantial`  | ISO 25964 BTI                |
+| `narrower_instantial` | `iso-thes:narrowerInstantial` | ISO 25964 NTI                |
+| `equivalent`          | `skos:exactMatch`             | Within- and cross-vocabulary |
+| `close_match`         | `skos:closeMatch`             | Cross-vocabulary             |
+| `broad_match`         | `skos:broadMatch`             | Cross-vocabulary             |
+| `narrow_match`        | `skos:narrowMatch`            | Cross-vocabulary             |
+| `related_match`       | `skos:relatedMatch`           | Cross-vocabulary             |
+| `related_concept`     | `skos:semanticRelation`       | General associative          |
 
 Types without a direct SKOS equivalent (`compare`, `contrast`, `see`, `deprecates`, `supersedes`, `homograph`, `false_friend`, ISO 19135 register management types, etc.) are expressed as `gloss:` properties in the Glossarist OWL ontology and serialized as-is in TBX output using the corresponding TBX data category.
 

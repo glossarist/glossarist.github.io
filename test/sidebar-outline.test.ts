@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readBuilt, exists, existsSync, readdirSync, readFileSync, join, root } from "./_helpers"
-
+import { readBuilt } from './_helpers'
 
 function readSidebar(html: string): string {
   const m = html.match(/<aside[^>]*aria-label="Section navigation"[\s\S]*?<\/aside>/)
@@ -19,9 +18,7 @@ function isActiveSidebarLink(html: string, link: string): boolean {
   const sidebarHtml = asideMatch[0]
   const escaped = link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   // Active sidebar links carry the `nav-active` class
-  const re = new RegExp(
-    `<a[^>]*href="${escaped}"[^>]*class="[^"]*\\bnav-active\\b`,
-  )
+  const re = new RegExp(`<a[^>]*href="${escaped}"[^>]*class="[^"]*\\bnav-active\\b`)
   return re.test(sidebarHtml)
 }
 
@@ -124,7 +121,7 @@ describe('Outline', () => {
     it('only links to h2 and h3 slugs', () => {
       const outline = readOutline(readBuilt('dist/docs/software/glossarist-ruby/index.html'))
       // All anchors in the outline should point to #fragments
-      const anchors = Array.from(outline.matchAll(/href="#([^"]+)"/g)).map(m => m[1])
+      const anchors = Array.from(outline.matchAll(/href="#([^"]+)"/g)).map((m) => m[1])
       expect(anchors.length).toBeGreaterThan(0)
       // The doc has Install, Usage, etc. headings — verify a known one appears
       expect(anchors).toContain('install')

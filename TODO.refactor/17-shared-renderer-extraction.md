@@ -1,6 +1,7 @@
 # 17 — Shared concept-browser renderer extraction
 
 ## Status
+
 ☐ Not started (requires cross-repo coordination)
 
 ## Motivation
@@ -32,10 +33,7 @@ export interface HyperedgeDiagramOptions {
   showWirePreview: boolean
 }
 
-export function renderHyperedge(
-  edge: ParsedHyperedge,
-  options: HyperedgeDiagramOptions,
-): string  // returns SVG string
+export function renderHyperedge(edge: ParsedHyperedge, options: HyperedgeDiagramOptions): string // returns SVG string
 ```
 
 ## Trade-offs
@@ -68,6 +66,7 @@ export function renderHyperedge(
 - The two surfaces serve different audiences (readers vs authors) and may legitimately want different visuals
 
 Revisit when:
+
 - glossarist.org adds more diagram types (sequential hyperedges, etc.)
 - concept-browser's renderer matures further
 - A third consumer appears (e.g., an adoption tutorial site)

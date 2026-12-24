@@ -10,7 +10,7 @@ on:
       - LICENSE
       - .gitignore
       - .github/**
-      - "!.github/workflows/build.yml"
+      - '!.github/workflows/build.yml'
   pull_request:
   workflow_dispatch:
 
@@ -50,6 +50,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
       - name: Build
         run: npm run build
 
@@ -59,7 +65,7 @@ jobs:
       - name: Check site conformance
         run: npm run check:conformance
 
-      - name: Test (646-check suite incl. stats drift guard)
+      - name: Test (vitest suite incl. stats drift guard)
         run: npm test
 
       - name: Verify NewsML-G2 feed

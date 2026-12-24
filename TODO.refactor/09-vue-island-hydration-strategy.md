@@ -1,11 +1,13 @@
 # 09 — Vue island hydration strategy audit
 
 ## Status
+
 ◑ Partially complete
 
 ## Motivation
 
 Astro islands support multiple hydration directives:
+
 - `client:load` — hydrate immediately (heaviest)
 - `client:idle` — hydrate when browser is idle
 - `client:visible` — hydrate when scrolled into view
@@ -16,19 +18,19 @@ Choosing the wrong strategy means either wasted work (hydrating something the us
 
 ## Current strategy
 
-| Component | Directive | Reason |
-|-----------|-----------|--------|
-| `HomePage.vue` | `client:load` | Hero is above-the-fold; needs to be interactive immediately |
-| `OntologyBrowser.vue` | `client:visible` | Heavy; only hydrate when user scrolls to it |
-| `SchemaReference.vue` | `client:visible` | Same |
-| `YamlSchemas.vue` | `client:visible` | Same |
-| `RelationshipTypes.vue` | `client:visible` | Same |
-| `ModelLanding.astro` | (static) | No hydration needed |
-| `ReleaseDownloader.astro` | (static) | Astro component, no Vue hydration |
-| `LogoMerge.astro` | (static) | Astro component |
-| `HyperedgePlayground.vue` | `client:load` | Interactive tool — user came to play, hydration delay feels broken |
-| `ValidatorPlayground.vue` | `client:load` | Same |
-| `LanguageSwitcher.vue` | `client:idle` | Mounts in nav; doesn't need instant interaction, but should be ready before user clicks |
+| Component                 | Directive        | Reason                                                                                  |
+| ------------------------- | ---------------- | --------------------------------------------------------------------------------------- |
+| `HomePage.vue`            | `client:load`    | Hero is above-the-fold; needs to be interactive immediately                             |
+| `OntologyBrowser.vue`     | `client:visible` | Heavy; only hydrate when user scrolls to it                                             |
+| `SchemaReference.vue`     | `client:visible` | Same                                                                                    |
+| `YamlSchemas.vue`         | `client:visible` | Same                                                                                    |
+| `RelationshipTypes.vue`   | `client:visible` | Same                                                                                    |
+| `ModelLanding.astro`      | (static)         | No hydration needed                                                                     |
+| `ReleaseDownloader.astro` | (static)         | Astro component, no Vue hydration                                                       |
+| `LogoMerge.astro`         | (static)         | Astro component                                                                         |
+| `HyperedgePlayground.vue` | `client:load`    | Interactive tool — user came to play, hydration delay feels broken                      |
+| `ValidatorPlayground.vue` | `client:load`    | Same                                                                                    |
+| `LanguageSwitcher.vue`    | `client:idle`    | Mounts in nav; doesn't need instant interaction, but should be ready before user clicks |
 
 ## Audit findings
 

@@ -88,15 +88,16 @@ describe('useOntologyData', () => {
       const Consumer = defineComponent({
         setup() {
           const state = useOntologyData()
-          return () => h('div', {
-            'data-loaded': String(state.loaded.value),
-            'data-class-count': String(state.schema.value?.stats.classCount ?? ''),
-          })
+          return () =>
+            h('div', {
+              'data-loaded': String(state.loaded.value),
+              'data-class-count': String(state.schema.value?.stats.classCount ?? ''),
+            })
         },
       })
       const wrapper = await mount(Consumer)
       // Wait for fetch + microtask flush
-      await new Promise(r => setTimeout(r, 50))
+      await new Promise((r) => setTimeout(r, 50))
       await wrapper.vm.$nextTick()
       expect(fetchMock).toHaveBeenCalledWith('/data/ontology-schema.json')
       expect(fetchMock).toHaveBeenCalledWith('/data/taxonomies.json')
@@ -110,14 +111,15 @@ describe('useOntologyData', () => {
       const Consumer = defineComponent({
         setup() {
           const state = useOntologyData()
-          return () => h('div', {
-            'data-loaded': String(state.loaded.value),
-            'data-label': state.schema.value?.ontologyLabel ?? '',
-          })
+          return () =>
+            h('div', {
+              'data-loaded': String(state.loaded.value),
+              'data-label': state.schema.value?.ontologyLabel ?? '',
+            })
         },
       })
       const wrapper = await mount(Consumer)
-      await new Promise(r => setTimeout(r, 50))
+      await new Promise((r) => setTimeout(r, 50))
       await wrapper.vm.$nextTick()
       expect(wrapper.attributes('data-loaded')).toBe('true')
       expect(wrapper.attributes('data-label')).toBe('Glossarist')
@@ -139,9 +141,12 @@ describe('useOntologyData', () => {
       },
     })
     const wrapper = await mount(Consumer)
-    await new Promise(r => setTimeout(r, 50))
+    await new Promise((r) => setTimeout(r, 50))
     await wrapper.vm.$nextTick()
-    expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('Failed to load ontology data'), expect.any(Error))
+    expect(errSpy).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to load ontology data'),
+      expect.any(Error),
+    )
     expect(wrapper.attributes('data-loaded')).toBe('false')
     errSpy.mockRestore()
   })

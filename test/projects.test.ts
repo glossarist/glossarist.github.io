@@ -3,7 +3,7 @@ import { projects, premierProjects, softwareNavItems } from '../src/data/project
 
 describe('projects', () => {
   it('contains all eight canonical Glossarist suite projects', () => {
-    const names = projects.map(p => p.name)
+    const names = projects.map((p) => p.name)
     expect(names).toContain('glossarist-ruby')
     expect(names).toContain('glossarist-js')
     expect(names).toContain('glossarist-desktop')
@@ -58,7 +58,7 @@ describe('projects', () => {
 
 describe('premierProjects', () => {
   it('equals projects.filter(featured)', () => {
-    expect(premierProjects).toEqual(projects.filter(p => p.featured))
+    expect(premierProjects).toEqual(projects.filter((p) => p.featured))
   })
 
   it('contains every project (all featured)', () => {
@@ -73,7 +73,7 @@ describe('softwareNavItems', () => {
   })
 
   it('lists projects alphabetically after the Overview', () => {
-    const texts = softwareNavItems.slice(1).map(n => n.text)
+    const texts = softwareNavItems.slice(1).map((n) => n.text)
     expect(texts).toEqual([...texts].sort())
   })
 

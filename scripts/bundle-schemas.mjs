@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 
@@ -12,14 +12,14 @@ if (!existsSync(schemaDir)) {
 
 const index = JSON.parse(readFileSync(join(schemaDir, 'index.json'), 'utf-8'))
 
-const bundled = index.map(ver => {
-  const schemas = ver.schemas.map(entry => {
+const bundled = index.map((ver) => {
+  const schemas = ver.schemas.map((entry) => {
     const raw = readFileSync(join(schemaDir, ver.version, entry.file), 'utf-8')
     const parsed = parseYaml(raw)
     return { ...entry, data: parsed }
   })
 
-  const examples = ver.examples.map(file => {
+  const examples = ver.examples.map((file) => {
     const raw = readFileSync(join(schemaDir, ver.version, 'examples', file), 'utf-8')
     return { file, content: raw }
   })
@@ -30,8 +30,13 @@ const bundled = index.map(ver => {
 const outPath = join(root, 'src', 'data', 'schemas-bundled.json')
 writeFileSync(outPath, JSON.stringify(bundled))
 
-const counts = bundled.reduce((acc, v) => ({
-  schemas: acc.schemas + v.schemas.length,
-  examples: acc.examples + v.examples.length,
-}), { schemas: 0, examples: 0 })
-console.log(`Bundled ${counts.schemas} schemas and ${counts.examples} examples → src/data/schemas-bundled.json`)
+const counts = bundled.reduce(
+  (acc, v) => ({
+    schemas: acc.schemas + v.schemas.length,
+    examples: acc.examples + v.examples.length,
+  }),
+  { schemas: 0, examples: 0 },
+)
+console.log(
+  `Bundled ${counts.schemas} schemas and ${counts.examples} examples → src/data/schemas-bundled.json`,
+)

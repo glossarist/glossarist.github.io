@@ -5,6 +5,7 @@
 ## Tasks
 
 - [x] Create `astro/package.json` with dependencies:
+
   ```json
   {
     "name": "glossarist.org-astro",
@@ -36,6 +37,7 @@
   ```
 
 - [x] Create `astro/astro.config.mjs`:
+
   ```js
   import { defineConfig } from 'astro/config'
   import vue from '@astrojs/vue'
@@ -53,6 +55,7 @@
   ```
 
 - [x] Create `astro/tsconfig.json`:
+
   ```json
   {
     "extends": "astro/tsconfigs/strict",
@@ -64,6 +67,7 @@
   ```
 
 - [x] Create directory structure:
+
   ```
   astro/
   ├── package.json
@@ -90,9 +94,11 @@
   Pick symlink to start. Document the choice in `astro/README.md`.
 
 - [x] Decision: **share Vue components** between VitePress and Astro. Add to `astro/astro.config.mjs`:
+
   ```js
   vite: { resolve: { alias: { '@components': '/.vitepress/theme/components' } } }
   ```
+
   Or copy components into `astro/src/components/` and keep in sync until cutover. **Preferred: copy**, because once we're in Astro-land we may want to convert some to `.astro` and we don't want to dual-maintain.
 
 - [x] Smoke test: `cd astro && npm install && npm run build` produces `astro/dist/index.html`.

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readBuilt, exists, existsSync, readdirSync, readFileSync, join, root } from "./_helpers"
-
+import { readBuilt, existsSync, join, root } from './_helpers'
 
 describe('ModelLanding.astro (rendered in /model)', () => {
   it('renders the entity-types stat block', () => {

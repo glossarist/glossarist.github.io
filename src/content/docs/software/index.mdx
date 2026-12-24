@@ -9,29 +9,29 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 
 ## Suite at a Glance
 
-| Product | Role | Key Features | Start Here |
-|---------|------|--------------|------------|
-| [Concept Browser](/docs/software/concept-browser) | Static web publishing | `init` scaffold, multilingual UI, 3D relation sphere, edition lineage, KaTeX math, RDF/SHACL & CSV/JSON-LD/Turtle exports, live server panels with shareable SPARQL query permalinks | `npx @glossarist/concept-browser init` |
-| [Glossarist Server](/docs/software/glossarist-server) | Dynamic Cloudflare Workers serving tier | Serves any concept-browser build + REST API (`/v1/*`), zero-CDN `/docs` explorer, SPARQL, MCP, cited `/v1/ask`, verifiable credentials with status-list revocation, DCAT/PROV, bundled GLOSS + recognized-entity (`re`) ontologies and SHACL shapes, ISO 19135 proposals, `/changelog` + API stability policy, 60-second zero-account `try-local` sandbox | [Deploy Guide](/docs/software/glossarist-server) |
-| [Glossarist SPARQL](/docs/software/glossarist-sparql) | Embedded SPARQL 1.1 engine | Zero-dependency TypeScript quadstore + `SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`, property paths, aggregates, per-register named graphs (`GRAPH`/`FROM NAMED`), cost limits | `npm i glossarist-sparql` |
-| [Glossarist MCP](/docs/software/glossarist-mcp) | AI agent interface | Model Context Protocol server over local `stdio` or live Streamable HTTP (`/mcp`) — search, semantic search, concept lookup, lineage, citations, grounded answers | `npx glossarist-mcp ./dist/data` |
-| [Glossarist Term](/docs/software/glossarist-term) | Embeddable web component | Framework-free `<glossarist-term>` Shadow-DOM concept card backed by any Glossarist Server API, with light/dark mode and session caching — ships as the `glossarist/term` subpath export | [Component Docs](/docs/software/glossarist-term) |
-| [Desktop App](/docs/software/desktop) | Native GUI editor | Cross-platform Windows/macOS/Linux authoring app for managing concept registries, drafting change requests, and reviewing proposals without touching YAML | [Installation](/docs/software/desktop/getting-started/installation) |
-| [Glossarist JS](/docs/software/glossarist-js) | JavaScript / TypeScript SDK | Read, write, validate GCR packages and YAML concepts; bidirectional serialization; canonical RDF/Turtle/JSON-LD emitters and SHACL validation; ISO 704 definition types; `glossarist/term` web-component subpath | `npm i glossarist` |
-| [Glossarist Ruby](/docs/software/glossarist-ruby) | Ruby SDK | Full CRUD concept collection management, YAML/GCR serialization, TBX (ISO 30042) & SKOS/Turtle export, SHACL validation, Metanorma integration | `gem install glossarist` |
+| Product                                               | Role                                    | Key Features                                                                                                                                                                                                                                                                                                                                              | Start Here                                                          |
+| ----------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Concept Browser](/docs/software/concept-browser)     | Static web publishing                   | `init` scaffold, multilingual UI, 3D relation sphere, edition lineage, KaTeX math, RDF/SHACL & CSV/JSON-LD/Turtle exports, live server panels with shareable SPARQL query permalinks                                                                                                                                                                      | `npx @glossarist/concept-browser init`                              |
+| [Glossarist Server](/docs/software/glossarist-server) | Dynamic Cloudflare Workers serving tier | Serves any concept-browser build + REST API (`/v1/*`), zero-CDN `/docs` explorer, SPARQL, MCP, cited `/v1/ask`, verifiable credentials with status-list revocation, DCAT/PROV, bundled GLOSS + recognized-entity (`re`) ontologies and SHACL shapes, ISO 19135 proposals, `/changelog` + API stability policy, 60-second zero-account `try-local` sandbox | [Deploy Guide](/docs/software/glossarist-server)                    |
+| [Glossarist SPARQL](/docs/software/glossarist-sparql) | Embedded SPARQL 1.1 engine              | Zero-dependency TypeScript quadstore + `SELECT`/`ASK`/`CONSTRUCT`/`DESCRIBE`, property paths, aggregates, per-register named graphs (`GRAPH`/`FROM NAMED`), cost limits                                                                                                                                                                                   | `npm i glossarist-sparql`                                           |
+| [Glossarist MCP](/docs/software/glossarist-mcp)       | AI agent interface                      | Model Context Protocol server over local `stdio` or live Streamable HTTP (`/mcp`) — search, semantic search, concept lookup, lineage, citations, grounded answers                                                                                                                                                                                         | `npx glossarist-mcp ./dist/data`                                    |
+| [Glossarist Term](/docs/software/glossarist-term)     | Embeddable web component                | Framework-free `<glossarist-term>` Shadow-DOM concept card backed by any Glossarist Server API, with light/dark mode and session caching — ships as the `glossarist/term` subpath export                                                                                                                                                                  | [Component Docs](/docs/software/glossarist-term)                    |
+| [Desktop App](/docs/software/desktop)                 | Native GUI editor                       | Cross-platform Windows/macOS/Linux authoring app for managing concept registries, drafting change requests, and reviewing proposals without touching YAML                                                                                                                                                                                                 | [Installation](/docs/software/desktop/getting-started/installation) |
+| [Glossarist JS](/docs/software/glossarist-js)         | JavaScript / TypeScript SDK             | Read, write, validate GCR packages and YAML concepts; bidirectional serialization; canonical RDF/Turtle/JSON-LD emitters and SHACL validation; ISO 704 definition types; `glossarist/term` web-component subpath                                                                                                                                          | `npm i glossarist`                                                  |
+| [Glossarist Ruby](/docs/software/glossarist-ruby)     | Ruby SDK                                | Full CRUD concept collection management, YAML/GCR serialization, TBX (ISO 30042) & SKOS/Turtle export, SHACL validation, Metanorma integration                                                                                                                                                                                                            | `gem install glossarist`                                            |
 
 ## Which tool when
 
-| You need… | Use |
-|-----------|-----|
-| A public, human-readable terminology site (static hosting) | [Concept Browser](/docs/software/concept-browser) |
+| You need…                                                              | Use                                                   |
+| ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| A public, human-readable terminology site (static hosting)             | [Concept Browser](/docs/software/concept-browser)     |
 | A live API, `/docs` explorer, SPARQL, MCP, and Ask over the same build | [Glossarist Server](/docs/software/glossarist-server) |
-| SPARQL queries embedded in your own app or edge worker | [Glossarist SPARQL](/docs/software/glossarist-sparql) |
-| AI assistants (Claude, Cursor, VS Code) reading your registers | [Glossarist MCP](/docs/software/glossarist-mcp) |
-| Live terminology cards embedded in any external webpage | [Glossarist Term](/docs/software/glossarist-term) |
-| GUI authoring with change-request review | [Desktop App](/docs/software/desktop) |
-| Build pipelines and Node.js tooling | [Glossarist JS](/docs/software/glossarist-js) |
-| Ruby/Metanorma toolchains | [Glossarist Ruby](/docs/software/glossarist-ruby) |
+| SPARQL queries embedded in your own app or edge worker                 | [Glossarist SPARQL](/docs/software/glossarist-sparql) |
+| AI assistants (Claude, Cursor, VS Code) reading your registers         | [Glossarist MCP](/docs/software/glossarist-mcp)       |
+| Live terminology cards embedded in any external webpage                | [Glossarist Term](/docs/software/glossarist-term)     |
+| GUI authoring with change-request review                               | [Desktop App](/docs/software/desktop)                 |
+| Build pipelines and Node.js tooling                                    | [Glossarist JS](/docs/software/glossarist-js)         |
+| Ruby/Metanorma toolchains                                              | [Glossarist Ruby](/docs/software/glossarist-ruby)     |
 
 ## How the Pieces Fit Together
 
@@ -43,13 +43,13 @@ Glossarist is a modular, open-source suite covering the entire terminology lifec
 
 The same suite runs in production for real vocabularies:
 
-| Deployment | What it serves |
-|---|---|
-| [OIML SMART Vocabularies](https://vocab.oimlsmart.org) | VIM & VIML across all editions — browser, REST, SPARQL, MCP, and Ask |
-| [GeoLexica](https://www.geolexica.org) | ISO/TC 211, IEC Electropedia, and geospatial vocabularies |
-| [CIE International Lighting Vocabulary](https://www.glossarist.org/cie-eilv/) | CIE S 017:2011 — 2,795 concepts |
-| [IALA Dictionary](https://www.glossarist.org/iala-vocab/) | Marine aids to navigation — 24,413 concepts across 9 datasets |
-| [Digital Product Passport](https://www.glossarist.org/dpp/) | UniDPP terminology |
+| Deployment                                                                    | What it serves                                                       |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [OIML SMART Vocabularies](https://vocab.oimlsmart.org)                        | VIM & VIML across all editions — browser, REST, SPARQL, MCP, and Ask |
+| [GeoLexica](https://www.geolexica.org)                                        | ISO/TC 211, IEC Electropedia, and geospatial vocabularies            |
+| [CIE International Lighting Vocabulary](https://www.glossarist.org/cie-eilv/) | CIE S 017:2011 — 2,795 concepts                                      |
+| [IALA Dictionary](https://www.glossarist.org/iala-vocab/)                     | Marine aids to navigation — 24,413 concepts across 9 datasets        |
+| [Digital Product Passport](https://www.glossarist.org/dpp/)                   | UniDPP terminology                                                   |
 
 ## Where to Go Next
 

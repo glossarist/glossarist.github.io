@@ -15,8 +15,8 @@ import type { Locale, LocaleMeta, TranslationKey, TranslationSet } from './types
 export type { Locale, LocaleMeta, TranslationKey, TranslationSet }
 
 export const LOCALES: LocaleMeta[] = [
-  { code: 'eng',      label: 'English',            nativeLabel: 'English',  flag: '🇬🇧' },
-  { code: 'fra',      label: 'French',             nativeLabel: 'Français', flag: '🇫🇷' },
+  { code: 'eng', label: 'English', nativeLabel: 'English', flag: '🇬🇧' },
+  { code: 'fra', label: 'French', nativeLabel: 'Français', flag: '🇫🇷' },
   { code: 'zho-Hans', label: 'Chinese (Simplified)', nativeLabel: '简体中文', flag: '🇨🇳' },
   { code: 'zho-Hant', label: 'Chinese (Traditional)', nativeLabel: '繁體中文', flag: '🇹🇼' },
 ]
@@ -44,7 +44,8 @@ export const translations: Record<Locale, TranslationSet> = {
     section_05_title_pre: 'Trusted by',
     section_05_title_em: 'standards bodies',
     section_05_title_post: '.',
-    section_05_lede_prefix: 'Glossarist powers multilingual terminology registries for international standards organizations. ',
+    section_05_lede_prefix:
+      'Glossarist powers multilingual terminology registries for international standards organizations. ',
     section_05_lede_link: 'Read the use cases',
     cta_title_pre: 'Start building your',
     cta_title_em: 'concept system',
@@ -58,9 +59,9 @@ export const translations: Record<Locale, TranslationSet> = {
     hero_title_1: 'Des systèmes de concepts pour le',
     hero_title_2_em: 'monde multilingue',
     hero_lede:
-      'Glossarist est un logiciel open source pour maintenir des systèmes de concepts dans de nombreuses langues. Construit sur ISO 704, ISO 10241-1 et ISO 12620 — éprouvé à l\'échelle de l\'ISO, de l\'OIML et de l\'IUPAC.',
+      "Glossarist est un logiciel open source pour maintenir des systèmes de concepts dans de nombreuses langues. Construit sur ISO 704, ISO 10241-1 et ISO 12620 — éprouvé à l'échelle de l'ISO, de l'OIML et de l'IUPAC.",
     hero_cta_primary: 'Modèle de concepts',
-    hero_cta_secondary: 'Cas d\'usage',
+    hero_cta_secondary: "Cas d'usage",
     section_01_label: '01',
     section_01_title_pre: 'Un modèle unifié pour le',
     section_01_title_em: 'travail terminologique',
@@ -71,13 +72,15 @@ export const translations: Record<Locale, TranslationSet> = {
     section_05_title_pre: 'Approuvé par les',
     section_05_title_em: 'organismes de normalisation',
     section_05_title_post: '.',
-    section_05_lede_prefix: 'Glossarist alimente les registres terminologiques multilingues des organismes internationaux de normalisation. ',
-    section_05_lede_link: 'Lire les cas d\'usage',
+    section_05_lede_prefix:
+      'Glossarist alimente les registres terminologiques multilingues des organismes internationaux de normalisation. ',
+    section_05_lede_link: "Lire les cas d'usage",
     cta_title_pre: 'Commencez à construire votre',
     cta_title_em: 'système de concepts',
     cta_title_post: '.',
     language_switcher_label: 'Langue',
-    language_switcher_help: 'Changez la langue de l\'interface d\'accueil — les pages de contenu restent en anglais pour l\'instant.',
+    language_switcher_help:
+      "Changez la langue de l'interface d'accueil — les pages de contenu restent en anglais pour l'instant.",
   },
 
   'zho-Hans': {
