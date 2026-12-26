@@ -90,7 +90,10 @@ try {
     }
   }
 
-  const posts = loadMarkdownPosts({ contentDir: tmpDir })
+  const posts = loadMarkdownPosts({ contentDir: tmpDir }).map((post) => ({
+    ...post,
+    canonical: `${cfg.base.replace(/\/$/, '')}/${cfg.postsPath ?? 'blog'}/${post.date}-${post.slug}/`,
+  }))
   const n = emitNewsml({
     spoke: { id: cfg.id, name: cfg.name, base: cfg.base },
     posts,

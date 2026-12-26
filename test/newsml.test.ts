@@ -61,7 +61,7 @@ describe('NewsML-G2 spoke feed', () => {
     }
   })
 
-  it('emits canonicals matching https://www.glossarist.org/blog/<date>-<slug> and existing built pages', () => {
+  it('emits canonicals matching https://www.glossarist.org/blog/<date>-<slug>/ and existing built pages', () => {
     const slugs = listDatedSlugs()
     const xml = readFileSync(join(OUT_DIR, 'newsml.xml'), 'utf8')
     const canonicals = Array.from(
@@ -69,7 +69,7 @@ describe('NewsML-G2 spoke feed', () => {
       (m) => m[1],
     ).sort()
 
-    expect(canonicals).toEqual(slugs.map((slug) => `https://www.glossarist.org/blog/${slug}`))
+    expect(canonicals).toEqual(slugs.map((slug) => `https://www.glossarist.org/blog/${slug}/`))
 
     for (const slug of slugs) {
       expect(existsSync(join(root, 'dist/blog', slug, 'index.html'))).toBe(true)
