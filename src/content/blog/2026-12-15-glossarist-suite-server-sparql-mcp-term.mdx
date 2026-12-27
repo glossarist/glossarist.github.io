@@ -10,8 +10,8 @@ date: 2026-12-15
 
 The Glossarist suite now covers the whole terminology lifecycle: author,
 govern, publish, and **serve**. With this release the serving half of the
-suite is public — four products that turn any Glossarist dataset into a live
-vocabulary service:
+suite is public — four products that turn any Glossarist dataset into a
+live vocabulary service:
 
 - **[Glossarist Server](/docs/software/glossarist-server)** — the dynamic
   serving tier on Cloudflare Workers: REST API, interactive `/docs`, SPARQL,
@@ -29,6 +29,19 @@ These join the authoring and publishing tier already in production:
 [Glossarist JS](/docs/software/glossarist-js) SDKs, and the
 [Desktop App](/docs/software/desktop) — eight products, one
 [concept model](/model/).
+
+## What the serving tier adds
+
+The authoring tier writes a dataset; the publishing tier turns it into a
+browsable site. What had been missing was the serving tier: a deployment
+that answers questions about a vocabulary without shipping the whole
+dataset to every client. The four products in this release split that job
+along natural lines. The Server is the single Worker that mounts the API,
+the explorer, the SPARQL endpoint, the agent surface and the static
+Concept Browser build side by side; SPARQL is the read engine behind the
+query endpoint; MCP exposes the same data to AI assistants as tools; and
+Term puts a single concept on any web page. Each one is usable on its own,
+and each one improves when the others are present.
 
 ## Glossarist Server — the serving tier
 
@@ -56,7 +69,16 @@ configuration: nothing client-specific lives in source. From one
   the API
 
 Every response is content-negotiated, cache-validated (ETag/304), CORS-open,
-and errors are RFC 9457 Problem Details.
+and errors are RFC 9457 Problem Details. The shape of the surface is
+deliberate: a register is a catalog of editions and concepts, so the REST
+API models those directly, the exports let a consumer take a whole register
+away in JSON-LD, Turtle, CSV or GCR form, and the search endpoints cover
+both exact-designation lookup (diacritic-insensitive) and meaning
+(semantic). The Ask endpoint answers in natural language but only from what
+the registers hold — when the registers do not answer, it refuses rather
+than guessing. The conformance and credential routes make the trust story
+checkable: conformance classes are self-checked, and credentials are
+verifiable.
 
 ### Try it locally — zero Cloudflare account
 
@@ -85,6 +107,13 @@ property paths (`/`, `|`, `^`, `*`, `+`, `?`); aggregates and `GROUP BY`;
 It powers every [Glossarist Server](/docs/software/glossarist-server)
 `/sparql` endpoint — and the twenty-query
 [SPARQL cookbook](/docs/cookbook/sparql) shows it working against production.
+The named-graph support mirrors how a register is organised: each register
+is a graph, so a query can range over one register or across them. The cost
+limits are the difference between a query a Worker can answer and a query
+that takes the Worker down; the engine takes `deadlineMs` and
+`maxSolutions` as an explicit budget rather than running unbounded. The
+same engine, with no dependencies, is what makes the endpoint portable
+between Workers, Node.js and the browser.
 
 ## Glossarist MCP — the agent surface
 
@@ -162,6 +191,29 @@ server, the [register-platform whitepaper](/docs/spec/whitepaper), and the
 live-verified [SPARQL](/docs/cookbook/sparql) and
 [semantic-search](/docs/cookbook/semantic) cookbooks are now published on
 this site.
+
+## What to adopt
+
+- **A serving tier for an existing dataset.** Start with the local
+  `npm run init` path above: it scaffolds a vocabulary project and boots
+  the full server against it, with no Cloudflare account. Move to a
+  deployment with `npm run provision -- --deploy`, `npm run ingest` and
+  `npm run verify`.
+- **A vocabulary site.** The [quickstart](/docs/adopt/quickstart) is the
+  shortest route from an empty directory to a running front door,
+  `/vocab/` browser and `/docs` explorer.
+- **Queries.** Read the [SPARQL cookbook](/docs/cookbook/sparql) for the
+  twenty queries the engine answers against production, and the
+  [semantic-search cookbook](/docs/cookbook/semantic) for meaning-based
+  retrieval.
+- **Agent access.** Point an MCP client at a built `dist/data` directory
+  over `stdio`, or at a running Server's `/mcp` over Streamable HTTP; the
+  tool table above is the full surface.
+- **Concept cards.** Add the `<glossarist-term>` script tag and element to
+  any page, with `base`, `register` and `uuid` set.
+- **The specifications.** GLOSS 1.0, the ISO 19135 conformance mapping,
+  the whitepaper and the cookbooks are the reference for what the deployed
+  server promises.
 
 ## Links
 

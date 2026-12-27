@@ -140,19 +140,25 @@ describe('DocLayout', () => {
 
 describe('BlogLayout', () => {
   it('renders byline with author and date on a blog post', () => {
-    const html = readBuilt('dist/blog/2026-07-05-concept-model-v3.1/index.html')
+    const html = readBuilt(
+      'dist/blog/2026-12-15-glossarist-suite-server-sparql-mcp-term/index.html',
+    )
     expect(html).toContain('Ribose')
     // The datetime attribute includes the full ISO timestamp; just match the date prefix.
-    expect(html).toMatch(/<time[^>]*datetime="2026-07-05/)
+    expect(html).toMatch(/<time[^>]*datetime="2026-12-15/)
   })
 
   it('renders the post title in an h1', () => {
-    const html = readBuilt('dist/blog/2026-07-05-concept-model-v3.1/index.html')
-    expect(html).toMatch(/<h1[^>]*>.*Concept Model v3\.1.*<\/h1>/)
+    const html = readBuilt(
+      'dist/blog/2026-12-15-glossarist-suite-server-sparql-mcp-term/index.html',
+    )
+    expect(html).toMatch(/<h1[^>]*>.*Glossarist suite ships.*<\/h1>/)
   })
 
   it('uses single-column narrow content layout', () => {
-    const html = readBuilt('dist/blog/2026-07-05-concept-model-v3.1/index.html')
+    const html = readBuilt(
+      'dist/blog/2026-12-15-glossarist-suite-server-sparql-mcp-term/index.html',
+    )
     expect(html).toContain('blog-post')
   })
 })

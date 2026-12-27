@@ -1,0 +1,436 @@
+---
+title: 'Concept model v3.1 and Phase 1 ISO 704 coverage: hyperedges, datasets, scoped examples'
+description: 'The July 2026 concept-model work in one place — the additive v3.1 release (datasets, non-verbal entities, designation relationships, scoped examples, 52 relationship types), the hyperedge and per-file relation storage change with ISO 704:2022 definition types, and Phase 1 coverage of ISO 704:2022, ISO 10241-1 and ISO 12620.'
+authors:
+  - Ribose
+date: 2026-12-28
+---
+
+{/* byline rendered by BlogLayout */}
+
+Between 2026-07-05 and 2026-07-31 this site published three notes from one
+body of work on the Glossarist concept model: the additive
+**concept-model v3.1.0** release, the hyperedge and per-file relation
+storage change with ISO 704:2022 definition types, and Phase 1 coverage of
+ISO 704:2022, ISO 10241-1:2011 and ISO 12620:1999. Read one at a time, each
+is a release note. Read together they follow one line: the model was taken
+through the terminology standards, and each gap the reading surfaced was
+closed in the model, in the schemas and shapes, and in the SDKs that
+consume them.
+
+This digest is that work in one place. It replaces the three notes, whose
+URLs now resolve here; the per-version record at the end carries an anchor
+for every folded post, and the changelogs and compare views carry the
+per-version detail.
+
+## v3.1: datasets, non-verbal entities, and scoped examples
+
+[concept-model v3.1.0](https://github.com/glossarist/concept-model/releases/tag/v3.1.0)
+is an additive release: seven ontology classes, six SHACL shapes, two SKOS
+taxonomies, a canonical prefix file, and a handful of cross-cutting
+features. No existing URI was renamed or removed, and the three downstream
+consumers — [glossarist-ruby](/docs/software/glossarist-ruby),
+[glossarist-js](/docs/software/glossarist-js) and
+[concept-browser](/docs/software/concept-browser) — were synced and
+released with it.
+
+### Dataset registers and hierarchical sections
+
+Vocabularies are not flat lists; they are organized into chapters, sections
+and subsections with their own ordering and metadata. v3.1 introduces a
+self-describing `DatasetRegister` — authored as `register.yaml` at the
+dataset root — and a transitive `Section` hierarchy. A concept placed in
+section `1.2.3` is automatically a member of `1.2` and `1`, because
+`gloss:hasChildSection` is declared as an `owl:TransitiveProperty` and
+`gloss:hasParentSection` as its inverse. Sections can override the
+dataset's default ordering method: `systematic`, `mixed` or
+`alphabetical`.
+
+```yaml
+schema_type: glossarist
+schema_version: '3'
+id: vim-2022
+urn: urn:iso:iso-iec:guide:99:2022
+status: current
+supersedes: vim-2012
+owner: ISO/IEC
+ordering: systematic
+sections:
+  - id: '1'
+    names: { eng: 'Quantities and units', fra: 'Grandeurs et unités' }
+    children:
+      - id: '1.1'
+        names: { eng: 'General' }
+```
+
+The [Datasets & Sections](/model/datasets) page carries the full register
+schema, the transitive cascading and the ordering-method taxonomy.
+
+### Non-verbal entities
+
+Standards publish figures, tables and formulas once in a numbered registry
+and reference them throughout a document. v3.1 formalizes that pattern with
+a `NonVerbalEntity` hierarchy: `SharedNonVerbalEntity` gives a dataset-wide
+identity to a `Figure`, a `Table` or a `Formula`, and a `Figure` carries a
+localized caption, alt text, a long description, multiple image variants
+(vector, raster, dark, light, print), recursive subfigures and
+bibliographic sources. Tables and formulas share the same shape with their
+own content fields. Concepts reference them through the `{{fig:id}}`
+mention syntax, analogous to `{{cite:id}}` for sources, and the
+concept-level `NonVerbRep` is preserved as a reference layer so existing
+V2 datasets keep working unchanged. The
+[Non-verbal Entities](/model/non-verbal) page has the full hierarchy and
+the rationale for the two-layer split.
+
+### Designation relationships and scoped examples
+
+Designations of the same concept are often related to each other — an
+abbreviation to its full form, a short form to its expanded form. v3.1
+promotes them to a first-class `gloss:DesignationRelationship` class,
+linked from `gloss:Designation` through the new
+`gloss:hasDesignationRelationship` property. That MECE separation from the
+concept-level `gloss:hasRelatedConcept` keeps designation-level semantics
+distinct from concept-level relationships such as broader, narrower and
+equivalent, and makes the ontology graph trivially queryable for "find all
+abbreviations of this designation".
+
+The VIM and several ISO standards nest examples inside the note or
+definition they elaborate on rather than at the concept top level; v3.1
+models that with `examples` on `DetailedDefinition`, MECE with the
+existing concept-level `examples`. Both layers propagate through every
+representation layer — YAML, RDF and TBX — and aggregations respect the
+nesting. Three smaller additions round out the release: `annotations` on
+`LocalizedConcept` for editorial annotation distinct from notes; `tags` on
+`ManagedConcept` as free-form organizational labels rather than
+terminological domains; and `ConceptSource#id`, which enables
+`{{cite:id}}` inline mentions that concept-browser resolves to full
+citations at render time.
+
+### 52 relationship types, 16 taxonomies, one prefix file
+
+The `related_concept_type` enum grew to **52 types** across ISO 10241-1,
+ISO 19135, ISO 25964, SKOS, ISO 12620 and TBX — a MECE set with explicit
+inverse pairs, documented on the [Relationship Types](/model/relationships)
+page. The taxonomy count grew from 14 to **16**, adding `ordering-method`
+(`systematic` / `mixed` / `alphabetical`) and `concept-reference-type`
+(`domain` / `section` / `local` / `designation`); both are SKOS
+`ConceptScheme`s with proper definitions and are surfaced in the
+[Ontology Browser](/reference/ontology). A new `ontologies/prefixes.ttl`
+became the single source of truth for prefix bindings, referenced verbatim
+by every serializer; the canonical SKOS-XL prefix is now `skosxl:` (it was
+`xl:` in v3.0), with the IRI binding unchanged.
+
+The release also fixed a class of MECE violations between the OWL ontology
+layer and the SHACL shapes layer: SHACL class declarations moved to the
+ontology, so shapes only constrain and classes only define, and `Figure`,
+`Table` and `Formula` inherit through `SharedNonVerbalEntity` consistently
+across both layers and the Lutaml model.
+
+### The downstream releases
+
+The three consumers shipped with the model. **glossarist-ruby v2.9.1**
+moved its vendor pin from a tracking SHA to the v3.1.0 tag, completed
+WS-B (per-concept SKOS export with deterministic UUID v5 identifiers, a
+SHACL validation gate, and a shared `Reference` protocol across
+`ConceptReference`, `RelatedConcept` and `DesignationRelationship`),
+accepted any date string in the V3 `ConceptDate`, integrated scoped
+examples with aggregations and RDF export, refactored the non-verbal entity
+model to match the v3.1 ontology, and added section cascading membership
+with transitive ancestor traversal. **glossarist-js v0.4.5** synced its
+vendored concept-model data to v3.1.0, added RDF serializers (Turtle,
+N-Triples, JSON-LD) and a SHACL validator in a new `glossarist/rdf` subpath
+export, made the main entry browser-safe by moving RDF and transforms into
+dedicated subpaths, and added the new domain models (`Register`,
+`Section`, `Figure`, `Table`, `Formula`, `SharedNonVerbalEntity`,
+`BibliographyData`, `DesignationRelationship`), the mention syntax with URN
+and designation forms, annotations, ISO 19135 relationship types in
+`RELATIONSHIP_TYPES`, and scoped examples in `DetailedDefinition` with
+`walkTexts`. **concept-browser v0.7.58** picked up the model additions and
+shipped its own features: a 3D relation sphere with per-relationship-type
+colours and degree filtering, an edition-series sidebar with supersession
+chain navigation, four dataset group kinds (`lineage`, `topic`, `publisher`,
+`curated`) registered through an OCP group registry, per-dataset colour
+theming, a sections tree mirroring `register.yaml`, rich sidebar
+provenance, build provenance (`prov:Activity` per build with contributor
+records and a version chain), and per-concept RDF outputs — SHACL-conformant
+Turtle and JSON-LD per concept, with dataset-level `dcat:Dataset` and
+group-level `dcat:DatasetSeries` / `dcat:Catalog`.
+
+## Hyperedges, per-file relation storage, and definition types
+
+The 2026-07-30 note shipped three changes that finish the ISO 704:2022 rake
+story for Glossarist: `GenericHyperedge`, the genus/species n-ary rake and
+structural mirror of `PartitiveHyperedge`; per-file storage for every
+Partitive and Generic hyperedge at `relations/<comprehensive-id>/<criterion-slug>.yaml`;
+and ISO 704:2022 §5.3 definition types on `DetailedDefinition`. It was a
+clean break: backward compatibility for the bundled `partitive_relations:`
+arrays on concept files was dropped, the wire format is per-file only, and
+a migration script handles existing data.
+
+### GenericHyperedge and MECE member multiplicity
+
+ISO 704:2022 rake diagrams encode member semantics in the line notation
+itself — a solid line means a part is required, a dashed line means
+optional, and a bold 3x-width line means delimiting, while the horizontal
+backline says whether the decomposition is complete or continues off-page.
+The MECE model applies to both partitive and generalization rakes:
+`PartitiveHyperedge` ships the partitive side, `GenericHyperedge` ships the
+genus/species side, and both inherit a shared `AbstractHyperedge` base
+whose members inherit `HyperedgeMember`. A `HyperedgeRegistry` (JavaScript)
+and an autoload-backed constant (Ruby) map the wire `type` discriminator
+(`partitive_relation` / `generic_relation`) to the right class at load
+time, so a later n-ary type is one class addition plus a registry entry.
+
+The trigger was concrete: OIML V 2-200:2010 contains about eight generic
+hyperedges, several with six criterion-of-subdivision groups per
+comprehensive. _Measurement standard_ (5.1) decomposes by realization
+medium, by calibration role, by governance level, by metrological hierarchy,
+by reference/working, and by travel — six distinct rakes on the same genus.
+Binary `broader_generic` edges cannot express that grouping coherently;
+`GenericHyperedge` groups species by criterion, and two hyperedges on the
+same comprehensive distinguished by criterion are distinct decompositions,
+not duplicates.
+
+Member multiplicity is a MECE pair — presence (solid versus dashed) times
+count (line count) — plus `is_delimiting`, the third orthogonal flag that
+encodes the bold 3x-width line. Five combinations are valid and one is not:
+the invalid `(optional, at_least_one)` combination is rejected by both the
+JSON Schema and the Ruby/JavaScript validators, because an optional part has
+a vacuous at-least-one (it may not exist at all) and collapses to
+`(optional, multiple)`.
+
+An `ExternalConcept` (`status: external`) can serve as the comprehensive of a
+`GenericHyperedge` — the ISO 704 "parenthetic terms", concepts taken as
+primitives and assumed understood. The hyperedge file lives in the
+ExternalConcept's owning dataset, the `provided_by` edge resolves the actual
+definition from elsewhere, and a new `check-external-as-comprehensive`
+validator warns when such an ExternalConcept has no `provided_by` edge,
+since the decomposition dangles otherwise.
+
+### Per-file relation storage
+
+This is the change with the largest impact on dataset layout. Until then,
+`partitive_relations:` arrays lived inside concept YAML files, which worked
+while the arrays were small. At OIML scale it breaks: a concept such as
+_measurement standard_ carries six generic rakes, each with localized
+criterion, notes and sources' modification text — more than sixty localized
+strings piled into the concept file beside its own localized concepts; a
+translator working on a French definition and a terminologist restructuring
+the rake touch the same YAML; every hyperedge should carry its own sources,
+which does not belong on the concept; and a concept can be `valid` while one
+of its decompositions is `draft`, so a shared file makes the file's status
+ambiguous.
+
+Each file now holds exactly one hyperedge — one comprehensive, one
+criterion, its members — and the directory is the index:
+`relations/5-1/` enumerates every decomposition of concept 5.1. Hyperedge
+text is short, so inline `LocalizedString` (an object keyed by ISO 639
+code) is the right granularity; per-language sub-files would multiply the
+file count for marginal translator benefit. Binary `related` edges stay in
+the concept file: a binary edge has at most one localized content, edges are
+structurally part of the concept's neighbourhood, and splitting them would
+multiply the file count for concepts with many `related` entries. The
+dividing line is "n-ary with criterion" — anything that crosses it becomes
+a file.
+
+The `migrate-to-per-file-relations` script in `concept-model/exe/` handles
+existing data. For each concept file with `partitive_relations` it extracts
+each hyperedge, derives a slug from the criterion (or "decomposition" if
+absent), writes it to `relations/<comprehensive-id>/<slug>.yaml`, and
+removes the array from the concept file; `--dry-run` previews and `--backup`
+preserves `.bak` files.
+
+### ISO 704:2022 definition types
+
+ISO 704 distinguishes four definition strategies, so `type` was added to
+`DetailedDefinition`: `intensional` (the default), `extensional`,
+`partitive` and `translated`. The change is additive — when `type` is
+omitted the definition is treated as `intensional`, so no migration is
+needed for existing data.
+
+### What was deliberately left out
+
+Three architectural non-decisions are worth keeping with the record. There
+is no `ConceptSystem` entity, because ISO 704 §5.4's concept systems are
+already modelled through `domains`, `tags` and the relation graph, and a
+fourth entity would duplicate existing structure. There is no computed
+inheritance walk, because §6.4's inheritance principle is a reasoning
+pattern over correct intensional definitions, not a data structure. And
+there is no `AssociativeHyperedge` n-ary, because no associative rake has
+been observed in the datasets yet and binary `related` covers the observed
+cases. The full reasoning is in
+[docs/design/iso704-2022-mapping.md](https://github.com/glossarist/concept-model/blob/main/docs/design/iso704-2022-mapping.md).
+
+The design history shows the pressure that shaped it, in four iterations
+each driven by real dataset evidence: `PartitiveHyperedge` v1 on 2026-07-22
+with `enumeration: closed|open` and opaque markers; `PartitiveRelation` v2
+on 2026-07-23 with ISO 704 / 1087-1 / 12620 terminology, structured
+markers, per-member certainty, the `criterion` field and ExternalConcept
+support; the ISO 704:2022 MECE decomposition on 2026-07-29 replacing the
+flat multiplicity enum with the presence × count pair and delimiting parts
+as a third orthogonal dimension; and the 2026-07-30 release itself, with
+`GenericHyperedge` parallel to `PartitiveHyperedge`, the shared abstract
+bases, per-file storage and the definition types. Each iteration is
+preserved as a tag in the concept-model repository. The concept-model
+changelog files `GenericRelation`, per-file relation storage and the
+definition types under v3.2.0, and the `PartitiveHyperedge` model under
+v3.1.1.
+
+## Phase 1 ISO 704:2022 / 10241-1 / 12620 coverage
+
+Reading the three standards end-to-end —
+[ISO 704:2022](https://www.iso.org/standard/79077.html),
+[ISO 10241-1:2011](https://www.iso.org/standard/40362.html) and
+[ISO 12620:1999](https://www.iso.org/standard/37244.html) — surfaced five
+more concrete gaps, and the 2026-07-31 note announced Phase 1 coverage
+closing all five.
+
+Four things had been under-modelled. ISO 704 §5.2–5.3 is explicit that
+general concepts correspond to a category of objects designated by terms,
+while individual concepts correspond to a unique object designated by
+proper names; treating all concepts uniformly left proper-name terminology
+(Canada, UN, IBM, Statue of Liberty) unmodellable. §5.5.5's Table 1
+enumerates 8 associative relation types with about 30 subtypes (contiguity,
+sequential, activity, instrumental, interactional, origination,
+transmission, opposite), where the enum had about five values. §5.5.4.3
+with ISO 12620 A.6.3 calls out sequential relations as first-class beside
+generic and partitive, which manufacturing workflows, biological life
+cycles and software release lifecycles all need. And §6.4's ten rules for
+intensional definitions had no validators at all.
+
+### What Phase 1 shipped
+
+Phase 1 shipped five model additions and two validators in
+[concept-model PR #85](https://github.com/glossarist/concept-model/pull/85):
+
+1. **`SequentialHyperedge`** (ISO 12620 A.6.3) — the third n-ary hyperedge
+   type beside Partitive and Generic, whose members are ordered: the array
+   order matters (temporal, spatial, causal, developmental), and reversing
+   it reverses the sequence, a property the other two do not have. The
+   canonical example is the frog life cycle, the ISO 704:2022 §5.5.5
+   developmental subtype; manufacturing process steps, biological life
+   cycles, software release lifecycles, supply chain stages and geological
+   eras all fit, and multidimensionality applies — the same comprehensive
+   under different sequencing criteria gives distinct hyperedges.
+2. **`concept_type: general | individual`** (ISO 704:2022 §5.2–5.3) — a new
+   top-level field on `ManagedConcept`, defaulting to `general` and set to
+   `individual` for proper-name terminology. Individual concepts occupy the
+   bottom rung of a concept ladder (§5.5.4.2.2) and cannot be subdivided
+   into more specific concepts, but they can be subdivided into parts
+   through a partitive relation (§5.5.4.3.2).
+3. **`AppellationDesignation`** (ISO 10241-1:2011 §3.4.1.1.6,
+   ISO 704:2022 §7.3.3) — a designation type for proper names, distinct
+   from `ExpressionDesignation`: an expression designates a general concept
+   (a term), an appellation designates an individual concept (a proper
+   name). The distinction matters downstream for terminology extractors,
+   named-entity recognition and search.
+4. **`check-sequential-relation-coherence`** — the mirror of the
+   partitive/generic coherence validators, with the same cardinality, MECE
+   and duplicate-criterion checks plus a sequential-specific warning when a
+   member ref appears more than once in the same sequence, which suggests a
+   poorly defined sequence such as "egg → tadpole → egg → adult".
+5. **`check-definition-rules`** — ISO 704:2022 §6.4 definition writing
+   rules: hidden definitions (§6.4.3.2, flagged through "which is a" /
+   "that is a" patterns), intensional definitions of nominal designations
+   beginning with a noun (§6.4.3.10), "or" in extensional definitions built
+   on generic relations (§6.4.5.2), "and" in extensional definitions built
+   on partitive relations (§6.4.5.3), and the substitution principle
+   (§6.4.4) as a reminder in the output. All are warnings rather than
+   errors, because they are heuristics and the substitution principle in
+   particular requires human judgment: a definition is valid if it can
+   replace the term in context without loss.
+
+The Phase 1 release was concept-model only. The companion work it named
+was in glossarist-ruby (`V3::SequentialHyperedge`, `V3::SequentialMember`,
+`V3::ConceptType`, `V3::AppellationDesignation`, the `concept_type`
+attribute on `ManagedConcept` and the two new validation rules),
+glossarist-js (mirror classes), concept-browser (rendering sequential
+hyperedges with arrow notation rather than rake teeth, an individual-concept
+indicator and appellation styling), and the vocab datasets (populating
+`concept_type` where known and identifying sequential relations in OIML
+process descriptions).
+
+### What Phase 1 left for later
+
+Phase 2 was to expand the associative relation taxonomy to ISO 704:2022
+Table 1's full 8 × 30 type matrix, add equivalence degree to localized
+concepts per §7.7.3, move homograph to a designation-level relationship per
+ISO 10241-1 §3.4.1.4, and offer systematic-order rendering per ISO 10241-1
+§5.1. Phase 3 was the longer list: `ConceptSystem` as a first-class entity
+per ISO 12620 A.7, TBX (ISO 30042) import/export, an authoring workflow
+tool walking terminologists through ISO 704:2022's methodology, generative
+AI integration for definition drafting and equivalence checking, a VS Code
+extension, industry verticals, and an official ISO/TC 37 reference
+implementation.
+
+## What to adopt
+
+- **The model.** Vendor the concept-model tag your SDK syncs to, and read
+  the [concept model documentation](/model/) — [Datasets & Sections](/model/datasets),
+  [Non-verbal Entities](/model/non-verbal),
+  [Hyperedges](/model/hyperedges), [Partitive Relations](/model/partitive-relations),
+  [Generic Relations](/model/generic-relations),
+  [Sequential Relations](/model/sequential-relations) and
+  [Relationships](/model/relationships) — for the entity reference.
+- **The SDKs.** glossarist-ruby 2.9.1 and glossarist-js 0.4.5 are the
+  releases synced to v3.1.0; the hyperedge and per-file storage change
+  requires the matching lockstep versions, because the wire format is
+  per-file only.
+- **Existing datasets.** Datasets authored against v3.0 keep working
+  unchanged — the `xl:` to `skosxl:` change preserves the same IRI binding
+  and only the preferred prefix spelling changes. Datasets still carrying
+  bundled `partitive_relations:` arrays move through
+  `bundle exec exe/migrate-to-per-file-relations --backup path/to/concepts/`,
+  with `--dry-run` to preview first.
+- **Definition types.** `type` on `DetailedDefinition` defaults to
+  `intensional`; set it explicitly where a definition is `extensional`,
+  `partitive` or `translated`.
+
+## The per-version record
+
+Each folded post, in order, with an anchor. Its old URL now redirects to
+that anchor in this post; the per-version detail is in the changelogs and
+compare views that follow.
+
+- <a id="concept-model-v3-1"></a>**Concept model v3.1** — 2026-07-05 — concept-model v3.1.0: dataset
+  registers and sections, non-verbal entities, `DesignationRelationship`, scoped examples,
+  annotations, tags and inline citations, 52 relationship types, 16 SKOS taxonomies and the
+  canonical `prefixes.ttl`; synced and released as glossarist-ruby v2.9.1, glossarist-js v0.4.5 and
+  concept-browser v0.7.58.
+- <a id="hyperedges-per-file-storage"></a>**Hyperedges, per-file storage,
+and definition types** — 2026-07-30 — `GenericHyperedge` as the
+genus/species rake beside `PartitiveHyperedge`, MECE presence × count
+member multiplicity with the delimiting flag, per-file n-ary relation
+storage under `relations/<id>/`, ISO 704:2022 §5.3 definition types, and
+the clean break that drops bundled `partitive_relations:` arrays.
+- <a id="iso-704-phase-1"></a>**Phase 1 ISO 704 coverage** — 2026-07-31 — `SequentialHyperedge`,
+  `concept_type: general | individual`, `AppellationDesignation`, and the
+  `check-sequential-relation-coherence` and `check-definition-rules` validators, closing five gaps
+  surfaced by reading ISO 704:2022, ISO 10241-1:2011 and ISO 12620:1999 end-to-end.
+
+## Changelogs, compare views, and where to read more
+
+- [concept-model changelog](https://github.com/glossarist/concept-model/blob/main/CHANGELOG.md)
+  and [release notes](https://github.com/glossarist/concept-model/blob/main/RELEASE_NOTES.md)
+  — what v3.1.0 added, and where the later hyperedge work is filed.
+- [concept-model compare v3.1.0...v3.1.1](https://github.com/glossarist/concept-model/compare/v3.1.0...v3.1.1)
+  and [v3.1.1...v3.2.0](https://github.com/glossarist/concept-model/compare/v3.1.1...v3.2.0)
+  — the model delta from the additive v3.1 release through the hyperedge
+  work.
+- [glossarist-ruby compare v2.9.1...v2.14.20](https://github.com/glossarist/glossarist-ruby/compare/v2.9.1...v2.14.20)
+  and [glossarist-js compare v0.4.5...v0.4.70](https://github.com/glossarist/glossarist-js/compare/v0.4.5...v0.4.70)
+  — the SDK history from the v3.1 sync onward.
+- [concept-browser compare v0.7.58...v0.8.23](https://github.com/glossarist/concept-browser/compare/v0.7.58...v0.8.23)
+  — the browser from the v3.1 sync to the v3.3.0 artifact sync.
+- [ISO 704:2022](https://www.iso.org/standard/79077.html),
+  [ISO 10241-1:2011](https://www.iso.org/standard/40362.html) and
+  [ISO 12620:1999](https://www.iso.org/standard/37244.html) — the three
+  standards the coverage was measured against.
+- On this site: the [concept model documentation](/model/), the
+  [hyperedges](/model/hyperedges) and [sequential relations](/model/sequential-relations)
+  references, the [ISO 704](/reference/standards/iso-704),
+  [ISO 12620](/reference/standards/iso-12620) and
+  [ISO 10241-1](/reference/standards/iso-10241-1) pages, and the software
+  pages for [glossarist-ruby](/docs/software/glossarist-ruby),
+  [glossarist-js](/docs/software/glossarist-js) and
+  [concept-browser](/docs/software/concept-browser).
