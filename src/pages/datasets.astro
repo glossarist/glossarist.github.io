@@ -1,0 +1,688 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro'
+import snapshot from '@data/register-manifests.json'
+import {
+  catalogLanguages,
+  formatBytes,
+  formatLabel,
+  groupByPublisher,
+  languageLabel,
+  resolveRegisters,
+  type Register,
+  type RegisterSnapshots,
+} from '@data/registers'
+import { LOCALES, translations } from '@/i18n/translations'
+import type { TranslationKey } from '@/i18n/types'
+
+/**
+ * /datasets — the registers discovery hub (glossarist/glossarist.github.io#173).
+ *
+ * Cards come from the catalog in src/data/registers.ts with the counts of
+ * src/data/register-manifests.json applied; the same catalog is served as
+ * /registers.json. The server renders every register (English, grouped by
+ * publisher); the script at the bottom swaps the chrome into the visitor's
+ * locale and hides the cards a filter excludes. Without JavaScript every
+ * register stays visible.
+ */
+
+const registers = resolveRegisters(snapshot as RegisterSnapshots)
+const groups = groupByPublisher(registers)
+const languages = catalogLanguages(registers)
+const eng = translations.eng
+
+// The keys this page renders, shipped to the inline locale swap below as JSON
+// (one small block instead of the whole four-locale registry).
+const I18N_KEYS = (Object.keys(eng) as TranslationKey[]).filter((key) =>
+  key.startsWith('datasets_'),
+)
+const pageStrings = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale.code,
+    Object.fromEntries(I18N_KEYS.map((key) => [key, translations[locale.code][key]])),
+  ]),
+)
+
+const countText = (shown: number) =>
+  eng.datasets_filter_count.replace('{shown}', String(shown)).replace('{total}', String(registers.length))
+
+// Federated-search samples. JSON.stringify gives the exact escaped string a
+// wrangler.jsonc `vars` entry carries.
+const searchCorpora = JSON.stringify([
+  { id: 'oiml', name: 'OIML Vocabulary', url: 'https://vocab.oimlsmart.org' },
+  {
+    id: 'tc211',
+    name: 'ISO/TC 211 Glossary',
+    url: 'https://isotc211.geolexica.org',
+    searchPath: '/v1/search',
+  },
+])
+const wranglerExample = `// wrangler.<deployment>.jsonc
+{
+  "vars": {
+    "SEARCH_CORPORA": ${JSON.stringify(searchCorpora)}
+  }
+}`
+const queryExample =
+  'GET https://vocab.example.org/v1/search/all?q=luminous+flux&corpora=oiml,tc211&limit=20'
+
+function groupSlug(publisher: string): string {
+  return publisher.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
+function statusKey(status: Register['status']): TranslationKey {
+  return `datasets_status_${status}` as TranslationKey
+}
+
+/** Edition labels usually carry the year ("2012 revision") — do not repeat it. */
+function showYear(register: Register): boolean {
+  return register.year !== undefined && !register.edition?.includes(String(register.year))
+}
+---
+
+<BaseLayout
+  title="Public registers"
+  description="Every terminology register published on Glossarist — CIE, IALA, ISO/TC 211, OSGeo, UniDPP and the OIML vocabularies — with concept counts, languages, bulk downloads and machine-readable APIs."
+>
+  <section class="g-hero" style="min-height: auto;">
+    <div class="g-hero-grain"></div>
+    <div class="g-hero-inner" style="padding: 5rem 1.5rem 4rem;">
+      <div class="g-section-label g-label-light" style="margin-bottom: 1.5rem;">
+        <span class="g-label-num">·</span>
+        <span class="g-label-text" data-i18n="datasets_eyebrow">{eng.datasets_eyebrow}</span>
+      </div>
+      <h1 class="g-display-title">
+        <span data-i18n="datasets_title_pre">{eng.datasets_title_pre}</span><br />
+        <em data-i18n="datasets_title_em">{eng.datasets_title_em}</em><span data-i18n="datasets_title_post">{eng.datasets_title_post}</span>
+      </h1>
+      <p class="g-lede" data-i18n="datasets_lede">{eng.datasets_lede}</p>
+    </div>
+  </section>
+
+  <div class="hub-container">
+    <form class="register-filters" id="register-filters" aria-label={eng.datasets_filter_label} data-i18n-aria="datasets_filter_label">
+      <label class="filter-field">
+        <span data-i18n="datasets_filter_language">{eng.datasets_filter_language}</span>
+        <select id="filter-language">
+          <option value="">{eng.datasets_filter_language_any}</option>
+          {languages.map((code) => (
+            <option value={code}>{languageLabel(code)}</option>
+          ))}
+        </select>
+      </label>
+      <label class="filter-field">
+        <span data-i18n="datasets_filter_publisher">{eng.datasets_filter_publisher}</span>
+        <select id="filter-publisher">
+          <option value="">{eng.datasets_filter_publisher_any}</option>
+          {groups.map((group) => (
+            <option value={group.publisher}>{group.publisher}</option>
+          ))}
+        </select>
+      </label>
+      <label class="filter-check">
+        <input type="checkbox" id="filter-include-superseded" />
+        <span data-i18n="datasets_filter_include_superseded">{eng.datasets_filter_include_superseded}</span>
+      </label>
+      <button type="reset" id="filter-reset" data-i18n="datasets_filter_reset">{eng.datasets_filter_reset}</button>
+      <p class="filter-count" id="filter-count" aria-live="polite">{countText(registers.length)}</p>
+    </form>
+
+    <p class="filter-empty" id="filter-empty" data-i18n="datasets_filter_empty" hidden>{eng.datasets_filter_empty}</p>
+
+    {groups.map((group) => (
+      <section class="publisher-group" data-publisher={group.publisher} aria-labelledby={`publisher-${groupSlug(group.publisher)}`}>
+        <h2 class="publisher-title" id={`publisher-${groupSlug(group.publisher)}`}>{group.publisher}</h2>
+        <div class="register-grid">
+          {group.registers.map((register) => (
+            <article
+              class="register-card"
+              data-register={register.id}
+              data-publisher={register.publisher}
+              data-languages={register.languages.join(' ')}
+              data-status={register.status}
+            >
+              <div class="register-meta">
+                <span class="register-edition">
+                  {register.edition ?? register.site.title}{showYear(register) && ` · ${register.year}`}
+                </span>
+                <span class:list={['register-status', `status-${register.status}`]} data-i18n={statusKey(register.status)}>
+                  {eng[statusKey(register.status)]}
+                </span>
+              </div>
+              <h3 class="register-title">
+                <a href={register.siteUrl}>{register.title}</a>
+              </h3>
+              <p class="register-desc">{register.description}</p>
+              <dl class="register-facts">
+                <div>
+                  <dt data-i18n="datasets_concepts">{eng.datasets_concepts}</dt>
+                  <dd>{register.conceptCount.toLocaleString('en-US')}</dd>
+                </div>
+                <div>
+                  <dt data-i18n="datasets_languages">{eng.datasets_languages}</dt>
+                  <dd>
+                    <ul class="lang-chips">
+                      {register.languages.map((code) => (
+                        <li>{code}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+                {register.lastUpdated && (
+                  <div>
+                    <dt data-i18n="datasets_updated">{eng.datasets_updated}</dt>
+                    <dd><time datetime={register.lastUpdated}>{register.lastUpdated}</time></dd>
+                  </div>
+                )}
+              </dl>
+              <div class="register-footer">
+                {register.bulkFormats.length > 0 && (
+                  <div class="register-downloads">
+                    <span class="register-links-label" data-i18n="datasets_bulk">{eng.datasets_bulk}</span>
+                    <ul class="register-links">
+                      {register.bulkFormats.map((file) => (
+                        <li>
+                          <a href={file.url}>
+                            {formatLabel(file.format)}
+                            {typeof file.size === 'number' && <span class="link-note">{formatBytes(file.size)}</span>}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <ul class="register-links">
+                  {register.apiBase && (
+                    <li>
+                      <a href={`${register.apiBase}/registers/${register.id}`}>
+                        <span data-i18n="datasets_api">{eng.datasets_api}</span>
+                        <span class="link-context"> — {register.title}</span>
+                      </a>
+                    </li>
+                  )}
+                  {register.llmsTxtUrl && (
+                    <li>
+                      <a href={register.llmsTxtUrl}>
+                        llms.txt
+                        <span class="link-context"> — {register.title}</span>
+                      </a>
+                    </li>
+                  )}
+                  {register.mcpUrl && (
+                    <li>
+                      <a href={register.mcpUrl}>
+                        MCP
+                        <span class="link-context"> — {register.title}</span>
+                      </a>
+                    </li>
+                  )}
+                  {register.manifestUrl && (
+                    <li>
+                      <a href={register.manifestUrl}>
+                        <span data-i18n="datasets_manifest">{eng.datasets_manifest}</span>
+                        <span class="link-context"> — {register.title}</span>
+                      </a>
+                    </li>
+                  )}
+                  {register.sourceRepo && (
+                    <li>
+                      <a href={register.sourceRepo}>
+                        <span data-i18n="datasets_source">{eng.datasets_source}</span>
+                        <span class="link-context"> — {register.title}</span>
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="hub-section" aria-labelledby="federated-heading">
+      <h2 class="hub-title" id="federated-heading" data-i18n="datasets_federated_title">{eng.datasets_federated_title}</h2>
+      <p class="hub-lede" data-i18n="datasets_federated_lede">{eng.datasets_federated_lede}</p>
+      <h3 class="hub-subtitle" data-i18n="datasets_federated_config">{eng.datasets_federated_config}</h3>
+      <pre><code>{wranglerExample}</code></pre>
+      <h3 class="hub-subtitle" data-i18n="datasets_federated_query">{eng.datasets_federated_query}</h3>
+      <pre><code>{queryExample}</code></pre>
+      <p class="hub-lede" data-i18n="datasets_federated_docs">{eng.datasets_federated_docs}</p>
+      <ul class="hub-links">
+        <li>
+          <a href="https://github.com/glossarist/glossarist-server" data-i18n="datasets_federated_readme">{eng.datasets_federated_readme}</a>
+        </li>
+        <li>
+          <a href="https://github.com/glossarist/glossarist-server/blob/main/docs/configuration.md" data-i18n="datasets_federated_config_ref">{eng.datasets_federated_config_ref}</a>
+        </li>
+        <li>
+          <a href="/docs/software/glossarist-server/" data-i18n="datasets_federated_site_docs">{eng.datasets_federated_site_docs}</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="hub-section" aria-labelledby="catalog-heading">
+      <h2 class="hub-title" id="catalog-heading" data-i18n="datasets_catalog_title">{eng.datasets_catalog_title}</h2>
+      <p class="hub-lede" data-i18n="datasets_catalog_body">{eng.datasets_catalog_body}</p>
+      <ul class="hub-links">
+        <li><a href="/registers.json">/registers.json</a></li>
+        <li><a href="/schemas/registers.schema.json">/schemas/registers.schema.json</a></li>
+      </ul>
+    </section>
+  </div>
+
+  {/* Strings for the client-side filter, one entry per locale (see src/i18n). */}
+  <script type="application/json" id="datasets-strings" set:html={JSON.stringify(pageStrings)} />
+</BaseLayout>
+
+<script>
+  // Locale swap + register filter for /datasets.
+  //
+  // The page is rendered in English; this swaps every [data-i18n] element to
+  // the locale the language switcher stored (same key as the nav's swap), then
+  // hides the cards the filter excludes. All cards are visible without JS.
+  type StringSet = Record<string, string>
+
+  const stringsBlock = document.getElementById('datasets-strings')
+  const strings: Record<string, StringSet> = stringsBlock?.textContent
+    ? JSON.parse(stringsBlock.textContent)
+    : {}
+  const stored = window.localStorage.getItem('glossarist-locale')
+  const locale = stored && strings[stored] ? stored : 'eng'
+
+  function t(key: string): string {
+    return strings[locale]?.[key] ?? strings.eng?.[key] ?? key
+  }
+
+  function applyLocale(): void {
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+      const value = t(el.dataset.i18n ?? '')
+      if (value) el.textContent = value
+    })
+    document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
+      const value = t(el.dataset.i18nAria ?? '')
+      if (value) el.setAttribute('aria-label', value)
+    })
+  }
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.register-card'))
+  const publisherGroups = Array.from(document.querySelectorAll<HTMLElement>('.publisher-group'))
+  const form = document.getElementById('register-filters') as HTMLFormElement | null
+  const languageSelect = document.getElementById('filter-language') as HTMLSelectElement | null
+  const publisherSelect = document.getElementById('filter-publisher') as HTMLSelectElement | null
+  const includeSuperseded = document.getElementById('filter-include-superseded') as HTMLInputElement | null
+  const countEl = document.getElementById('filter-count')
+  const emptyEl = document.getElementById('filter-empty')
+
+  // Superseded and historical editions stay hidden until asked for.
+  const HIDDEN_STATUSES = ['superseded', 'historical']
+
+  function applyFilter(): void {
+    const language = languageSelect?.value ?? ''
+    const publisher = publisherSelect?.value ?? ''
+    const showAll = includeSuperseded?.checked ?? false
+    let shown = 0
+    for (const card of cards) {
+      const matchesLanguage =
+        !language || (card.dataset.languages ?? '').split(' ').includes(language)
+      const matchesPublisher = !publisher || card.dataset.publisher === publisher
+      const matchesStatus = showAll || !HIDDEN_STATUSES.includes(card.dataset.status ?? '')
+      const visible = matchesLanguage && matchesPublisher && matchesStatus
+      card.hidden = !visible
+      if (visible) shown += 1
+    }
+    for (const group of publisherGroups) {
+      group.hidden = !group.querySelector<HTMLElement>('.register-card:not([hidden])')
+    }
+    if (countEl) {
+      countEl.textContent = t('datasets_filter_count')
+        .replace('{shown}', String(shown))
+        .replace('{total}', String(cards.length))
+    }
+    if (emptyEl) emptyEl.hidden = shown !== 0
+  }
+
+  applyLocale()
+  applyFilter()
+  form?.addEventListener('input', applyFilter)
+  // A form's reset event fires before the controls take their default values.
+  form?.addEventListener('reset', () => window.setTimeout(applyFilter, 0))
+</script>
+
+<style>
+  .hub-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.5rem 5rem;
+  }
+
+  /* ── Filters ── */
+  .register-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 12px;
+    background: var(--g-bg-soft);
+    margin-bottom: 2rem;
+  }
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--g-font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--g-text-3);
+  }
+  .filter-field select {
+    min-width: 13rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 8px;
+    background: var(--g-bg);
+    color: var(--g-text-1);
+    font: inherit;
+    font-family: var(--g-font-base);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  .filter-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.45rem;
+    font-size: 0.9375rem;
+    color: var(--g-text-2);
+    cursor: pointer;
+  }
+  .filter-check input {
+    accent-color: var(--g-brand);
+    width: 1rem;
+    height: 1rem;
+  }
+  #filter-reset {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--g-text-2);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  #filter-reset:hover {
+    color: var(--g-brand);
+    border-color: var(--g-brand);
+  }
+  .filter-count {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--g-text-3);
+  }
+  .filter-empty {
+    margin: 0 0 2rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--g-divider);
+    border-radius: 12px;
+    text-align: center;
+    color: var(--g-text-2);
+  }
+
+  /* ── Publisher groups and cards ── */
+  .publisher-group {
+    margin-bottom: 3rem;
+  }
+  .publisher-title {
+    font-family: var(--g-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--g-text-1);
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--g-divider);
+  }
+  .register-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+  .register-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 12px;
+    background: var(--g-bg-soft);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .register-card:hover {
+    border-color: var(--g-teal);
+    transform: translateY(-3px);
+  }
+  .register-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .register-edition {
+    font-family: var(--g-font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--g-teal);
+  }
+  .register-status {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--g-text-3);
+  }
+  .register-status.status-current,
+  .register-status.status-working {
+    border-color: var(--g-teal);
+    color: var(--g-teal);
+  }
+  .register-title {
+    font-family: var(--g-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .register-title a {
+    color: var(--g-text-1);
+    text-decoration: none;
+  }
+  .register-title a:hover {
+    color: var(--g-brand);
+  }
+  .register-desc {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--g-text-2);
+    margin: 0;
+  }
+  .register-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin: 0;
+  }
+  .register-facts dt {
+    font-family: var(--g-font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--g-text-3);
+    margin-bottom: 0.15rem;
+  }
+  .register-facts dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--g-text-1);
+  }
+  .lang-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lang-chips li {
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 999px;
+    font-family: var(--g-font-mono);
+    font-size: 0.75rem;
+    color: var(--g-text-2);
+  }
+  .register-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: auto 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--g-divider);
+  }
+  .register-downloads {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .register-links-label {
+    font-family: var(--g-font-display);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--g-text-3);
+  }
+  .register-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+  }
+  .register-links a {
+    color: var(--g-brand);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .register-links a:hover {
+    text-decoration: underline;
+  }
+  .link-note {
+    color: var(--g-text-3);
+    font-weight: 400;
+  }
+  .link-context {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ── Prose sections ── */
+  .hub-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--g-divider);
+  }
+  .hub-title {
+    font-family: var(--g-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--g-text-1);
+    margin: 0 0 1rem;
+  }
+  .hub-subtitle {
+    font-family: var(--g-font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--g-text-1);
+    margin: 1.5rem 0 0.5rem;
+  }
+  .hub-lede {
+    max-width: 760px;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--g-text-2);
+    margin: 0 0 1rem;
+  }
+  .hub-section pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 10px;
+    background: var(--g-bg-soft);
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .hub-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  .hub-links a {
+    color: var(--g-brand);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .hub-links a:hover {
+    text-decoration: underline;
+  }
+
+  /* The `hidden` attribute must win over the display rules above. */
+  .register-card[hidden],
+  .publisher-group[hidden],
+  .filter-empty[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .hub-container {
+      padding: 0 1.25rem 4rem;
+    }
+    .register-filters {
+      padding: 1rem 1.25rem;
+    }
+    .filter-field select {
+      min-width: 0;
+      width: 100%;
+    }
+    .filter-field {
+      flex: 1 1 100%;
+    }
+  }
+</style>

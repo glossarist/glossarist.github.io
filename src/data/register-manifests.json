@@ -1,0 +1,791 @@
+{
+  "cie-2020": {
+    "conceptCount": 1347,
+    "languages": [
+      "eng"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/cie-eilv/data/cie-2020/cie-2020.csv",
+        "size": 883819
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/cie-eilv/data/cie-2020/cie-2020.jsonld",
+        "size": 8343356
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/cie-eilv/data/cie-2020/cie-2020.ttl",
+        "size": 4855
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.895Z",
+    "source": "manifest"
+  },
+  "cie-2011": {
+    "conceptCount": 1448,
+    "languages": [
+      "eng"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/cie-eilv/data/cie-2011/cie-2011.csv",
+        "size": 571550
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/cie-eilv/data/cie-2011/cie-2011.jsonld",
+        "size": 5222238
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/cie-eilv/data/cie-2011/cie-2011.ttl",
+        "size": 4841
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.909Z",
+    "source": "manifest"
+  },
+  "iala-1970-89": {
+    "conceptCount": 2586,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-1970-89/iala-1970-89.csv",
+        "size": 835504
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-1970-89/iala-1970-89.jsonld",
+        "size": 9019136
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-1970-89/iala-1970-89.ttl",
+        "size": 5482
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.924Z",
+    "source": "manifest"
+  },
+  "iala-2009": {
+    "conceptCount": 2665,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2009/iala-2009.csv",
+        "size": 864453
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2009/iala-2009.jsonld",
+        "size": 9271011
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2009/iala-2009.ttl",
+        "size": 5131
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.934Z",
+    "source": "manifest"
+  },
+  "iala-2012": {
+    "conceptCount": 2707,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2012/iala-2012.csv",
+        "size": 883143
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2012/iala-2012.jsonld",
+        "size": 9415804
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2012/iala-2012.ttl",
+        "size": 5133
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.944Z",
+    "source": "manifest"
+  },
+  "iala-2015": {
+    "conceptCount": 2708,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2015/iala-2015.csv",
+        "size": 883491
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2015/iala-2015.jsonld",
+        "size": 9419052
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2015/iala-2015.ttl",
+        "size": 5133
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.953Z",
+    "source": "manifest"
+  },
+  "iala-2016": {
+    "conceptCount": 2720,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2016/iala-2016.csv",
+        "size": 888480
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2016/iala-2016.jsonld",
+        "size": 9459608
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2016/iala-2016.ttl",
+        "size": 5133
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.962Z",
+    "source": "manifest"
+  },
+  "iala-2017": {
+    "conceptCount": 2722,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2017/iala-2017.csv",
+        "size": 890673
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2017/iala-2017.jsonld",
+        "size": 9475970
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2017/iala-2017.ttl",
+        "size": 5133
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.971Z",
+    "source": "manifest"
+  },
+  "iala-2018": {
+    "conceptCount": 2748,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2018/iala-2018.csv",
+        "size": 896998
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2018/iala-2018.jsonld",
+        "size": 9504875
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2018/iala-2018.ttl",
+        "size": 5133
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.983Z",
+    "source": "manifest"
+  },
+  "iala-2022": {
+    "conceptCount": 2750,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2022/iala-2022.csv",
+        "size": 898057
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2022/iala-2022.jsonld",
+        "size": 9512069
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2022/iala-2022.ttl",
+        "size": 5133
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:28.992Z",
+    "source": "manifest"
+  },
+  "iala-2023": {
+    "conceptCount": 2807,
+    "languages": [
+      "eng",
+      "fra",
+      "spa",
+      "deu"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2023/iala-2023.csv",
+        "size": 928155
+      },
+      {
+        "format": "jsonld",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2023/iala-2023.jsonld",
+        "size": 9752640
+      },
+      {
+        "format": "turtle",
+        "url": "https://www.glossarist.org/iala-vocab/data/iala-2023/iala-2023.ttl",
+        "size": 5181
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.003Z",
+    "source": "manifest"
+  },
+  "dpp": {
+    "conceptCount": 142,
+    "languages": [
+      "eng"
+    ],
+    "lastUpdated": "2026-12-26",
+    "bulkFormats": [],
+    "fetchedAt": "2026-12-27T16:55:29.011Z",
+    "source": "manifest"
+  },
+  "isotc211": {
+    "conceptCount": 1507,
+    "languages": [
+      "eng"
+    ],
+    "lastUpdated": "2026-12-18",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://isotc211.geolexica.org/data/isotc211/isotc211.csv",
+        "size": 3338107
+      },
+      {
+        "format": "jsonld",
+        "url": "https://isotc211.geolexica.org/data/isotc211/isotc211.jsonld",
+        "size": 25437156
+      },
+      {
+        "format": "jsonl",
+        "url": "https://isotc211.geolexica.org/data/isotc211/isotc211.jsonl",
+        "size": 3551290
+      },
+      {
+        "format": "tbx",
+        "url": "https://isotc211.geolexica.org/data/isotc211/isotc211.tbx.xml",
+        "size": 2563441
+      },
+      {
+        "format": "turtle",
+        "url": "https://isotc211.geolexica.org/data/isotc211/isotc211.ttl",
+        "size": 2592767
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.337Z",
+    "source": "manifest"
+  },
+  "osgeo": {
+    "conceptCount": 444,
+    "languages": [
+      "eng"
+    ],
+    "lastUpdated": "2026-12-16",
+    "bulkFormats": [
+      {
+        "format": "csv",
+        "url": "https://osgeo.geolexica.org/data/osgeo/osgeo.csv",
+        "size": 95859
+      },
+      {
+        "format": "jsonld",
+        "url": "https://osgeo.geolexica.org/data/osgeo/osgeo.jsonld",
+        "size": 1004824
+      },
+      {
+        "format": "jsonl",
+        "url": "https://osgeo.geolexica.org/data/osgeo/osgeo.jsonl",
+        "size": 417719
+      },
+      {
+        "format": "tbx",
+        "url": "https://osgeo.geolexica.org/data/osgeo/osgeo.tbx.xml",
+        "size": 115370
+      },
+      {
+        "format": "turtle",
+        "url": "https://osgeo.geolexica.org/data/osgeo/osgeo.ttl",
+        "size": 102515
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.376Z",
+    "source": "manifest"
+  },
+  "oiml-complete": {
+    "conceptCount": 6031,
+    "languages": [
+      "deu",
+      "eng",
+      "fra",
+      "pol",
+      "spa"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/oiml-complete/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/oiml-complete/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/oiml-complete/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/oiml-complete/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "si-units": {
+    "conceptCount": 126,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "si-quantities": {
+    "conceptCount": 200,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "si-reference": {
+    "conceptCount": 52,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "vim-1984": {
+    "conceptCount": 138,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "vim-1984-cor-1987": {
+    "conceptCount": 138,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984-cor-1987/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984-cor-1987/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984-cor-1987/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984-cor-1987/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "vim-1993": {
+    "conceptCount": 120,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1993/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1993/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1993/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-1993/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "vim-2007": {
+    "conceptCount": 144,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2007/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2007/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2007/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2007/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "vim-2010": {
+    "conceptCount": 144,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2010/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2010/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2010/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2010/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "vim-2012": {
+    "conceptCount": 146,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2012/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2012/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2012/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/vim-2012/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "viml-1968": {
+    "conceptCount": 276,
+    "languages": [
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-1968/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-1968/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-1968/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-1968/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "viml-2000": {
+    "conceptCount": 44,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2000/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2000/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2000/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2000/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "viml-2013": {
+    "conceptCount": 135,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2013/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2013/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2013/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2013/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  },
+  "viml-2022": {
+    "conceptCount": 135,
+    "languages": [
+      "eng",
+      "fra"
+    ],
+    "lastUpdated": null,
+    "bulkFormats": [
+      {
+        "format": "jsonld",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2022/exports/jsonld"
+      },
+      {
+        "format": "turtle",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2022/exports/turtle"
+      },
+      {
+        "format": "csv",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2022/exports/csv"
+      },
+      {
+        "format": "gcr",
+        "url": "https://vocab.oimlsmart.org/v1/registers/viml-2022/exports/gcr"
+      }
+    ],
+    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "source": "api"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.glossarist.org/schemas/registers.schema.json",
+  "title": "Glossarist public register catalog",
+  "description": "Payload of GET https://www.glossarist.org/registers.json — every terminology register the discovery hub (/datasets) lists. Built at build time from src/data/registers.ts with the counts of src/data/register-manifests.json applied; served from the same file at /schemas/registers.schema.json.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "name",
+    "description",
+    "hubUrl",
+    "registerCount",
+    "conceptCount",
+    "sites",
+    "registers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "pattern": "^https://" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "hubUrl": { "$ref": "#/$defs/httpsUrl" },
+    "registerCount": { "type": "integer", "minimum": 1 },
+    "conceptCount": { "type": "integer", "minimum": 0 },
+    "sites": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/site" }
+    },
+    "registers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/register" }
+    }
+  },
+  "$defs": {
+    "httpsUrl": { "type": "string", "pattern": "^https://" },
+    "languageCode": { "type": "string", "pattern": "^[a-z]{3}$" },
+    "dateOrNull": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "bulkFormat": {
+      "type": "object",
+      "required": ["format", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "site": {
+      "type": "object",
+      "required": ["id", "title", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "apiBase": { "$ref": "#/$defs/httpsUrl" },
+        "llmsTxtUrl": { "$ref": "#/$defs/httpsUrl" },
+        "mcpUrl": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "register": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "description",
+        "publisher",
+        "siteId",
+        "status",
+        "languages",
+        "conceptCount",
+        "siteUrl",
+        "bulkFormats",
+        "site",
+        "countsSource",
+        "fetchedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "publisher": { "type": "string", "minLength": 1 },
+        "siteId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "status": { "enum": ["current", "superseded", "historical", "working"] },
+        "edition": { "type": "string", "minLength": 1 },
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2200 },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/languageCode" }
+        },
+        "conceptCount": { "type": "integer", "minimum": 0 },
+        "lastUpdated": { "$ref": "#/$defs/dateOrNull" },
+        "siteUrl": { "$ref": "#/$defs/httpsUrl" },
+        "bulkFormats": { "type": "array", "items": { "$ref": "#/$defs/bulkFormat" } },
+        "sourceRepo": { "$ref": "#/$defs/httpsUrl" },
+        "site": { "$ref": "#/$defs/site" },
+        "manifestUrl": { "$ref": "#/$defs/httpsUrl" },
+        "apiBase": { "$ref": "#/$defs/httpsUrl" },
+        "llmsTxtUrl": { "$ref": "#/$defs/httpsUrl" },
+        "mcpUrl": { "$ref": "#/$defs/httpsUrl" },
+        "countsSource": { "enum": ["manifest", "api", "fallback"] },
+        "fetchedAt": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
