@@ -1,0 +1,236 @@
+---
+title: 'Glossarist v3.3 and the December suite releases'
+description: 'Glossarist concept-model v3.3.0 — the recognized-entity re module, one gloss:hasMember link, four ontology modules with generated SHACL shapes — and the December releases that sync to it: glossarist-js 0.4.70, Concept Browser 0.8.23, glossarist-sparql 0.2.1, glossarist-mcp 0.3.2 and glossarist-ruby 2.14.20.'
+authors:
+  - Ribose
+date: 2026-12-28
+---
+
+{/* byline rendered by BlogLayout */}
+
+On 2026-12-18 and 2026-12-19 this site published two notes from one week of
+work: the Glossarist concept-model **v3.3.0** release and the December
+releases of the SDKs, browser and query tools that sync to it. Read one at
+a time they are a changelog list. Read together they are one story: the
+model added a second item class beside concepts — recognized entities with
+attestations — and unified the member link of every n-ary relation, and the
+suite shipped the matching releases in the same week, with the
+specifications and annexes regenerated against the same release.
+
+This digest is that story in one place. It replaces the two notes, whose
+URLs now resolve here; the per-version record at the end carries an anchor
+for every folded post, and the changelogs and compare views carry the
+per-version detail. The server-side changes of the same week are in
+[A stability promise for the Glossarist API](/blog/2026-12-19-api-stability-and-verification/),
+which stays a standalone article.
+
+## Recognized entities: the re module
+
+Glossarist registers increasingly carry a second item class beside
+concepts: role holders and attested organizations that carry verifiable
+credentials. concept-model v3.3.0 — released 2026-12-17 — models them in
+the `re` module (`ontologies/re.ttl`), whose ontology IRI is
+`https://www.glossarist.org/ontologies/glossarist/re`.
+
+The module has two classes. `gloss:RecognizedEntity` is a role holder or
+attested organization recognized by a register's own published procedure
+configuration, and is a subclass of `gloss:Organization`. `foaf:Organization`
+and `prov:Organization` stay external: they are aligned through the
+`gloss:Organization` superclass, never restated or imported, and the class
+is `rov:RegisteredOrganization`-aligned. `gloss:Attestation` is a
+verifiable-credential attestation recorded for a recognized entity (or a
+register entry), stored verbatim — the signed credential plus the envelope
+fields: proof suite, temporal validity, status list pointer, provenance and
+recording time.
+
+The module defines 16 properties in two groups. The entity group is
+`entityName`, `entityType`, `entityIdentifier`, `entityCountry`,
+`entityStatus`, `entityValidFrom`, `entityValidTo`, `recognizedRole` and
+`hasAttestation`. The attestation group is `attestationCredential`,
+`proofSuite`, `attestationValidFrom`, `attestationValidTo`, `statusList`,
+`attestationSource` and `recordedAt`.
+
+**Verification is a read model.** The register records attestations
+verbatim and verifies them at read time; it never vouches for a third-party
+credential. At verify time an attestation carrying a status pointer is
+checked against the issuer's live status list — a W3C Bitstring Status List
+v1.0 or a plain JSON status document — and an unreachable or malformed list
+is reported honestly as `status-unavailable`.
+
+The module ships complete: ontology (`ontologies/re.ttl`), SHACL slice
+(`dist/re-shacl.ttl`), JSON Schema (`dist/re.schema.json`), the V3 dataset
+schema fragment (`schemas/v3/recognized-entity.yaml`), LUTAML models
+(`models/re/`) and JSON-LD context entries. It imports only the core
+module. The reference deployment serves it at
+[vocab.oimlsmart.org/ontologies/re](https://vocab.oimlsmart.org/ontologies/re)
+(and `/ontologies/re-shacl`), and the
+[Recognized Entities and Attestations](/model/recognized-entities) page is
+the model reference.
+
+## One member link: gloss:hasMember
+
+v3.3.0 drops the legacy `gloss:hasPartitive` wire name. Members of any
+n-ary relation — `gloss:PartitiveRelation` and `gloss:GenericRelation` —
+link through **`gloss:hasMember`**, type-discriminated on the relation
+(concept-model#94). One property for both rake families means consumers no
+longer branch on the relation class to follow the member link. The
+concept-to-relation link remains `gloss:hasPartitiveRelation`.
+
+This is the one non-additive change in v3.3.0: a consumer that reads
+`gloss:hasPartitive` must switch to `gloss:hasMember`. The emitters
+followed in the same week — glossarist-js 0.4.70 emits `gloss:hasMember`,
+glossarist-ruby's `gloss:hasPartitive` predicate is removed on `main` for
+its next release, and concept-browser 0.8.23 syncs the vendored v3.3.0
+artifacts.
+
+## Four modules, generated shapes
+
+The ontology is now organized in four modules with one-way dependencies:
+`core` feeds `gloss`, `gloss` feeds `units`, and `core` feeds `re`. `core`
+carries the deployment-independent register machinery, `gloss` the glossary
+concept domain, `units` the units/quantities model (QUDT-aligned, mapping
+rather than restating `qudt:`), and `re` the recognized-entity domain.
+`ontologies/glossarist.ttl` remains the flattened combination of all four,
+and the validator enforces that the combined artifact equals the union of
+the modules.
+
+The SHACL shapes are generated from a single source of truth
+(`ontologies/shapes/shacl-model.yml` plus `exe/generate-shacl`): the
+combined artifact carries **59 `sh:NodeShape` shapes (281 property
+shapes)**, with per-module slices packaged by `exe/package-shacl` and
+`exe/package-re-shacl`. The GLOSS 1.0 class and property annexes track the
+same source: **54 classes and 228 properties**.
+
+## The December suite releases
+
+The SDKs, browser and query tools shipped alongside v3.3.0, all synced to
+the same concept model.
+
+### glossarist-js 0.4.67–0.4.70
+
+The JavaScript SDK was the busiest corner of the month:
+
+| Version    | What shipped                                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0.4.70** | The `<glossarist-term>` web component exported as the **`glossarist/term`** subpath; `gloss:hasMember` emission for partitive relation members (concept-model v3.3); concept-model artifacts synced to v3.3.0 |
+| **0.4.69** | `DetailedDefinition.type` — the native ISO 704:2022 definition type, with round-trip and RDF `gloss:hasDefinitionType` emission                                                                               |
+| **0.4.68** | `RelatedConcept` native `sourceId` and `citation` attributes                                                                                                                                                  |
+| **0.4.67** | Documentation links to the product page and suite overview                                                                                                                                                    |
+
+The `<glossarist-term>` card now installs with the SDK — no second package.
+`npm install glossarist` followed by `import 'glossarist/term'` registers
+the custom element and exports the typed `GlossaristTerm` class. The
+standalone [glossarist-term](https://github.com/glossarist/glossarist-term)
+repository keeps its IIFE build for script-tag pages with no bundler.
+
+### Concept Browser 0.8.23
+
+- **Shareable SPARQL query permalinks** — the SPARQL Playground reads and
+  writes the query in the URL (`?query=…`), so a query can be linked and
+  reloaded; a copy-link action sits beside the editor.
+- **Native wire model** — all six model-bridge layers are retired: the
+  browser reads glossarist 0.4's native JSON-LD fields directly.
+- **Definition types** — `gl:hasDefinitionType` is mapped and displayed.
+- **concept-model v3.3.0** — the vendored ontology artifacts are synced.
+
+### The rest of the suite
+
+- **glossarist-sparql 0.2.1** — documentation and maintenance on top of
+  0.2.0, which added named graphs (`GRAPH`, `FROM`, `FROM NAMED` over a
+  multi-graph store) and the `DESCRIBE` closure.
+- **glossarist-mcp 0.3.2** — nine tools over stdio or Streamable HTTP,
+  including `resolve_entity`, `ask_register` and `search_concepts_semantic`;
+  the MIT license is declared in the package metadata.
+- **glossarist-ruby 2.14.20** — drops the lutaml 0.12 default-tracking
+  guard now that the fix shipped upstream. The `gloss:hasMember` wire
+  change and the v3.3.0 artifact sync are merged on `main` for the next
+  release.
+- **glossarist-server** — the server releases of the same week are covered
+  in [the API stability post](/blog/2026-12-19-api-stability-and-verification/).
+
+### Documentation and specifications
+
+- The **GLOSS 1.0 specification** now states the language-tag profile
+  explicitly (§6.1): RDF language tags are the dataset's declared ISO 639-3
+  code verbatim — valid BCP 47, with no two-letter aliases dual-emitted —
+  and the specification builds through Metanorma in CI.
+- The class and property annexes were regenerated against concept-model
+  v3.3.0: **54 classes, 228 properties, 59 SHACL shapes**.
+- The **whitepaper** was refreshed to the current evidence base, with a
+  receipt-backed comparison against the BIPM SI Reference Point.
+- The **SPARQL cookbook** gained an external-vocabulary interlinking
+  section: the units tenant maps to QUDT/SIDF via `skos:exactMatch`
+  (126 `qudt:Unit` instances, 200 `qudt:QuantityKind` instances, 450
+  exact-match links) rather than restating the vocabulary.
+
+| Product                                               | Version                        |
+| ----------------------------------------------------- | ------------------------------ |
+| [Concept Browser](/docs/software/concept-browser)     | 0.8.23                         |
+| [Glossarist JS](/docs/software/glossarist-js)         | 0.4.70                         |
+| [Glossarist Ruby](/docs/software/glossarist-ruby)     | 2.14.20                        |
+| [Glossarist SPARQL](/docs/software/glossarist-sparql) | 0.2.1                          |
+| [Glossarist MCP](/docs/software/glossarist-mcp)       | 0.3.2                          |
+| [Glossarist Server](/docs/software/glossarist-server) | 0.1.0 (build `b2026-12-11-v1`) |
+| [Concept model](/model/)                              | v3.3.0                         |
+
+## What to adopt
+
+- **The model.** concept-model v3.3.0 is the reference tag; the
+  [Recognized Entities and Attestations](/model/recognized-entities) page
+  and the [GLOSS 1.0 specification](/docs/spec/gloss) carry the reference.
+  Consumers that read `gloss:hasPartitive` must switch to `gloss:hasMember`.
+- **The SDKs.** glossarist-js 0.4.70 for `gloss:hasMember`, the
+  `glossarist/term` subpath and the v3.3.0 artifacts; glossarist-ruby
+  2.14.20 for the current release, with the v3.3.0 sync merged for the
+  next; glossarist-sparql 0.2.1 and glossarist-mcp 0.3.2 for the query and
+  agent surfaces.
+- **The browser.** Concept Browser 0.8.23 for shareable SPARQL query
+  permalinks, the native wire model, definition types and the v3.3.0
+  artifacts; bump `@glossarist/concept-browser` and rebuild.
+- **Attestations.** When a register records an attestation with a status
+  pointer, expect the verifier to resolve the issuer's live status list at
+  verify time and to report `status-unavailable` honestly when that list
+  cannot be read.
+
+## The per-version record
+
+Each folded post, in order, with an anchor. Its old URL now redirects to
+that anchor in this post; the per-version detail is in the changelogs and
+compare views that follow.
+
+- <a id="concept-model-v3-3"></a>**Concept model v3.3.0** — 2026-12-18 — the recognized-entity `re`
+  module (`gloss:RecognizedEntity` and `gloss:Attestation` with 16 properties), one
+  `gloss:hasMember` link for n-ary relation members, the ontology split into four modules (core,
+  gloss, units, re), and generated SHACL shapes — 59 shapes, 281 property shapes — with the GLOSS
+  1.0 annexes at 54 classes and 228 properties.
+- <a id="december-suite-releases"></a>**December suite releases** —
+2026-12-19 — glossarist-js 0.4.67–0.4.70 (the `<glossarist-term>`
+`glossarist/term` subpath and `gloss:hasMember` emission), Concept
+Browser 0.8.23 (SPARQL query permalinks and the native wire model),
+glossarist-sparql 0.2.1, glossarist-mcp 0.3.2, glossarist-ruby 2.14.20,
+and the GLOSS 1.0 language-tag profile and regenerated annexes.
+
+## Changelogs, compare views, and where to read more
+
+- [concept-model changelog](https://github.com/glossarist/concept-model/blob/main/CHANGELOG.md)
+  and [release notes](https://github.com/glossarist/concept-model/blob/main/RELEASE_NOTES.md)
+  — the v3.3.0 entry, including the removed `gloss:hasPartitive` predicate.
+- [concept-model compare v3.2.0...v3.3.0](https://github.com/glossarist/concept-model/compare/v3.2.0...v3.3.0)
+  — the model delta of the release.
+- [glossarist-js compare v0.4.66...v0.4.70](https://github.com/glossarist/glossarist-js/compare/v0.4.66...v0.4.70)
+  — the December SDK releases.
+- [concept-browser compare v0.8.19...v0.8.23](https://github.com/glossarist/concept-browser/compare/v0.8.19...v0.8.23)
+  — the browser releases that synced the v3.3.0 artifacts.
+- [glossarist-sparql compare v0.2.0...v0.2.1](https://github.com/glossarist/glossarist-sparql/compare/v0.2.0...v0.2.1),
+  [glossarist-mcp compare v0.3.1...v0.3.2](https://github.com/glossarist/glossarist-mcp/compare/v0.3.1...v0.3.2)
+  and [glossarist-ruby compare v2.14.19...v2.14.20](https://github.com/glossarist/glossarist-ruby/compare/v2.14.19...v2.14.20)
+  — the remaining suite releases.
+- On this site: [Recognized Entities and Attestations](/model/recognized-entities),
+  the [GLOSS 1.0 specification](/docs/spec/gloss),
+  [concept model documentation](/model/), the
+  [Ontology Browser](/reference/ontology), and the software pages for
+  [Concept Browser](/docs/software/concept-browser),
+  [Glossarist JS](/docs/software/glossarist-js),
+  [Glossarist Ruby](/docs/software/glossarist-ruby),
+  [Glossarist SPARQL](/docs/software/glossarist-sparql) and
+  [Glossarist MCP](/docs/software/glossarist-mcp).

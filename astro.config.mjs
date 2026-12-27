@@ -82,16 +82,50 @@ const legacyRedirects = {
   '/docs/standards': '/reference/standards/',
 }
 
+// ── Folded news posts ─────────────────────────────────────────────────
+// Ten per-version posts were folded into three digests under the news
+// editorial policy ("one post, one newsworthy thing, told in full"). The
+// originals move to src/content/blog-archive/, outside the blog glob, so
+// they no longer build, list or feed. Every published URL form still
+// resolves: the clean URL through Astro's `redirects` below, and the
+// VitePress-era `.html` URL through the integration further down. Both
+// keep the fragment, which points at the post's record in its digest.
+const GLOSSARIST_V3_DIGEST = '/blog/2026-12-28-glossarist-v3-concept-model-and-releases/'
+const V3_1_TO_ISO_704_DIGEST = '/blog/2026-12-28-concept-model-v3.1-to-iso-704-phase-1/'
+const V3_3_DECEMBER_DIGEST = '/blog/2026-12-28-glossarist-v3.3-and-december-suite-releases/'
+
+const foldedBlogPosts = {
+  '2026-05-27-concept-model-v3': `${GLOSSARIST_V3_DIGEST}#concept-model-v3`,
+  '2026-05-27-concept-browser-0.4': `${GLOSSARIST_V3_DIGEST}#concept-browser-0-4`,
+  '2026-05-27-desktop-1.6': `${GLOSSARIST_V3_DIGEST}#desktop-1-6`,
+  '2026-05-27-glossarist-js-0.2': `${GLOSSARIST_V3_DIGEST}#glossarist-js-0-2`,
+  '2026-05-27-glossarist-ruby-2.8': `${GLOSSARIST_V3_DIGEST}#glossarist-ruby-2-8`,
+  '2026-07-05-concept-model-v3.1': `${V3_1_TO_ISO_704_DIGEST}#concept-model-v3-1`,
+  '2026-07-30-hyperedges-per-file-storage': `${V3_1_TO_ISO_704_DIGEST}#hyperedges-per-file-storage`,
+  '2026-07-31-phase1-iso-704-full-coverage': `${V3_1_TO_ISO_704_DIGEST}#iso-704-phase-1`,
+  '2026-12-18-concept-model-v3.3': `${V3_3_DECEMBER_DIGEST}#concept-model-v3-3`,
+  '2026-12-19-december-releases': `${V3_3_DECEMBER_DIGEST}#december-suite-releases`,
+}
+
+const foldedBlogRedirects = Object.fromEntries(
+  Object.entries(foldedBlogPosts).map(([slug, target]) => [`/blog/${slug}`, target]),
+)
+
 // VitePress wrote every blog post to `/blog/<slug>.html`. Astro's redirect
 // config uses the build's directory format, which would emit those as
 // `/blog/<slug>.html/index.html` — the wrong URL shape. Generate the legacy
-// `.html` files directly at build time instead.
+// `.html` files directly at build time instead. The folded posts need the
+// same treatment: their source file is gone from the blog directory, so its
+// `.html` stub is generated here from `foldedBlogPosts`.
 const blogDir = fileURLToPath(new URL('./src/content/blog', import.meta.url))
 const legacyHtmlRedirects = {}
 for (const file of readdirSync(blogDir)) {
   if (!/\.(md|mdx)$/.test(file)) continue
   const slug = file.replace(/\.(md|mdx)$/, '')
   legacyHtmlRedirects[`/blog/${slug}.html`] = `/blog/${slug}`
+}
+for (const [slug, target] of Object.entries(foldedBlogPosts)) {
+  legacyHtmlRedirects[`/blog/${slug}.html`] = target
 }
 
 function legacyHtmlRedirectsIntegration() {
@@ -123,7 +157,7 @@ function legacyHtmlRedirectsIntegration() {
 export default defineConfig({
   site: 'https://www.glossarist.org',
   integrations: [vue(), mdx(), sitemap(), pagefind(), legacyHtmlRedirectsIntegration()],
-  redirects: legacyRedirects,
+  redirects: { ...legacyRedirects, ...foldedBlogRedirects },
   // 'directory' format generates /path/index.html, which static hosts
   // (GitHub Pages) serve at BOTH /path and /path/. This matches the
   // markdown content's existing URL convention (directory links use

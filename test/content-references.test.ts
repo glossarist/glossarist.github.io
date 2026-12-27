@@ -48,13 +48,18 @@ describe('MDX imports resolve', () => {
 })
 
 describe('Markdown links resolve to content', () => {
-  const mdxFiles = listFiles(contentDir, '.mdx')
+  // Archived posts (src/content/blog-archive/) are kept as the historical
+  // record of what a folded post said; they are outside the blog glob, so
+  // they are neither built nor routed. Their links are not checked.
+  const publishedMdxFiles = listFiles(contentDir, '.mdx').filter(
+    (file) => !file.startsWith('blog-archive/'),
+  )
   const builtRoutes = new Set<string>()
 
   // Build the set of routes the site actually serves. A link like
   // (/model/foo) resolves if there's a /model/foo/index.mdx or a
   // /model/foo.mdx somewhere in src/content.
-  for (const file of mdxFiles) {
+  for (const file of publishedMdxFiles) {
     const path = file.replace(/\.mdx$/, '')
     const withoutIndex = path.replace(/\/index$/, '')
     // The `pages/` collection maps to top-level URLs (e.g. pages/about → /about)
@@ -73,7 +78,7 @@ describe('Markdown links resolve to content', () => {
   // is covered by the image test below.
   const internalLinkRe = /(?<!!)\[([^\]]+)\]\((\/[^)#]+)(?:#[^)]*)?\)/g
 
-  for (const file of mdxFiles) {
+  for (const file of publishedMdxFiles) {
     it(`${file}: internal links resolve to a content page`, () => {
       const src = readSource(file)
       const failures: string[] = []
@@ -414,7 +419,7 @@ describe('Hyperedge SVG rendering invariants', () => {
       'src/content/model/hyperedges.mdx',
       'src/content/model/generic-relations.mdx',
       'src/content/model/partitive-relations.mdx',
-      'src/content/blog/2026-07-30-hyperedges-per-file-storage.mdx',
+      'src/content/blog-archive/2026-07-30-hyperedges-per-file-storage.mdx',
     ]
     for (const rel of files) {
       const src = readFileSync(join(root, rel), 'utf-8')

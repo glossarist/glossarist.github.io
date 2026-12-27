@@ -130,7 +130,9 @@ describe('Nav active highlighting', () => {
     it('highlights Blog on a blog post page', () => {
       // The `.html` URL is now a legacy redirect page; the rendered post
       // lives at the clean-URL directory path.
-      const header = readHeader('dist/blog/2026-07-05-concept-model-v3.1/index.html')
+      const header = readHeader(
+        'dist/blog/2026-12-15-glossarist-suite-server-sparql-mcp-term/index.html',
+      )
       expect(classesOnElementContaining(header, 'Blog').some(isActive)).toBe(true)
     })
 

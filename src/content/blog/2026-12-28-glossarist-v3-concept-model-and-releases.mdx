@@ -1,0 +1,204 @@
+---
+title: 'Glossarist v3: the concept model, and the releases that ship it'
+description: 'The concept model v3 in one place — its OWL ontology, SHACL shapes and 14 SKOS concept schemes — and the four releases that put it to work: Concept Browser 0.4, Glossarist Desktop 1.6, Glossarist JS 0.2, and Glossarist Ruby 2.8.'
+authors:
+  - Ribose
+date: 2026-12-28
+---
+
+{/* byline rendered by BlogLayout */}
+
+On 2026-05-27 this site published five short notes: the concept model v3,
+and four releases that ship it — [Concept Browser](/docs/software/concept-browser)
+0.4, [Glossarist Desktop](/docs/software/desktop/) 1.6,
+[Glossarist JS](/docs/software/glossarist-js) 0.2 and
+[Glossarist Ruby](/docs/software/glossarist-ruby) 2.8. Read one at a time,
+each note is a changelog entry. Read together they are one story: the
+concept model became a formally defined vocabulary — an OWL ontology, SHACL
+validation shapes and fourteen SKOS concept schemes — and the four tools
+each carried that vocabulary into a different part of the workflow.
+
+This digest is that story in one place. It replaces the five notes, whose
+URLs now resolve here; the per-version record at the end carries an anchor
+for every folded post, and the changelogs and compare views carry the
+per-version detail.
+
+## The model: an ontology, shapes, and fourteen concept schemes
+
+The concept model v3 is the foundation the rest of the wave stands on. It
+is formally expressed as an
+[OWL ontology](https://github.com/glossarist/concept-model/tree/main/ontologies)
+that defines the complete class hierarchy: `ManagedConcept` and
+`LocalizedConcept` as core classes; a `Designation` hierarchy with subtypes
+(expression, abbreviation, symbol, letter_symbol, graphical_symbol, prefix
+and suffix); `ConceptSource` with type and status enumerations; and
+`RelatedConcept` with typed relationship kinds.
+
+Two more layers make the ontology usable outside the repository. SHACL
+(Shapes Constraint Language) shapes provide formal validation rules for
+concept data: they validate YAML datasets against the model, generate form
+schemas automatically, and enforce data quality in CI/CD pipelines. And
+fourteen SKOS concept schemes ship as Turtle (TTL) files, covering
+abbreviation types, concept status, date types, designation types, entry
+status, grammar (gender, number), normative status, part of speech,
+register, relationship types, source status, source types and term types.
+Those taxonomies let designations and concepts be classified precisely
+according to ISO 12620 and ISO 25964.
+
+The v3 schema also changes the authoring surface. It introduces extended
+designation types, grouped concept files — all localizations of a concept
+in a single YAML file — and improved cross-reference resolution. Glossarist
+Ruby 2.8 reads and writes both the V2 and the V3 formats, so an existing
+dataset does not have to move in one step. The
+[concept model documentation](/model/) carries the entity reference, and
+the concept-model repository carries the
+[changelog](https://github.com/glossarist/concept-model/blob/main/CHANGELOG.md)
+that records what each release added.
+
+## Concept Browser 0.4: the model becomes explorable
+
+[Concept Browser 0.4](https://github.com/glossarist/concept-browser/releases/tag/v0.4.0)
+turns the model into something a reader can walk. A new ontology schema
+view provides an interactive tree of the Glossarist concept model classes,
+properties and SKOS taxonomy classifications: users browse the class
+hierarchy, filter by taxonomy, and inspect property details in a side
+panel. The same release adds a D3 force-directed graph visualization of
+concept relationships, with interactive node dragging, zoom and dataset
+filtering; cross-references between concepts are rendered as edges
+labelled with their relationship type.
+
+The browser also stopped being a one-dataset tool. It now loads multiple
+terminology datasets simultaneously, each configured through a simple
+`datasets.yml` entry — a new dataset is one entry away, with zero code
+changes. And definitions that carry mathematics render properly: KaTeX
+renders AsciiMath notation in definitions (`stem:[...]`), so formulas
+appear as formulas rather than as source text.
+
+Concept Browser remains a statically deployable SPA: `npm run build:full`
+produces the build, and the
+[Concept Browser documentation](/docs/software/concept-browser) covers
+setup and configuration.
+
+## Glossarist Desktop 1.6: the registry editor
+
+[Glossarist Desktop 1.6.14](https://github.com/glossarist/glossarist-desktop/releases/tag/v1.6.14)
+brings stability improvements and refinements to the desktop viewer and
+editor for concept registries. The application is the authoring surface for
+a register: it browses concepts in a list or a graph view; creates new
+concept entries; edits existing concepts in the authoritative language;
+adds or edits non-authoritative language versions; reviews and accepts or
+rejects proposed changes as register manager; and synchronizes with
+Git-based data repositories.
+
+The first-run path is short — install the application, configure it on
+first launch, then learn to make changes through the create-change-request
+tutorial. Downloads are on the [Desktop App page](/docs/software/desktop/)
+and on [GitHub Releases](https://github.com/glossarist/glossarist-desktop/releases).
+
+## Glossarist JS 0.2: GCR packages in JavaScript
+
+[Glossarist JS 0.2](https://github.com/glossarist/glossarist-js/releases/tag/v0.2.0)
+brings comprehensive GCR package support to the JavaScript SDK. GCR
+(Glossarist Concept Registry) packages are ZIP archives containing concept
+YAML files, compiled machine formats, bibliography data and images; the SDK
+now performs full read and write operations on them.
+
+```js
+import { loadGcr, createGcr } from 'glossarist'
+
+// Read
+const pkg = await loadGcr(fs.readFileSync('dataset.gcr'))
+await pkg.eachConcept((concept) => {
+  console.log(concept.id, concept.primaryDesignation('eng'))
+})
+
+// Write
+const buf = await createGcr([concept], { shortname: 'my-dataset' })
+```
+
+A GCR package can also carry pre-compiled machine formats — TBX, JSON-LD,
+Turtle and JSONL — and the SDK provides methods to discover, read and write
+those formats, so a package can serve whichever consumer needs it without a
+second conversion step. Install is `npm install glossarist`; the
+[Glossarist JS documentation](/docs/software/glossarist-js) has the full
+usage detail.
+
+## Glossarist Ruby 2.8: V3 on the Ruby side
+
+[Glossarist Ruby 2.8](https://github.com/glossarist/glossarist-ruby) brings
+the same model to the Ruby gem. It fully supports reading and writing both
+the V2 and the V3 formats, including the extended designation types, the
+grouped concept files and the improved cross-reference resolution. With the
+concept model formally expressed as an OWL ontology — class hierarchy,
+property definitions and SHACL shapes for validation — the gem can
+interoperate with semantic web tooling and SPARQL endpoints, and it can
+export concepts as SKOS/RDF so a Glossarist dataset can feed a thesaurus
+management system.
+
+The fourteen SKOS concept schemes are available as Turtle files in the
+concept-model repository. Install with `gem install glossarist`, or pin
+`gem 'glossarist', '~> 2.8'` in a Gemfile; the
+[Glossarist Ruby documentation](/docs/software/glossarist-ruby) carries the
+usage detail.
+
+## What to adopt
+
+- **The model.** Read the [concept model documentation](/model/) for the
+  entity reference, and the concept-model
+  [changelog](https://github.com/glossarist/concept-model/blob/main/CHANGELOG.md)
+  for what each release added. Datasets authored against the V2 format keep
+  working: the V3 schema is additive at the authoring surface, and the Ruby
+  gem reads and writes both.
+- **Browsing and publishing.** Concept Browser 0.4 is the release to
+  deploy for multi-dataset browsing, the ontology schema view and the
+  cross-reference graph; existing deployments bump
+  `@glossarist/concept-browser` and rebuild.
+- **Authoring.** Glossarist Desktop 1.6.14 is the desktop editor release;
+  the installation, initial-setup and create-change-request tutorials are
+  the shortest path from install to a reviewed change.
+- **SDKs.** Glossarist JS 0.2 for GCR package read/write and the compiled
+  formats; Glossarist Ruby 2.8 for V2/V3 round-tripping, SKOS/RDF export
+  and SPARQL-interop.
+
+## The per-version record
+
+Each folded post, in order, with an anchor. Its old URL now redirects to
+that anchor in this post; the per-version detail is in the changelogs and
+compare views that follow.
+
+- <a id="concept-model-v3"></a>**Concept model v3** — 2026-05-27 — the OWL ontology
+  (`ManagedConcept`, `LocalizedConcept`, the `Designation` hierarchy, `ConceptSource`,
+  `RelatedConcept`), SHACL validation shapes, and 14 SKOS concept schemes for classification per ISO
+  12620 and ISO 25964.
+- <a id="concept-browser-0-4"></a>**Concept Browser 0.4** — 2026-05-27 — the interactive ontology
+  schema view, the D3 cross-reference graph, multi-dataset loading through `datasets.yml`, and KaTeX
+  rendering of AsciiMath in definitions.
+- <a id="desktop-1-6"></a>**Glossarist Desktop 1.6** — 2026-05-27 — Desktop 1.6.14: stability
+  improvements and refinements to the viewer and editor, with the
+  browse/create/edit/translate/review/synchronize workflow and the Git-based synchronization.
+- <a id="glossarist-js-0-2"></a>**Glossarist JS 0.2** — 2026-05-27 — full GCR package read/write and
+  validation, with discovery, reading and writing of the pre-compiled TBX, JSON-LD, Turtle and JSONL
+  formats.
+- <a id="glossarist-ruby-2-8"></a>**Glossarist Ruby 2.8** — 2026-05-27 — V3 schema support with
+  V2/V3 read-write, OWL ontology alignment, SKOS taxonomy integration and SKOS/RDF export.
+
+## Changelogs, compare views, and where to read more
+
+- [concept-model changelog](https://github.com/glossarist/concept-model/blob/main/CHANGELOG.md)
+  and the [v3.0.0 release](https://github.com/glossarist/concept-model/releases/tag/v3.0.0)
+  — the ontology, shapes and taxonomies as released.
+- [glossarist-ruby compare v2.8.0...v2.9.1](https://github.com/glossarist/glossarist-ruby/compare/v2.8.0...v2.9.1)
+  — the 2.8 line and the releases that followed it.
+- [glossarist-js compare v0.2.0...v0.4.5](https://github.com/glossarist/glossarist-js/compare/v0.2.0...v0.4.5)
+  — the 0.2 release through the next model sync.
+- [concept-browser compare v0.4.0...v0.7.58](https://github.com/glossarist/concept-browser/compare/v0.4.0...v0.7.58)
+  — the browser from 0.4 to the release that picked up the next model.
+- [Glossarist Desktop releases](https://github.com/glossarist/glossarist-desktop/releases)
+  — 1.6.14 and the rest of the 1.6 line.
+- On this site: the [concept model documentation](/model/), the
+  [relationship types](/model/relationships), the
+  [ontology browser](/reference/ontology), and the software pages for
+  [Concept Browser](/docs/software/concept-browser),
+  [Glossarist Desktop](/docs/software/desktop/),
+  [Glossarist JS](/docs/software/glossarist-js) and
+  [Glossarist Ruby](/docs/software/glossarist-ruby).

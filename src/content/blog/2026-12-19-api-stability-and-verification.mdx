@@ -31,11 +31,21 @@ status-list verification, the recognized-entity ontology routes, the Cloudflare
 webhook receiver, clause-aware natural ordering, and validated API description
 documents.
 
+Read as a contract rather than a page, the policy makes four commitments an
+implementer can plan against. Additive work inside `/v1` does not need a
+migration, because it is non-breaking by definition. Anything that would
+break a consumer waits for `/v2` and an overlap window, so a consumer is
+never forced off `/v1` on the release day. Field names are never reused,
+which removes the failure mode where a renamed field quietly starts
+meaning something else under the old name. And deprecations are announced in
+the changelog with a sunset date before removal, so the date a field goes
+away is a published fact rather than a surprise.
+
 ## Credentials that can be revoked
 
 `POST /v1/registers/{id}/verify` now resolves the issuer's live **status list**
-at verify time instead of trusting a credential that merely parses. Two shapes
-are supported:
+at verify time instead of trusting a credential that merely parses. Two
+shapes are supported:
 
 - **W3C Bitstring Status List v1.0** — `credentialStatus.statusListCredential`
   plus `statusListIndex`; the fetched `encodedList` is a GZIP-compressed
@@ -50,6 +60,16 @@ returns `status-unavailable`: the honesty rule holds, and nothing silently
 passes. The verify `summary` now carries `suspended` and `revoked` counters
 beside `verified`.
 
+The distinction matters because a verifiable credential that parses only
+proves that it was signed well, not that it is still in force. A credential
+can be revoked by its issuer after it was recorded, and a register that
+verifies only the signature would keep reporting it as valid forever.
+Resolving the issuer's status list at verify time closes that gap, and
+reporting `status-unavailable` keeps the register from overclaiming when
+the issuer's list cannot be reached. The counters in the `summary` make the
+outcome countable: `verified`, `suspended` and `revoked` are separate
+columns, and an unavailable status is neither a pass nor a revocation.
+
 ## Responses checked against the SHACL shapes
 
 The golden suite now validates API output against the vendored shapes: the
@@ -61,7 +81,15 @@ switched live. The suite carries **58 cases** and runs on every deploy.
 
 The recognized-entity ontology module is served alongside the GLOSS artifacts:
 `/ontologies/re` and `/ontologies/re-shacl` (see the
-[concept-model v3.3.0 post](/blog/2026-12-18-concept-model-v3.3)).
+[concept-model v3.3.0 record](/blog/2026-12-28-glossarist-v3.3-and-december-suite-releases/#concept-model-v3-3)).
+
+Two things make this more than a test-suite detail. The shapes are the same
+SHACL shapes the concept model publishes, so a response that conforms to them
+is a response that a semantic-web consumer can load without repair. And the
+gate runs on every deploy, over both a real export (`exports/turtle` for the
+`vim-2012` register) and the recognized-entity data that a build switches
+live — which means a serialization regression is caught before it reaches
+the serving tier, not after a consumer reports it.
 
 ## Ordered by clause, not by character
 
@@ -71,6 +99,13 @@ the identifier: `1.1 … 1.9, 1.10, 1.11` instead of the lexicographic
 The ingest writes the sort key; a backfill migration filled 11,350 concepts
 and 11,356 items on production with zero NULLs.
 
+The change is small to read and large to use. A lexicographic sort puts
+`1.10` before `1.2`, which is wrong for any identifier scheme built from
+clause numbers, and it made paged listings look shuffled to anyone reading
+them in order. Sorting on the clause-aware natural key gives the order the
+standard itself uses, while keeping `uuid` as the cursor means paging stays
+stable even when the visible order changes.
+
 ## API descriptions that are actually valid
 
 Both machine descriptions are validated in CI: the OpenAPI 3.1 document with
@@ -79,6 +114,14 @@ Both machine descriptions are validated in CI: the OpenAPI 3.1 document with
 three defect classes: nested `notFound` response maps, nested `200` response
 maps, and a missing SPDX `license.identifier`. `/openapi.json` and
 `/asyncapi.json` are now structurally valid, not just parseable.
+
+The distinction between parseable and valid is the one that matters for
+consumers. A document can parse as JSON and still describe responses no
+client generator can use; nested response maps and a missing SPDX identifier
+are exactly the kind of defect that survives a "does it load?" check and
+fails a real toolchain. Validating both descriptions in CI means the
+artifacts a client generates from are checked the same way the rest of the
+build is.
 
 ## Operability: traces, webhooks, and a redirect
 
@@ -93,6 +136,39 @@ maps, and a missing SPDX `license.identifier`. `/openapi.json` and
 - **`www.oimlsmart.org/vocab` → `vocab.oimlsmart.org/vocab`**: the legacy path
   now answers `301` with the query string preserved; the rest of
   `www.oimlsmart.org` is untouched.
+
+Taken together these are the properties that tell an operator whether the
+service is working rather than whether it is up. A traced `500` carries the
+transaction name that failed. A webhook receiver that authenticates in
+constant time, de-duplicates by body hash and refuses a replay with `409` is
+safe to leave open to a notifier; answering `503 webhook_unconfigured`
+without the secret is the same honesty rule the status lists follow. And a
+`301` that preserves the query string keeps an old bookmark working instead
+of dropping its parameters at the door.
+
+## What to adopt
+
+- **Build against `/v1`, and read `GET /changelog`.** The policy is served in
+  the API itself: additive changes are non-breaking, breaking changes get a
+  `/v2` with an overlap window, field names are never reused, and
+  deprecations carry a sunset date.
+- **Verify credentials, do not just parse them.** `POST /v1/registers/{id}/verify`
+  resolves the issuer's status list; expect `verified`, `suspended` and
+  `revoked` in the `summary`, and treat `status-unavailable` as an honest
+  "could not check" rather than a pass.
+- **Trust the exports' shape.** The Turtle export is checked against the full
+  SHACL shapes graph in the golden suite on every deploy, and the
+  recognized-entity data passes the same gate before a build goes live.
+- **Read listings in clause order.** Paged concept and item listings use the
+  clause-aware natural key, so `1.10` follows `1.9`; keep the opaque `uuid`
+  cursor for paging.
+- **Generate from valid descriptions.** `/openapi.json` (OpenAPI 3.1) and
+  `/asyncapi.json` (AsyncAPI 3.0) are validated in CI as structurally valid
+  documents, not merely parseable ones.
+- **Consume the served ontologies.** `/ontologies/re` and
+  `/ontologies/re-shacl` are served beside the GLOSS artifacts, so a client
+  can fetch the recognized-entity module and its shapes from the same
+  deployment it queries.
 
 ## Read it live
 

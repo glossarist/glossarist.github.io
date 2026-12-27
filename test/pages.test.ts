@@ -39,18 +39,11 @@ describe('Blog index /blog', () => {
   it('lists all blog posts', () => {
     const html = readBuilt('dist/blog/index.html')
     for (const slug of [
-      '2026-05-27-concept-browser-0.4',
-      '2026-05-27-concept-model-v3',
-      '2026-05-27-desktop-1.6',
-      '2026-05-27-glossarist-js-0.2',
-      '2026-05-27-glossarist-ruby-2.8',
-      '2026-07-05-concept-model-v3.1',
-      '2026-07-30-hyperedges-per-file-storage',
-      '2026-07-31-phase1-iso-704-full-coverage',
       '2026-12-15-glossarist-suite-server-sparql-mcp-term',
-      '2026-12-18-concept-model-v3.3',
       '2026-12-19-api-stability-and-verification',
-      '2026-12-19-december-releases',
+      '2026-12-28-concept-model-v3.1-to-iso-704-phase-1',
+      '2026-12-28-glossarist-v3-concept-model-and-releases',
+      '2026-12-28-glossarist-v3.3-and-december-suite-releases',
     ]) {
       expect(html, `blog index missing link to ${slug}`).toContain(`href="/blog/${slug}"`)
     }
@@ -59,24 +52,24 @@ describe('Blog index /blog', () => {
 
 describe('Blog post URLs preserve dots', () => {
   // Astro's default glob loader slugifies dots, which would turn
-  // 2026-05-27-concept-browser-0.4 into 2026-05-27-concept-browser-04.
+  // 2026-12-28-concept-model-v3.1-to-iso-704-phase-1 into
+  // 2026-12-28-concept-model-v31-to-iso-704-phase-1.
   // Our custom generateId in content.config.ts preserves them.
-  it('renders /blog/2026-05-27-concept-browser-0.4 (dot preserved)', () => {
-    expect(exists('dist/blog/2026-05-27-concept-browser-0.4.html')).toBe(true)
+  it('renders /blog/2026-12-28-concept-model-v3.1-to-iso-704-phase-1 (dot preserved)', () => {
+    expect(exists('dist/blog/2026-12-28-concept-model-v3.1-to-iso-704-phase-1.html')).toBe(true)
   })
 
-  it('renders /blog/2026-07-05-concept-model-v3.1 (dot preserved)', () => {
-    expect(exists('dist/blog/2026-07-05-concept-model-v3.1.html')).toBe(true)
-  })
-
-  it('renders /blog/2026-12-18-concept-model-v3.3 (dot preserved)', () => {
-    expect(exists('dist/blog/2026-12-18-concept-model-v3.3.html')).toBe(true)
+  it('renders /blog/2026-12-28-glossarist-v3.3-and-december-suite-releases (dot preserved)', () => {
+    expect(exists('dist/blog/2026-12-28-glossarist-v3.3-and-december-suite-releases.html')).toBe(
+      true,
+    )
   })
 
   it('does NOT render the slugified (dot-stripped) variant', () => {
-    expect(exists('dist/blog/2026-05-27-concept-browser-04.html')).toBe(false)
-    expect(exists('dist/blog/2026-07-05-concept-model-v31.html')).toBe(false)
-    expect(exists('dist/blog/2026-12-18-concept-model-v33.html')).toBe(false)
+    expect(exists('dist/blog/2026-12-28-concept-model-v31-to-iso-704-phase-1.html')).toBe(false)
+    expect(exists('dist/blog/2026-12-28-glossarist-v33-and-december-suite-releases.html')).toBe(
+      false,
+    )
   })
 })
 
