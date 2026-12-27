@@ -53,6 +53,7 @@ const nav = [
   { text: 'About', link: '/about' },
   // Secondary pages grouped so the desktop nav never clips at laptop widths.
   { text: 'Resources', items: [
+    { text: 'Registers', link: '/datasets' },
     { text: "Reader's Guide", link: '/readers-guide' },
     { text: 'Platform', link: '/platform' },
     { text: 'Host with us', link: '/host-with-us' },
@@ -602,9 +603,9 @@ function parentActive(item: { items?: { link: string }[], link?: string }): bool
 <script is:inline>
   (function() {
     const NAV_TRANSLATIONS = {
-      fra: { 'Model': 'Modèle', 'Reference': 'Référence', 'Software': 'Logiciel', 'Docs': 'Documentation', 'Playground': 'Terrain de jeu', 'Use Cases': "Cas d'usage", 'Blog': 'Blog', 'About': 'À propos', 'Resources': 'Ressources', "Reader's Guide": 'Guide du lecteur' },
-      'zho-Hans': { 'Model': '概念模型', 'Reference': '参考', 'Software': '软件', 'Docs': '文档', 'Playground': '练习场', 'Use Cases': '使用案例', 'Blog': '博客', 'About': '关于', 'Resources': '资源', "Reader's Guide": '读者指南' },
-      'zho-Hant': { 'Model': '概念模型', 'Reference': '參考', 'Software': '軟件', 'Docs': '文件', 'Playground': '練習場', 'Use Cases': '使用案例', 'Blog': '部落格', 'About': '關於', 'Resources': '資源', "Reader's Guide": '讀者指南' },
+      fra: { 'Model': 'Modèle', 'Reference': 'Référence', 'Software': 'Logiciel', 'Docs': 'Documentation', 'Playground': 'Terrain de jeu', 'Use Cases': "Cas d'usage", 'Blog': 'Blog', 'About': 'À propos', 'Resources': 'Ressources', "Reader's Guide": 'Guide du lecteur', 'Registers': 'Registres' },
+      'zho-Hans': { 'Model': '概念模型', 'Reference': '参考', 'Software': '软件', 'Docs': '文档', 'Playground': '练习场', 'Use Cases': '使用案例', 'Blog': '博客', 'About': '关于', 'Resources': '资源', "Reader's Guide": '读者指南', 'Registers': '登记册' },
+      'zho-Hant': { 'Model': '概念模型', 'Reference': '參考', 'Software': '軟件', 'Docs': '文件', 'Playground': '練習場', 'Use Cases': '使用案例', 'Blog': '部落格', 'About': '關於', 'Resources': '資源', "Reader's Guide": '讀者指南', 'Registers': '登記冊' },
     }
     const locale = localStorage.getItem('glossarist-locale')
     if (locale && locale !== 'eng' && NAV_TRANSLATIONS[locale]) {

@@ -8,9 +8,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run build:data && npm run build:versions && astro build && node scripts/emit-newsml.mjs",
+    "build": "npm run build:data && npm run build:versions && npm run build:registers && astro build && node scripts/emit-newsml.mjs",
     "build:data": "node scripts/generate-ontology-data.mjs && node scripts/generate-ontology-schema.mjs && node scripts/copy-schemas.mjs && node scripts/bundle-schemas.mjs",
     "build:versions": "node scripts/generate-project-versions.mjs",
+    "build:registers": "node scripts/generate-register-manifests.mjs",
     "preview": "astro preview",
     "test": "vitest run",
     "test:watch": "vitest",

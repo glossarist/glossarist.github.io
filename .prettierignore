@@ -1,0 +1,3 @@
+# Generated at build time by scripts/generate-register-manifests.mjs —
+# JSON.stringify output, never hand-edited (counts refresh on every build).
+src/data/register-manifests.json
