@@ -45,6 +45,8 @@ export interface RegisterSite {
   apiBase?: string
   llmsTxtUrl?: string
   mcpUrl?: string
+  /** Human documentation page for the API/MCP (what the MCP link opens). */
+  docsUrl?: string
 }
 
 /** Hand-maintained catalog entry — the values here are the offline fallback. */
@@ -91,6 +93,7 @@ export interface Register extends RegisterEntry {
   apiBase?: string
   llmsTxtUrl?: string
   mcpUrl?: string
+  docsUrl?: string
   countsSource: CountsSource
   fetchedAt: string | null
 }
@@ -139,6 +142,7 @@ export const registerSites: RegisterSite[] = [
     apiBase: 'https://vocab.oimlsmart.org/v1',
     llmsTxtUrl: 'https://vocab.oimlsmart.org/llms.txt',
     mcpUrl: 'https://vocab.oimlsmart.org/mcp',
+    docsUrl: 'https://vocab.oimlsmart.org/docs',
   },
 ]
 
@@ -620,6 +624,7 @@ export function resolveRegisters(snapshot?: RegisterSnapshots | null): Register[
       apiBase: site.apiBase,
       llmsTxtUrl: site.llmsTxtUrl,
       mcpUrl: site.mcpUrl,
+      docsUrl: site.docsUrl,
       countsSource: live?.source ?? 'fallback',
       fetchedAt: live?.fetchedAt ?? null,
     }

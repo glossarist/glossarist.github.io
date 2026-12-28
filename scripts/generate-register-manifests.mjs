@@ -75,7 +75,30 @@ function fromManifest(site, manifest) {
   }
 }
 
-function fromApi(site, record) {
+/**
+ * The export formats a register actually serves. Not every register
+ * carries every format: units/quantities registers (si-units, …) answer
+ * 200 only for jsonld + csv and 404 for turtle/gcr — so probe each URL
+ * rather than linking formats the API does not have.
+ */
+async function serverExports(site, registerId) {
+  const probe = (format) =>
+    fetch(`${site.apiBase}/registers/${registerId}/exports/${format}`, {
+      method: 'HEAD',
+      headers: { ...headers, Accept: '*/*' },
+      signal: AbortSignal.timeout(10000),
+    })
+      .then((res) => res.ok)
+      .catch(() => false)
+
+  const available = await Promise.all(SERVER_EXPORT_FORMATS.map(probe))
+  return SERVER_EXPORT_FORMATS.filter((_, i) => available[i]).map((format) => ({
+    format,
+    url: `${site.apiBase}/registers/${registerId}/exports/${format}`,
+  }))
+}
+
+async function fromApi(site, record) {
   if (typeof record.concept_count !== 'number') throw new Error('no concept_count')
   let languages = record.languages ?? []
   if (typeof languages === 'string') languages = JSON.parse(languages)
@@ -83,10 +106,7 @@ function fromApi(site, record) {
     conceptCount: record.concept_count,
     languages,
     lastUpdated: null,
-    bulkFormats: SERVER_EXPORT_FORMATS.map((format) => ({
-      format,
-      url: `${site.apiBase}/registers/${record.id}/exports/${format}`,
-    })),
+    bulkFormats: await serverExports(site, record.id),
     fetchedAt: new Date().toISOString(),
     source: 'api',
   }
@@ -111,7 +131,7 @@ for (const site of registerSites) {
       const record = byId?.get(entry.id)
       if (record) {
         try {
-          out[entry.id] = fromApi(site, record)
+          out[entry.id] = await fromApi(site, record)
           live += 1
           continue
         } catch (e) {

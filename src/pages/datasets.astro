@@ -214,10 +214,10 @@ function showYear(register: Register): boolean {
                       </a>
                     </li>
                   )}
-                  {register.mcpUrl && (
+                  {register.mcpUrl && register.docsUrl && (
                     <li>
-                      <a href={register.mcpUrl}>
-                        MCP
+                      <a href={register.docsUrl}>
+                        API &amp; MCP docs
                         <span class="link-context"> — {register.title}</span>
                       </a>
                     </li>

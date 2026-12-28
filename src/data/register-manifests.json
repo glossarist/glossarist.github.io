@@ -22,7 +22,7 @@
         "size": 4855
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.895Z",
+    "fetchedAt": "2026-12-28T03:17:13.820Z",
     "source": "manifest"
   },
   "cie-2011": {
@@ -48,7 +48,7 @@
         "size": 4841
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.909Z",
+    "fetchedAt": "2026-12-28T03:17:14.117Z",
     "source": "manifest"
   },
   "iala-1970-89": {
@@ -77,7 +77,7 @@
         "size": 5482
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.924Z",
+    "fetchedAt": "2026-12-28T03:17:14.408Z",
     "source": "manifest"
   },
   "iala-2009": {
@@ -106,7 +106,7 @@
         "size": 5131
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.934Z",
+    "fetchedAt": "2026-12-28T03:17:14.689Z",
     "source": "manifest"
   },
   "iala-2012": {
@@ -135,7 +135,7 @@
         "size": 5133
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.944Z",
+    "fetchedAt": "2026-12-28T03:17:14.971Z",
     "source": "manifest"
   },
   "iala-2015": {
@@ -164,7 +164,7 @@
         "size": 5133
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.953Z",
+    "fetchedAt": "2026-12-28T03:17:15.244Z",
     "source": "manifest"
   },
   "iala-2016": {
@@ -193,7 +193,7 @@
         "size": 5133
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.962Z",
+    "fetchedAt": "2026-12-28T03:17:15.542Z",
     "source": "manifest"
   },
   "iala-2017": {
@@ -222,7 +222,7 @@
         "size": 5133
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.971Z",
+    "fetchedAt": "2026-12-28T03:17:15.816Z",
     "source": "manifest"
   },
   "iala-2018": {
@@ -251,7 +251,7 @@
         "size": 5133
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.983Z",
+    "fetchedAt": "2026-12-28T03:17:16.101Z",
     "source": "manifest"
   },
   "iala-2022": {
@@ -280,7 +280,7 @@
         "size": 5133
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:28.992Z",
+    "fetchedAt": "2026-12-28T03:17:16.374Z",
     "source": "manifest"
   },
   "iala-2023": {
@@ -309,7 +309,7 @@
         "size": 5181
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.003Z",
+    "fetchedAt": "2026-12-28T03:17:16.647Z",
     "source": "manifest"
   },
   "dpp": {
@@ -319,7 +319,7 @@
     ],
     "lastUpdated": "2026-12-26",
     "bulkFormats": [],
-    "fetchedAt": "2026-12-27T16:55:29.011Z",
+    "fetchedAt": "2026-12-28T03:17:16.970Z",
     "source": "manifest"
   },
   "isotc211": {
@@ -355,7 +355,7 @@
         "size": 2592767
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.337Z",
+    "fetchedAt": "2026-12-28T03:17:17.275Z",
     "source": "manifest"
   },
   "osgeo": {
@@ -391,7 +391,7 @@
         "size": 102515
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.376Z",
+    "fetchedAt": "2026-12-28T03:17:17.301Z",
     "source": "manifest"
   },
   "oiml-complete": {
@@ -422,7 +422,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/oiml-complete/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:17.736Z",
     "source": "api"
   },
   "si-units": {
@@ -438,19 +438,11 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/jsonld"
       },
       {
-        "format": "turtle",
-        "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/turtle"
-      },
-      {
         "format": "csv",
         "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/csv"
-      },
-      {
-        "format": "gcr",
-        "url": "https://vocab.oimlsmart.org/v1/registers/si-units/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:17.932Z",
     "source": "api"
   },
   "si-quantities": {
@@ -466,19 +458,11 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/jsonld"
       },
       {
-        "format": "turtle",
-        "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/turtle"
-      },
-      {
         "format": "csv",
         "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/csv"
-      },
-      {
-        "format": "gcr",
-        "url": "https://vocab.oimlsmart.org/v1/registers/si-quantities/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:18.130Z",
     "source": "api"
   },
   "si-reference": {
@@ -494,19 +478,11 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/jsonld"
       },
       {
-        "format": "turtle",
-        "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/turtle"
-      },
-      {
         "format": "csv",
         "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/csv"
-      },
-      {
-        "format": "gcr",
-        "url": "https://vocab.oimlsmart.org/v1/registers/si-reference/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:18.322Z",
     "source": "api"
   },
   "vim-1984": {
@@ -534,7 +510,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:18.507Z",
     "source": "api"
   },
   "vim-1984-cor-1987": {
@@ -562,7 +538,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/vim-1984-cor-1987/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:18.705Z",
     "source": "api"
   },
   "vim-1993": {
@@ -590,7 +566,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/vim-1993/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:18.881Z",
     "source": "api"
   },
   "vim-2007": {
@@ -618,7 +594,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/vim-2007/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:19.090Z",
     "source": "api"
   },
   "vim-2010": {
@@ -646,7 +622,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/vim-2010/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:19.395Z",
     "source": "api"
   },
   "vim-2012": {
@@ -674,7 +650,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/vim-2012/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:19.637Z",
     "source": "api"
   },
   "viml-1968": {
@@ -701,7 +677,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/viml-1968/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:19.910Z",
     "source": "api"
   },
   "viml-2000": {
@@ -729,7 +705,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/viml-2000/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:20.173Z",
     "source": "api"
   },
   "viml-2013": {
@@ -757,7 +733,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/viml-2013/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:20.341Z",
     "source": "api"
   },
   "viml-2022": {
@@ -785,7 +761,7 @@
         "url": "https://vocab.oimlsmart.org/v1/registers/viml-2022/exports/gcr"
       }
     ],
-    "fetchedAt": "2026-12-27T16:55:29.492Z",
+    "fetchedAt": "2026-12-28T03:17:20.518Z",
     "source": "api"
   }
 }
