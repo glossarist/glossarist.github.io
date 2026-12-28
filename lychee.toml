@@ -31,5 +31,9 @@ exclude = [
   # concept-browser SPA routes on GitHub Pages: /search/ is served from the
   # SPA 404.html with a 404 status, so it renders in a browser (with the ?q=
   # the hub appends) while a bot sees 404. The hub link-out rows point there.
-  "^https?://(isotc211|osgeo)\\.geolexica\\.org/search/"
+  "^https?://(isotc211|osgeo)\\.geolexica\\.org/search/",
+  # Vocab API search endpoints require the `q` parameter: the hub search
+  # client always appends `?q=...`, and a bare GET is 400 by design (the
+  # literal endpoint URL is serialized into the page embed, so lychee sees it).
+  "^https?://vocab\\.oimlsmart\\.org/v1/search$"
 ]
