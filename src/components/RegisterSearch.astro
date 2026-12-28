@@ -1,0 +1,668 @@
+---
+/**
+ * Live cross-register search for /datasets (glossarist/glossarist.github.io#173).
+ *
+ * The matching, ranking and wire shapes live in src/lib/register-search.ts
+ * (pure, unit-tested); this component renders the box, the data the browser
+ * needs (search plan, i18n strings, language names) and the script that wires
+ * DOM events and fetch to that module.
+ *
+ * Sources, decided per site at build time (see searchModeFor):
+ *  - registers published on this origin: their data/<id>/index.json is fetched
+ *    on first focus and matched in the browser, every language;
+ *  - glossarist-server deployments: GET <apiBase>/search?q=…&limit=10;
+ *  - static sites on other origins (no CORS): a link to the site's own search.
+ *
+ * Without JavaScript the form stays hidden, the link-out rows remain plain
+ * links, and every register below is untouched — the search is an enhancement.
+ */
+import {
+  buildSearchPlan,
+  siteSearchUrl,
+  type SearchPlanRegister,
+  type SearchPlanSite,
+} from '@/lib/register-search'
+import { LANGUAGE_LABELS, type Register } from '@data/registers'
+import { LOCALES, translations } from '@/i18n/translations'
+import type { TranslationKey } from '@/i18n/types'
+
+interface Props {
+  /** The resolved catalog, as the page renders it. */
+  registers: Register[]
+  /** Origin the page is served from — decides which indexes are same-origin. */
+  hubOrigin: string
+}
+
+const { registers, hubOrigin } = Astro.props
+
+const plan = buildSearchPlan(registers, hubOrigin)
+const eng = translations.eng
+
+// Only this component's keys travel to the browser (the page ships the rest).
+const SEARCH_KEYS = (Object.keys(eng) as TranslationKey[]).filter((key) =>
+  key.startsWith('datasets_search_'),
+)
+const strings = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale.code,
+    Object.fromEntries(SEARCH_KEYS.map((key) => [key, translations[locale.code][key]])),
+  ]),
+)
+
+const registerById = new Map(plan.registers.map((register) => [register.id, register]))
+const siteById = new Map(plan.sites.map((site) => [site.id, site]))
+
+/** One link-out row per register whose index cannot be fetched from here. */
+const linkRows = plan.linkRegisterIds.flatMap((id) => {
+  const register = registerById.get(id)
+  const site = register && siteById.get(register.siteId)
+  return register && site ? [{ register, site }] : []
+})
+
+const rowText = (register: SearchPlanRegister, site: SearchPlanSite): string =>
+  eng.datasets_search_elsewhere.replace('{register}', register.title).replace('{host}', site.host)
+---
+
+<section class="hub-search" aria-labelledby="hub-search-heading" data-register-search>
+  <h2 class="hub-title" id="hub-search-heading" data-search-i18n="datasets_search_title">
+    {eng.datasets_search_title}
+  </h2>
+  <p class="hub-lede" data-search-i18n="datasets_search_lede">{eng.datasets_search_lede}</p>
+
+  {/* Hidden until the script below runs: a search box that does nothing is worse than none. */}
+  <form class="search-form" id="register-search-form" role="search" hidden>
+    <label
+      class="search-label"
+      for="register-search-input"
+      data-search-i18n="datasets_search_label"
+    >
+      {eng.datasets_search_label}
+    </label>
+    <input
+      type="search"
+      id="register-search-input"
+      name="q"
+      class="search-input"
+      placeholder={eng.datasets_search_placeholder}
+      data-search-i18n-placeholder="datasets_search_placeholder"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="search"
+    />
+  </form>
+
+  <noscript>
+    <p class="search-note">{eng.datasets_search_nojs}</p>
+  </noscript>
+
+  <p class="search-status" id="register-search-status" aria-live="polite" hidden>
+    <span id="register-search-summary"></span>
+    <span class="search-sources" id="register-search-sources"></span>
+  </p>
+
+  <ol
+    class="search-results"
+    id="register-search-results"
+    aria-label={eng.datasets_search_results_label}
+    data-search-i18n-aria="datasets_search_results_label"
+    hidden
+  ></ol>
+  <p class="search-more" id="register-search-more" hidden></p>
+
+  {
+    linkRows.length > 0 && (
+      <div class="search-elsewhere" id="register-search-elsewhere">
+        <p class="search-elsewhere-title" data-search-i18n="datasets_search_elsewhere_title">
+          {eng.datasets_search_elsewhere_title}
+        </p>
+        <ul class="search-elsewhere-list">
+          {linkRows.map(({ register, site }) => (
+            <li>
+              <a
+                href={siteSearchUrl(site, '')}
+                data-search-link={site.id}
+                data-search-i18n-template="datasets_search_elsewhere"
+                data-search-params={JSON.stringify({ register: register.title, host: site.host })}
+              >
+                {rowText(register, site)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {/* Data for the script: the plan, this component's strings per locale, language names. */}
+  <script type="application/json" id="register-search-plan" set:html={JSON.stringify(plan)} />
+  <script type="application/json" id="register-search-strings" set:html={JSON.stringify(strings)} />
+  <script
+    type="application/json"
+    id="register-search-language-labels"
+    set:html={JSON.stringify(LANGUAGE_LABELS)}
+  />
+</section>
+
+<script>
+  // Wires the search box to src/lib/register-search.ts. The page is rendered in
+  // English and swapped to the stored locale (same key as the nav and the
+  // /datasets filter) before the first keystroke.
+  import {
+    apiHitsToSearchHits,
+    apiSearchUrl,
+    capHits,
+    compileIndex,
+    mergeHits,
+    normalizeText,
+    parseRegisterIndex,
+    searchIndexes,
+    siteSearchUrl,
+    type CompiledIndex,
+    type CappedHits,
+    type SearchHit,
+    type SearchPlan,
+    type SearchPlanRegister,
+  } from '@/lib/register-search'
+
+  type StringTable = Record<string, Record<string, string>>
+  type ApiState = { state: 'pending' | 'ok' | 'error'; count: number }
+
+  const INDEX_TIMEOUT_MS = 20000
+  const API_DEBOUNCE_MS = 200
+
+  function readJson<T>(id: string, fallback: T): T {
+    const text = document.getElementById(id)?.textContent
+    if (!text) return fallback
+    try {
+      return JSON.parse(text) as T
+    } catch {
+      return fallback
+    }
+  }
+
+  const plan = readJson<SearchPlan | null>('register-search-plan', null)
+  const strings = readJson<StringTable>('register-search-strings', {})
+  const languageLabels = readJson<Record<string, string>>('register-search-language-labels', {})
+
+  const section = document.querySelector<HTMLElement>('[data-register-search]')
+  const form = document.getElementById('register-search-form') as HTMLFormElement | null
+  const input = document.getElementById('register-search-input') as HTMLInputElement | null
+
+  if (plan && section && form && input) {
+    run(plan, strings, languageLabels, section, form, input)
+  }
+
+  function run(
+    plan: SearchPlan,
+    strings: StringTable,
+    languageLabels: Record<string, string>,
+    section: HTMLElement,
+    form: HTMLFormElement,
+    input: HTMLInputElement,
+  ): void {
+    const statusEl = section.querySelector<HTMLElement>('#register-search-status')
+    const summaryEl = section.querySelector<HTMLElement>('#register-search-summary')
+    const sourcesEl = section.querySelector<HTMLElement>('#register-search-sources')
+    const listEl = section.querySelector<HTMLElement>('#register-search-results')
+    const moreEl = section.querySelector<HTMLElement>('#register-search-more')
+
+    const stored = window.localStorage.getItem('glossarist-locale')
+    const locale = stored && strings[stored] ? stored : 'eng'
+
+    /** Translate with `{name}` placeholders; split/join keeps `$` in text safe. */
+    function t(key: string, params?: Record<string, string | number>): string {
+      let value = strings[locale]?.[key] ?? strings.eng?.[key] ?? ''
+      for (const [name, param] of Object.entries(params ?? {})) {
+        value = value.split(`{${name}}`).join(String(param))
+      }
+      return value
+    }
+
+    function parseParams(raw: string | undefined): Record<string, string> {
+      if (!raw) return {}
+      try {
+        const parsed = JSON.parse(raw) as unknown
+        return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {}
+      } catch {
+        return {}
+      }
+    }
+
+    function applyLocale(): void {
+      const write = (selector: string, fn: (el: HTMLElement, value: string) => void): void => {
+        section.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+          const key =
+            el.getAttribute('data-search-i18n') ??
+            el.getAttribute('data-search-i18n-aria') ??
+            el.getAttribute('data-search-i18n-placeholder') ??
+            el.getAttribute('data-search-i18n-template') ??
+            ''
+          const value = t(key, parseParams(el.dataset.searchParams))
+          if (value) fn(el, value)
+        })
+      }
+      write('[data-search-i18n]', (el, value) => {
+        el.textContent = value
+      })
+      write('[data-search-i18n-aria]', (el, value) => el.setAttribute('aria-label', value))
+      write('[data-search-i18n-placeholder]', (el, value) => el.setAttribute('placeholder', value))
+      write('[data-search-i18n-template]', (el, value) => {
+        el.textContent = value
+      })
+    }
+
+    const registerById = new Map(plan.registers.map((register) => [register.id, register]))
+    const siteById = new Map(plan.sites.map((site) => [site.id, site]))
+
+    const indexRegisters = plan.indexRegisterIds.flatMap((id) => {
+      const register = registerById.get(id)
+      return register?.indexUrl ? [register] : []
+    })
+    const apiSites = plan.apiSiteIds.flatMap((id) => {
+      const site = siteById.get(id)
+      return site?.apiBase ? [site] : []
+    })
+
+    // ── State ──
+    const loaded = new Map<string, CompiledIndex>()
+    /** registerId → why its index could not be read (shown, never hidden). */
+    const failed = new Map<string, string>()
+    let indexesStarted = false
+    let apiHits: SearchHit[] = []
+    let apiStates = new Map<string, ApiState>()
+    let apiControllers: AbortController[] = []
+    let querySeq = 0
+    let debounce = 0
+    let query = ''
+
+    function titleOf(registerId: string): string {
+      return registerById.get(registerId)?.title ?? registerId
+    }
+
+    function timeoutSignal(): AbortSignal | undefined {
+      return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+        ? AbortSignal.timeout(INDEX_TIMEOUT_MS)
+        : undefined
+    }
+
+    /** Fetch every same-origin index in parallel, once; a failure is per register. */
+    function ensureIndexes(): void {
+      if (indexesStarted) return
+      indexesStarted = true
+      if (indexRegisters.length === 0) return
+      renderAll()
+      for (const register of indexRegisters) {
+        const url = register.indexUrl ?? ''
+        fetch(url, { signal: timeoutSignal() })
+          .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            return response.json()
+          })
+          .then((json: unknown) => {
+            const index = parseRegisterIndex(json)
+            if (!index || index.concepts.length === 0) {
+              throw new Error('no concepts in index')
+            }
+            loaded.set(register.id, compileIndex(index))
+          })
+          .catch((error: unknown) => {
+            failed.set(register.id, error instanceof Error ? error.message : String(error))
+          })
+          .finally(() => {
+            // A late index still answers the query already typed.
+            renderAll()
+          })
+      }
+    }
+
+    function abortApi(): void {
+      for (const controller of apiControllers) controller.abort()
+      apiControllers = []
+    }
+
+    /** Query every glossarist-server deployment; stale answers are discarded. */
+    function runApiSearch(currentQuery: string, seq: number): void {
+      abortApi()
+      apiHits = []
+      apiStates = new Map()
+      for (const site of apiSites) apiStates.set(site.id, { state: 'pending', count: 0 })
+      renderAll()
+      for (const site of apiSites) {
+        const controller = new AbortController()
+        apiControllers.push(controller)
+        fetch(apiSearchUrl(site.apiBase ?? '', currentQuery), { signal: controller.signal })
+          .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            return response.json()
+          })
+          .then((json: unknown) => {
+            if (seq !== querySeq) return
+            const { hits } = apiHitsToSearchHits(json, plan, currentQuery)
+            apiHits.push(...hits)
+            apiStates.set(site.id, { state: 'ok', count: hits.length })
+          })
+          .catch(() => {
+            if (seq !== querySeq || controller.signal.aborted) return
+            apiStates.set(site.id, { state: 'error', count: 0 })
+          })
+          .finally(() => {
+            if (seq !== querySeq) return
+            renderAll()
+          })
+      }
+    }
+
+    function compiledSources(): Array<{ register: SearchPlanRegister; index: CompiledIndex }> {
+      const sources: Array<{ register: SearchPlanRegister; index: CompiledIndex }> = []
+      for (const [registerId, index] of loaded) {
+        const register = registerById.get(registerId)
+        if (register) sources.push({ register, index })
+      }
+      return sources
+    }
+
+    function currentHits(): CappedHits {
+      return capHits(mergeHits(searchIndexes(compiledSources(), query), apiHits))
+    }
+
+    function renderAll(): void {
+      const capped = currentHits()
+      renderStatus(capped)
+      renderResults(capped)
+    }
+
+    function renderResults({ shown, hidden }: CappedHits): void {
+      if (!listEl || !moreEl) return
+      listEl.replaceChildren()
+      if (shown.length === 0) {
+        listEl.hidden = true
+        moreEl.hidden = true
+        return
+      }
+      for (const hit of shown) {
+        const item = document.createElement('li')
+        item.className = 'search-hit'
+        const link = document.createElement('a')
+        link.className = 'search-hit-link'
+        link.href = hit.url
+        const term = document.createElement('span')
+        term.className = 'search-hit-term'
+        term.textContent = hit.designation
+        const lang = document.createElement('span')
+        lang.className = 'search-hit-lang'
+        lang.textContent = languageLabels[hit.lang]
+          ? `${languageLabels[hit.lang]} (${hit.lang})`
+          : hit.lang
+        link.append(term, lang)
+        const register = document.createElement('span')
+        register.className = 'search-hit-register'
+        register.textContent = hit.registerTitle
+        item.append(link, register)
+        listEl.append(item)
+      }
+      listEl.hidden = false
+      moreEl.textContent = t('datasets_search_more', { more: hidden })
+      moreEl.hidden = hidden === 0
+    }
+
+    /** Honest per-source status: what loaded, what failed, what the API said. */
+    function renderStatus({ shown, hidden }: CappedHits): void {
+      if (!statusEl || !summaryEl || !sourcesEl) return
+      if (!normalizeText(query)) {
+        statusEl.hidden = true
+        return
+      }
+      statusEl.hidden = false
+
+      const total = indexRegisters.length
+      const done = loaded.size + failed.size
+      const count = shown.length + hidden
+      const pendingApi = [...apiStates.values()].some((state) => state.state === 'pending')
+      const apiAnswered = apiSites.some((site) => apiStates.get(site.id)?.state === 'ok')
+
+      if (count > 0) {
+        summaryEl.textContent = t('datasets_search_results', { count, query: query.trim() })
+      } else if (done < total || pendingApi) {
+        summaryEl.textContent = ''
+      } else if (loaded.size === 0 && !apiAnswered) {
+        summaryEl.textContent = t('datasets_search_failed')
+      } else {
+        summaryEl.textContent = t('datasets_search_none', { query: query.trim() })
+      }
+
+      const parts: string[] = []
+      if (total > 0) {
+        if (done < total) {
+          parts.push(t('datasets_search_loading', { total, done }))
+        } else {
+          parts.push(t('datasets_search_ready', { loaded: loaded.size, total }))
+        }
+        if (failed.size > 0) {
+          parts.push(
+            t('datasets_search_unavailable', {
+              failed: failed.size,
+              registers: [...failed.keys()].map(titleOf).join(', '),
+            }),
+          )
+        }
+      }
+      for (const site of apiSites) {
+        const state = apiStates.get(site.id)
+        if (!state) continue
+        if (state.state === 'pending') {
+          parts.push(t('datasets_search_api_pending', { site: site.title }))
+        } else if (state.state === 'ok') {
+          parts.push(t('datasets_search_api_ok', { site: site.title, count: state.count }))
+        } else {
+          parts.push(t('datasets_search_api_failed', { site: site.title }))
+        }
+      }
+      sourcesEl.textContent = parts.length > 0 ? ` — ${parts.join(' · ')}` : ''
+    }
+
+    /** Carry the query to the sites that can only be searched on their own page. */
+    function renderLinkRows(): void {
+      section.querySelectorAll<HTMLAnchorElement>('[data-search-link]').forEach((link) => {
+        const site = siteById.get(link.dataset.searchLink ?? '')
+        if (site) link.href = siteSearchUrl(site, query)
+      })
+    }
+
+    function onQueryChanged(immediate = false): void {
+      query = input.value
+      window.clearTimeout(debounce)
+      querySeq += 1
+      abortApi()
+      apiHits = []
+      apiStates = new Map()
+      renderLinkRows()
+      if (!normalizeText(query)) {
+        renderAll()
+        return
+      }
+      ensureIndexes()
+      // Local indexes answer at once; the API waits for a pause in typing.
+      renderAll()
+      if (immediate) {
+        runApiSearch(query, querySeq)
+      } else {
+        const seq = querySeq
+        debounce = window.setTimeout(() => runApiSearch(query, seq), API_DEBOUNCE_MS)
+      }
+    }
+
+    applyLocale()
+    form.hidden = false
+    input.addEventListener('focus', ensureIndexes)
+    input.addEventListener('input', () => onQueryChanged())
+    input.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.isComposing) {
+        if (input.value === '') return
+        input.value = ''
+        onQueryChanged()
+      }
+    })
+    form.addEventListener('submit', (event: SubmitEvent) => {
+      event.preventDefault()
+      ensureIndexes()
+      onQueryChanged(true)
+    })
+  }
+</script>
+
+<style>
+  .hub-search {
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 12px;
+    background: var(--g-bg-soft);
+  }
+  .hub-title {
+    font-family: var(--g-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--g-text-1);
+    margin: 0 0 0.5rem;
+  }
+  .hub-lede {
+    max-width: 760px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--g-text-2);
+    margin: 0 0 1.25rem;
+  }
+  .search-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .search-label {
+    font-family: var(--g-font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--g-text-3);
+  }
+  .search-input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 8px;
+    background: var(--g-bg);
+    color: var(--g-text-1);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .search-input:focus {
+    outline: 2px solid var(--g-brand);
+    outline-offset: 1px;
+    border-color: var(--g-brand);
+  }
+  .search-note {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--g-text-2);
+  }
+  .search-status {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--g-text-2);
+  }
+  .search-sources {
+    color: var(--g-text-3);
+  }
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  .search-hit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 8px;
+  }
+  .search-hit:hover {
+    background: var(--g-bg);
+  }
+  .search-hit-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--g-text-1);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .search-hit-link:hover .search-hit-term {
+    color: var(--g-brand);
+    text-decoration: underline;
+  }
+  .search-hit-lang {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--g-divider);
+    border-radius: 999px;
+    font-family: var(--g-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--g-text-3);
+  }
+  .search-hit-register {
+    font-size: 0.8125rem;
+    color: var(--g-text-3);
+  }
+  .search-more {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--g-text-3);
+  }
+  .search-elsewhere {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--g-divider);
+  }
+  .search-elsewhere-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--g-font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--g-text-3);
+  }
+  .search-elsewhere-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+  .search-elsewhere-list a {
+    color: var(--g-brand);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .search-elsewhere-list a:hover {
+    text-decoration: underline;
+  }
+
+  /* The `hidden` attribute must win over the display rules above. */
+  .search-form[hidden],
+  .search-status[hidden],
+  .search-results[hidden],
+  .search-more[hidden] {
+    display: none;
+  }
+</style>

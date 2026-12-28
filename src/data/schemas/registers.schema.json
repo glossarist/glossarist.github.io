@@ -56,6 +56,7 @@
         "title": { "type": "string", "minLength": 1 },
         "url": { "$ref": "#/$defs/httpsUrl" },
         "apiBase": { "$ref": "#/$defs/httpsUrl" },
+        "searchUrl": { "$ref": "#/$defs/httpsUrl" },
         "llmsTxtUrl": { "$ref": "#/$defs/httpsUrl" },
         "mcpUrl": { "$ref": "#/$defs/httpsUrl" }
       }

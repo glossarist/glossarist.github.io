@@ -39,6 +39,8 @@ export interface RegisterSite {
   /** Deployment name — what a visitor lands on. */
   title: string
   url: string
+  /** The site's own search page; it honors `?q=` (concept-browser SearchView). */
+  searchUrl?: string
   /** glossarist-server Vocab API base (`…/v1`); absent for static-only sites. */
   apiBase?: string
   llmsTxtUrl?: string
@@ -103,31 +105,37 @@ export const registerSites: RegisterSite[] = [
     id: 'cie-eilv',
     title: 'CIE International Lighting Vocabulary',
     url: 'https://www.glossarist.org/cie-eilv/',
+    searchUrl: 'https://www.glossarist.org/cie-eilv/search/',
   },
   {
     id: 'iala-vocab',
     title: 'IALA Dictionary',
     url: 'https://www.glossarist.org/iala-vocab/',
+    searchUrl: 'https://www.glossarist.org/iala-vocab/search/',
   },
   {
     id: 'unidpp',
     title: 'UniDPP Terminology',
     url: 'https://www.glossarist.org/dpp/',
+    searchUrl: 'https://www.glossarist.org/dpp/search/',
   },
   {
     id: 'isotc211',
     title: 'ISO/TC 211 Glossary',
     url: 'https://isotc211.geolexica.org/',
+    searchUrl: 'https://isotc211.geolexica.org/search/',
   },
   {
     id: 'osgeo',
     title: 'OSGeo Glossary',
     url: 'https://osgeo.geolexica.org/',
+    searchUrl: 'https://osgeo.geolexica.org/search/',
   },
   {
     id: 'vim',
     title: 'OIML Vocabularies',
     url: 'https://vocab.oimlsmart.org/',
+    searchUrl: 'https://vocab.oimlsmart.org/vocab/search/',
     apiBase: 'https://vocab.oimlsmart.org/v1',
     llmsTxtUrl: 'https://vocab.oimlsmart.org/llms.txt',
     mcpUrl: 'https://vocab.oimlsmart.org/mcp',
