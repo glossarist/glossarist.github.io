@@ -82,8 +82,12 @@ export interface SearchPlanSite {
   host: string
   /** The site's own search page (it honors `?q=`). */
   searchUrl?: string
-  /** glossarist-server Vocab API base (`…/v1`); present only for `api`-mode sites. */
-  apiBase?: string
+  /**
+   * The glossarist-server Vocab API search endpoint
+   * (`…/v1/search`) — present only for `api`-mode sites. The full endpoint
+   * (not the bare API base) so the URL carried in the page answers 200.
+   */
+  searchEndpoint?: string
 }
 
 /** Everything the client needs, rendered as JSON next to the search box. */
@@ -324,10 +328,10 @@ export function searchIndexes(
 
 // ── glossarist-server search API ───────────────────────────────────────────
 
-/** `GET <apiBase>/search?q=<query>&limit=<limit>` — the deployment's Vocab API. */
-export function apiSearchUrl(apiBase: string, query: string, limit = API_HIT_LIMIT): string {
-  const base = apiBase.endsWith('/') ? apiBase : `${apiBase}/`
-  return `${base}search?q=${encodeURIComponent(query)}&limit=${limit}`
+/** `GET <searchEndpoint>?q=<query>&limit=<limit>` — the deployment's Vocab API search. */
+export function apiSearchUrl(searchEndpoint: string, query: string, limit = API_HIT_LIMIT): string {
+  const endpoint = searchEndpoint.endsWith('/') ? searchEndpoint.slice(0, -1) : searchEndpoint
+  return `${endpoint}?q=${encodeURIComponent(query)}&limit=${limit}`
 }
 
 /**
@@ -450,7 +454,9 @@ export function buildSearchPlan(registers: Register[], hubOrigin: string): Searc
         url: site.url,
         host: hostOf(site.url),
         searchUrl: site.searchUrl,
-        apiBase: site.apiBase,
+        // The full search endpoint (not the bare API base): the URL is
+        // serialized into the page, and the API base root answers 404.
+        searchEndpoint: site.apiBase ? `${site.apiBase.replace(/\/$/, '')}/search` : undefined,
       })
     }
     const mode = searchModeFor(site, hubOrigin)

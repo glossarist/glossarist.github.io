@@ -27,5 +27,9 @@ exclude = [
   # Self-referential canonical URLs — always 404 on production until
   # the page is deployed. The local build is the source of truth for
   # internal links (covered by the content-references vitest suite).
-  "^https?://www\\.glossarist\\.org/"
+  "^https?://www\\.glossarist\\.org/",
+  # concept-browser SPA routes on GitHub Pages: /search/ is served from the
+  # SPA 404.html with a 404 status, so it renders in a browser (with the ?q=
+  # the hub appends) while a bot sees 404. The hub link-out rows point there.
+  "^https?://(isotc211|osgeo)\\.geolexica\\.org/search/"
 ]

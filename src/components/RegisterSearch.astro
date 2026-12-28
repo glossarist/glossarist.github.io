@@ -261,7 +261,7 @@ const rowText = (register: SearchPlanRegister, site: SearchPlanSite): string =>
     })
     const apiSites = plan.apiSiteIds.flatMap((id) => {
       const site = siteById.get(id)
-      return site?.apiBase ? [site] : []
+      return site?.searchEndpoint ? [site] : []
     })
 
     // ── State ──
@@ -331,7 +331,7 @@ const rowText = (register: SearchPlanRegister, site: SearchPlanSite): string =>
       for (const site of apiSites) {
         const controller = new AbortController()
         apiControllers.push(controller)
-        fetch(apiSearchUrl(site.apiBase ?? '', currentQuery), { signal: controller.signal })
+        fetch(apiSearchUrl(site.searchEndpoint ?? '', currentQuery), { signal: controller.signal })
           .then((response) => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`)
             return response.json()

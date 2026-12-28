@@ -422,15 +422,15 @@ describe('searchIndexes', () => {
 // ── glossarist-server search API ───────────────────────────────────────────
 
 describe('apiSearchUrl', () => {
-  it('builds GET <apiBase>/search?q=…&limit=10 from the catalog apiBase', () => {
-    expect(apiSearchUrl('https://vocab.oimlsmart.org/v1', 'luminous flux')).toBe(
+  it('builds GET <searchEndpoint>?q=…&limit=10 from the plan search endpoint', () => {
+    expect(apiSearchUrl('https://vocab.oimlsmart.org/v1/search', 'luminous flux')).toBe(
       `https://vocab.oimlsmart.org/v1/search?q=luminous%20flux&limit=${API_HIT_LIMIT}`,
     )
     expect(API_HIT_LIMIT).toBe(10)
   })
 
-  it('tolerates a trailing slash on the apiBase and a custom limit', () => {
-    expect(apiSearchUrl('https://vocab.oimlsmart.org/v1/', 'unit', 5)).toBe(
+  it('tolerates a trailing slash on the endpoint and a custom limit', () => {
+    expect(apiSearchUrl('https://vocab.oimlsmart.org/v1/search/', 'unit', 5)).toBe(
       'https://vocab.oimlsmart.org/v1/search?q=unit&limit=5',
     )
   })
@@ -725,7 +725,7 @@ describe('buildSearchPlan (the catalog, built on www.glossarist.org)', () => {
     )
   })
 
-  it('carries each site hostname, search page and API base from the catalog', () => {
+  it('carries each site hostname, search page and search endpoint from the catalog', () => {
     expect(plan.sites).toHaveLength(registerSites.length)
     const vim = plan.sites.find((s) => s.id === 'vim')
     expect(vim).toMatchObject({
@@ -733,13 +733,13 @@ describe('buildSearchPlan (the catalog, built on www.glossarist.org)', () => {
       url: 'https://vocab.oimlsmart.org/',
       host: 'vocab.oimlsmart.org',
       searchUrl: 'https://vocab.oimlsmart.org/vocab/search/',
-      apiBase: 'https://vocab.oimlsmart.org/v1',
+      searchEndpoint: 'https://vocab.oimlsmart.org/v1/search',
     })
     expect(plan.sites.find((s) => s.id === 'isotc211')).toMatchObject({
       host: 'isotc211.geolexica.org',
       searchUrl: 'https://isotc211.geolexica.org/search/',
     })
-    expect(plan.sites.find((s) => s.id === 'isotc211')?.apiBase).toBeUndefined()
+    expect(plan.sites.find((s) => s.id === 'isotc211')?.searchEndpoint).toBeUndefined()
   })
 
   it('serializes to JSON with no undefined fields dropped silently', () => {
