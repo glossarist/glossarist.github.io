@@ -23,6 +23,7 @@ export default defineConfig({
       reporter: ['text', 'html', 'lcov'],
       include: [
         'src/data/**/*.ts',
+        'src/lib/**/*.ts',
         'src/components/**/*.vue',
         'src/components/**/*.astro',
         'src/layouts/**/*.astro',

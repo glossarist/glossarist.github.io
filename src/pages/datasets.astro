@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro'
+import RegisterSearch from '@components/RegisterSearch.astro'
 import snapshot from '@data/register-manifests.json'
 import {
   catalogLanguages,
@@ -23,6 +24,9 @@ import type { TranslationKey } from '@/i18n/types'
  * publisher); the script at the bottom swaps the chrome into the visitor's
  * locale and hides the cards a filter excludes. Without JavaScript every
  * register stays visible.
+ *
+ * RegisterSearch above the filter is the live cross-register search (slice 4
+ * of the issue): it carries its own script, strings and i18n attributes.
  */
 
 const registers = resolveRegisters(snapshot as RegisterSnapshots)
@@ -31,9 +35,10 @@ const languages = catalogLanguages(registers)
 const eng = translations.eng
 
 // The keys this page renders, shipped to the inline locale swap below as JSON
-// (one small block instead of the whole four-locale registry).
-const I18N_KEYS = (Object.keys(eng) as TranslationKey[]).filter((key) =>
-  key.startsWith('datasets_'),
+// (one small block instead of the whole four-locale registry). The search
+// component ships its own `datasets_search_*` strings next to its box.
+const I18N_KEYS = (Object.keys(eng) as TranslationKey[]).filter(
+  (key) => key.startsWith('datasets_') && !key.startsWith('datasets_search_'),
 )
 const pageStrings = Object.fromEntries(
   LOCALES.map((locale) => [
@@ -99,6 +104,8 @@ function showYear(register: Register): boolean {
   </section>
 
   <div class="hub-container">
+    <RegisterSearch registers={registers} hubOrigin={Astro.url.origin} />
+
     <form class="register-filters" id="register-filters" aria-label={eng.datasets_filter_label} data-i18n-aria="datasets_filter_label">
       <label class="filter-field">
         <span data-i18n="datasets_filter_language">{eng.datasets_filter_language}</span>

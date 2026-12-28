@@ -152,6 +152,14 @@ describe('register catalog (src/data/registers.ts)', () => {
     expect(vim?.apiBase).toBe('https://vocab.oimlsmart.org/v1')
     expect(vim?.llmsTxtUrl).toBe('https://vocab.oimlsmart.org/llms.txt')
     expect(vim?.mcpUrl).toBe('https://vocab.oimlsmart.org/mcp')
+    expect(vim?.searchUrl).toBe('https://vocab.oimlsmart.org/vocab/search/')
+  })
+
+  it('every site carries its own search page, which honors ?q=', () => {
+    for (const site of registerSites) {
+      expect(site.searchUrl, `${site.id} searchUrl`).toMatch(/^https:\/\//)
+      expect(site.searchUrl, `${site.id} searchUrl`).toContain('search')
+    }
   })
 
   it('every register references a known site', () => {
@@ -326,6 +334,47 @@ describe('/datasets (built output)', () => {
     expect(html).toContain('id="filter-include-superseded"')
     expect(html).toContain('data-i18n="datasets_filter_language"')
     expect(html).toContain('id="datasets-strings"')
+  })
+
+  it('ships the live search box, its plan and its i18n strings', () => {
+    const html = readBuilt('dist/datasets/index.html')
+    expect(html).toContain('id="register-search-form"')
+    expect(html).toContain('id="register-search-input"')
+    expect(html).toContain('id="register-search-results"')
+    expect(html).toContain('data-search-i18n="datasets_search_title"')
+    expect(html).toContain('id="register-search-strings"')
+    expect(html).not.toContain('data-i18n="datasets_search_')
+  })
+
+  it('plans same-origin indexes, the OIML API and link-outs for the geolexica sites', () => {
+    const html = readBuilt('dist/datasets/index.html')
+    const match = html.match(/<script[^>]*id="register-search-plan"[^>]*>([\s\S]*?)<\/script>/)
+    expect(match, 'register-search-plan JSON block missing').toBeTruthy()
+    const plan = JSON.parse(match![1]) as {
+      indexRegisterIds: string[]
+      apiSiteIds: string[]
+      linkRegisterIds: string[]
+      registers: Array<{ id: string; indexUrl?: string }>
+    }
+    expect(plan.indexRegisterIds).toContain('cie-2020')
+    expect(plan.indexRegisterIds).toContain('iala-2023')
+    expect(plan.indexRegisterIds).toContain('dpp')
+    expect(plan.indexRegisterIds).not.toContain('isotc211')
+    expect(plan.apiSiteIds).toEqual(['vim'])
+    expect(plan.linkRegisterIds).toEqual(['isotc211', 'osgeo'])
+    expect(plan.registers.find((r) => r.id === 'cie-2020')?.indexUrl).toBe(
+      'https://www.glossarist.org/cie-eilv/data/cie-2020/index.json',
+    )
+  })
+
+  it('renders a link-out row per register whose index cannot be fetched cross-origin', () => {
+    const html = readBuilt('dist/datasets/index.html')
+    expect(html).toContain('data-search-link="isotc211"')
+    expect(html).toContain('data-search-link="osgeo"')
+    expect(html).toContain(
+      'Search ISO/TC 211 Multi-Lingual Glossary of Terms on isotc211.geolexica.org →',
+    )
+    expect(html).toContain('href="https://osgeo.geolexica.org/search/"')
   })
 
   it('documents the federated search wiring', () => {
