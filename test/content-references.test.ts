@@ -69,7 +69,7 @@ describe('Markdown links resolve to content', () => {
   }
 
   // Plus the .astro-only routes (no MDX content backing them).
-  for (const r of ['/playground/hyperedges', '/playground/validators']) {
+  for (const r of ['/datasets', '/playground/hyperedges', '/playground/validators']) {
     builtRoutes.add(r)
   }
 
