@@ -1,0 +1,215 @@
+---
+title: 'Glossarist in 2027: the model, the suite and the programme for the year'
+description: 'The Glossarist team wishes the community a happy New Year. In 2026 the concept model became an OWL ontology with SHACL shapes and SKOS concept schemes, reached Phase 1 coverage of ISO 704:2022, and grew into a suite of eight products with a serving tier and an API stability promise. This post records the year, the 2027 roadmap, and the boundaries that remain.'
+authors:
+  - Ribose
+date: 2027-01-01
+---
+
+{/* byline rendered by BlogLayout */}
+
+As 2026 closes and 2027 begins, the Glossarist team thanks everyone who used
+the concept model, the tools and the serving tier, reported a dataset that
+did not validate or a query that did not answer, contributed a schema rule
+or a correction, and tested a release — and wishes the community a happy
+New Year. In 2026 the concept model became a formal vocabulary: an OWL
+ontology, SHACL validation shapes and SKOS concept schemes, taken through
+ISO 704:2022, ISO 10241-1:2011 and ISO 12620:1999 and carried to v3.3.0.
+Four authoring and publishing tools shipped the model in May, and in
+December the serving tier followed — a Server on Cloudflare Workers, a
+SPARQL engine, an MCP server and an embeddable Term component — together
+with a public stability policy for the API.
+
+## 2026 in review
+
+### The concept model: an ontology, fourteen schemes, and the standards behind them
+
+The year opened with a formal vocabulary. The concept model v3, announced
+in May 2026, expresses the model as an [OWL ontology](/reference/ontology):
+`ManagedConcept` and `LocalizedConcept` as core classes, a `Designation`
+hierarchy with its subtypes, `ConceptSource` and `RelatedConcept`. SHACL
+shapes validate YAML datasets against the model and generate form schemas,
+and fourteen SKOS concept schemes ship as Turtle files covering
+abbreviation types, concept status, date types, designation types, entry
+status, grammar, normative status, part of speech, register, relationship
+types, source status, source types and term types. In May the model also
+changed the authoring surface: extended designation types, grouped concept
+files, and improved cross-reference resolution. All of this is gathered in
+[The Glossarist concept model: an ontology, fourteen concept schemes, and
+four tools](/blog/2026-12-28-glossarist-v3-concept-model-and-releases/).
+
+The July releases took the model through the terminology standards, and
+the record is [Concept model: hyperedges, datasets, scoped examples, and
+Phase 1 ISO 704 coverage](/blog/2026-12-28-concept-model-v3.1-to-iso-704-phase-1/):
+
+- **v3.1.0 (2026-07-05)** added dataset registers (`register.yaml`) and a
+  transitive `Section` hierarchy; the `NonVerbalEntity` hierarchy for
+  figures, tables and formulas; `DesignationRelationship`; scoped examples
+  on `DetailedDefinition`; annotations and tags; and a relationship-type
+  enum grown to **52 types** across ISO 10241-1, ISO 19135, ISO 25964,
+  SKOS, ISO 12620 and TBX, with **16 SKOS taxonomies** and a canonical
+  `ontologies/prefixes.ttl`.
+- **Hyperedges and per-file storage** added `GenericHyperedge` beside
+  `PartitiveHyperedge`, MECE presence × count member multiplicity with a
+  delimiting flag, per-file n-ary relation storage under `relations/<id>/`,
+  and ISO 704:2022 §5.3 definition types (`intensional`, `extensional`,
+  `partitive`, `translated`) on `DetailedDefinition`.
+- **Phase 1 ISO 704 coverage (2026-07-31)** closed five gaps found by
+  reading ISO 704:2022, ISO 10241-1:2011 and ISO 12620:1999 end to end:
+  `SequentialHyperedge`, `concept_type: general | individual`,
+  `AppellationDesignation`, and two validators —
+  `check-sequential-relation-coherence` and `check-definition-rules`.
+
+In December the model reached **v3.3.0** (2026-12-17), recorded in [The
+December concept model: recognized entities, one member link, and
+generated shapes](/blog/2026-12-28-glossarist-v3.3-and-december-suite-releases/).
+It added the recognized-entity `re` module — `gloss:RecognizedEntity` and
+`gloss:Attestation` with 16 properties — unified the member link of n-ary
+relations on `gloss:hasMember` (the one non-additive change: consumers of
+`gloss:hasPartitive` switch), split the ontology into four modules (`core`,
+`gloss`, `units`, `re`) with one-way dependencies, and generated the SHACL
+shapes from one source of truth: **59 `sh:NodeShape` shapes (281 property
+shapes)**, with the GLOSS 1.0 annexes at **54 classes and 228 properties**.
+The GLOSS 1.0 specification states its language-tag profile (§6.1): RDF
+language tags are the dataset's declared ISO 639-3 code verbatim.
+
+### The tools and the serving tier
+
+The model was put to work on both sides of the lifecycle. The authoring and
+publishing tier shipped with the model in May — Concept Browser 0.4 (the
+ontology schema view, the relation graph and multi-dataset browsing),
+Glossarist Desktop 1.6 (the register editor), Glossarist JS 0.2 (GCR
+packages and compiled formats) and Glossarist Ruby 2.8 (V2 and V3
+round-tripping, SKOS/RDF export).
+
+In December the serving half arrived, recorded in [The Glossarist suite
+ships: Server, SPARQL, MCP, and Term](/blog/2026-12-15-glossarist-suite-server-sparql-mcp-term/).
+Four products turn any Glossarist dataset into a live vocabulary service:
+
+- **[Glossarist Server](/docs/software/glossarist-server)** — one Cloudflare
+  Worker serving the REST API (`/v1`), an interactive `/docs` explorer, a
+  `/sparql` endpoint, `/mcp`, a cited `/v1/ask`, conformance and verifiable
+  credential routes, the bundled GLOSS ontology, a DCAT 3 catalog and the
+  static `/vocab/` browser. The reference deployment is
+  [vocab.oimlsmart.org](https://vocab.oimlsmart.org), serving the OIML VIM
+  and VIML vocabularies across all editions.
+- **[Glossarist SPARQL](/docs/software/glossarist-sparql)** — a
+  zero-dependency SPARQL 1.1 read engine and quadstore that runs in
+  Workers, Node.js and browsers, with named graphs (`GRAPH`, `FROM NAMED`)
+  and explicit cost limits (`deadlineMs`, `maxSolutions`).
+- **[Glossarist MCP](/docs/software/glossarist-mcp)** — nine tools over
+  stdio or Streamable HTTP: register listing, keyword and semantic search,
+  concept lookup, lineage, editions, citation and entity resolution, and
+  `ask_register`.
+- **[Glossarist Term](/docs/software/glossarist-term)** — the embeddable
+  `<glossarist-term>` web component, now exported from the SDK as the
+  `glossarist/term` subpath as well as its standalone package.
+
+Eight products now share one model: the four serving products plus Concept
+Browser, Desktop, JS and Ruby. The December suite releases synced to
+v3.3.0 — glossarist-js 0.4.70, Concept Browser 0.8.23 (shareable SPARQL
+query permalinks, the native wire model, definition types), glossarist-ruby
+2.14.20, glossarist-sparql 0.2.1 and glossarist-mcp 0.3.2 — and the site
+added a registers discovery hub at [/datasets](/datasets) with a
+machine-readable `/registers.json` catalog and live cross-register search.
+
+### The API stability promise
+
+On 2026-12-19 the server published a stability policy, recorded in [A
+stability promise for the Glossarist API — and credentials that can be
+revoked](/blog/2026-12-19-api-stability-and-verification/). `GET /changelog`
+serves the policy and release history in machine-readable form: additive
+changes within `/v1` are non-breaking and ship continuously; breaking
+changes require `/v2` with an overlap window; field names are never reused;
+deprecations carry a sunset date. The same period added credentials that
+can be revoked at verify time — the verifier resolves the issuer's live
+status list (W3C Bitstring Status List v1.0 or a plain JSON status
+document) and reports `status-unavailable` honestly when it cannot — SHACL
+validation of the Turtle export in the golden suite (58 cases), clause-aware
+natural ordering of paged listings (11,350 concepts and 11,356 items
+backfilled), OpenAPI 3.1 and AsyncAPI 3.0 validation in CI, Workers
+Observability traces, a signed Cloudflare webhook receiver, and a `301`
+from the legacy `/vocab` path.
+
+## The 2027 programme
+
+The programme is the roadmap record written on 2026-11-27 and kept in the
+`glossarist/docs` repository, with waves 1–3 recorded closed on
+2026-11-30. Each item below carries the priority and the gate the roadmap
+gives it.
+
+- **Canonical IRI (P0, owner decision) and the 301s.** The canonical IRI
+  base is an owner decision; the redirects and a w3id permalink follow it.
+  The OIML vocab tenant carries the matching re-ingest and 301 work.
+- **VIM edition supersession and lineage (P1).** Populating the edition
+  lineage for VIM turns lineage coverage from honest zero into demonstrated.
+- **Target tenants (P1–P2).** The roadmap names four seeds: the CIE ILV
+  tenant, a units demo tenant, an IEV subset tenant, and a SIDF crosswalk
+  demo that serves BIPM units with their PIDs preserved as an outreach
+  artifact.
+- **AI Search trial (P1).** The "ask the register" endpoint over R2.
+- **Federation (P4).** DCAT harvest endpoint hardening, cross-tenant SPARQL
+  examples, and per-tenant domains through Workers for Platforms and Durable
+  Object facets — taken up at the second SDO tenant.
+- **Recognized entities and verifiable credentials (P4, 2027).** ML-DSA
+  proof suites and a verifiable credential as a source type, matched by the
+  concept model's P4 "_VC binding model extension_" and by WriteGuard-style
+  governance for write tools in glossarist-mcp when those tools appear.
+- **Owner-gated remainders.** The editorial workflow's OAuth role binding
+  and Email Service binding, the MCP OAuth issuer configuration, and the
+  language-tag form decision for glossarist-js (#157) remain owner gates.
+- **The decision ledger.** The roadmap carries dates for four decisions:
+  the NLnet follow-up submission (2027-01-03), the VC and recognized-entity
+  commitment (Q1 2027), the OpenCDD federation MOU (Q1 2027), and the first
+  external SDO tenant after the tenant demos.
+- **ISO 704 coverage, Phase 2 and Phase 3.** Phase 2 expands the
+  associative relation taxonomy to ISO 704:2022 Table 1's full type matrix,
+  adds equivalence degree (§7.7.3), moves homograph to a designation-level
+  relationship, and offers systematic-order rendering. Phase 3 lists
+  `ConceptSystem`, TBX import/export, an authoring workflow tool,
+  generative AI integration, a VS Code extension, industry verticals and an
+  ISO/TC 37 reference implementation.
+
+The roadmap's standing rule applies to every item: each deploy is gated by
+the golden suite, every feature lands with tests first, and every claim in
+the positioning material is backed by a live URL.
+
+## Boundaries
+
+The statements above carry their limits with them. The one live reference
+deployment is vocab.oimlsmart.org, serving the OIML VIM and VIML
+vocabularies. The CIE ILV, units, IEV and SIDF tenants are seeds named in
+the roadmap, not live claims, and external onboarding is an owner gate.
+Canonical IRIs and VIM lineage are recorded as open: lineage coverage is
+reported as an honest zero until the data lands.
+
+The API policy is a promise about shape, not a freeze: additive changes
+within `/v1` ship continuously, and anything breaking waits for `/v2` with
+an overlap window. Credential verification is a read model — the register
+records attestations verbatim and never vouches for a third-party
+credential, and an unreachable or malformed status list is reported as
+`status-unavailable` rather than passing.
+
+The model's own non-decisions are part of the record too. There is no
+`ConceptSystem` entity, because ISO 704 §5.4's concept systems are already
+modelled through domains, tags and the relation graph. There is no computed
+inheritance walk, because the inheritance principle is a reasoning pattern
+over correct intensional definitions, not a data structure. There is no
+`AssociativeHyperedge` n-ary, because no associative rake has yet been
+observed in the datasets. And the December change of `gloss:hasPartitive`
+to `gloss:hasMember` is the one non-additive move in v3.3.0: consumers of
+the old predicate must switch.
+
+## Thank you, and where to start
+
+Glossarist is a community project. To everyone who opened an issue,
+submitted a dataset, corrected a definition, tested a release and read the
+specifications: thank you. The team wishes the community a happy New Year
+and a productive 2027.
+
+- The model: [concept model documentation](/model/), [datasets and sections](/model/datasets), [hyperedges](/model/hyperedges), [sequential relations](/model/sequential-relations), [recognized entities](/model/recognized-entities) and the [Ontology Browser](/reference/ontology)
+- The suite: [all eight products](/docs/software/), [the quickstart](/docs/adopt/quickstart), [the SPARQL cookbook](/docs/cookbook/sparql) and [registers](/datasets)
+- The specifications: [GLOSS 1.0](/docs/spec/gloss), the [ISO 19135 conformance mapping](/docs/spec/conformance-19135) and the [whitepaper](/docs/spec/whitepaper)
+- The API policy: [GET /changelog](https://vocab.oimlsmart.org/changelog) and the [API explorer](https://vocab.oimlsmart.org/docs)
+- The repositories: [concept-model](https://github.com/glossarist/concept-model), [glossarist-server](https://github.com/glossarist/glossarist-server), [glossarist-sparql](https://github.com/glossarist/glossarist-sparql), [glossarist-mcp](https://github.com/glossarist/glossarist-mcp), [glossarist-js](https://github.com/glossarist/glossarist-js), [glossarist-ruby](https://github.com/glossarist/glossarist-ruby)
+- The 2026 posts: [the model and four tools](/blog/2026-12-28-glossarist-v3-concept-model-and-releases/), [hyperedges and ISO 704 Phase 1](/blog/2026-12-28-concept-model-v3.1-to-iso-704-phase-1/), [the December model](/blog/2026-12-28-glossarist-v3.3-and-december-suite-releases/), [the suite](/blog/2026-12-15-glossarist-suite-server-sparql-mcp-term/) and [the stability promise](/blog/2026-12-19-api-stability-and-verification/)
