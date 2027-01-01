@@ -8,11 +8,11 @@ date: 2026-12-19
 
 {/* byline rendered by BlogLayout */}
 
-The Glossarist serving tier is now something an implementer can point at and
-depend on. This week's changes give [Glossarist Server](/docs/software/glossarist-server)
-a **public API stability policy**, credentials that can be **revoked at verify
-time**, responses that are **checked against the SHACL shapes**, and the
-operability plumbing to keep it honest in production.
+You can now build against [Glossarist Server](/docs/software/glossarist-server)
+and treat it as a stable dependency. This week's changes give you a **public API
+stability policy**, credentials that can be **revoked at verify time**, responses
+that are **checked against the SHACL shapes**, and the operability plumbing we
+use to keep it honest in production.
 
 ## A stability policy, in the API itself
 
@@ -26,26 +26,25 @@ serves the policy and the release history in machine-readable form:
 > date before removal.
 
 The OpenAPI document moves to **1.3.0** with the same release. The changelog
-lists the changes that shipped since the last `v1` cut: the changelog itself,
+lists the changes we shipped since the last `v1` cut: the changelog itself,
 status-list verification, the recognized-entity ontology routes, the Cloudflare
 webhook receiver, clause-aware natural ordering, and validated API description
 documents.
 
-Read as a contract rather than a page, the policy makes four commitments an
-implementer can plan against. Additive work inside `/v1` does not need a
-migration, because it is non-breaking by definition. Anything that would
-break a consumer waits for `/v2` and an overlap window, so a consumer is
-never forced off `/v1` on the release day. Field names are never reused,
-which removes the failure mode where a renamed field quietly starts
-meaning something else under the old name. And deprecations are announced in
-the changelog with a sunset date before removal, so the date a field goes
-away is a published fact rather than a surprise.
+Read it as a contract rather than a page. The policy makes four commitments you
+can plan against: additive work inside `/v1` needs no migration from you,
+because it is non-breaking by definition; anything that would break a consumer
+waits for `/v2` and an overlap window, so you're never forced off `/v1` on the
+release day; field names are never reused, which removes the failure mode where
+a renamed field quietly starts meaning something else under the old name; and
+deprecations are announced in the changelog with a sunset date before removal,
+so you know when a field goes away instead of finding out from a failed call.
 
 ## Credentials that can be revoked
 
 `POST /v1/registers/{id}/verify` now resolves the issuer's live **status list**
-at verify time instead of trusting a credential that merely parses. Two
-shapes are supported:
+at verify time instead of trusting a credential that merely parses. Two shapes
+are supported; other credential status formats are not yet supported:
 
 - **W3C Bitstring Status List v1.0** — `credentialStatus.statusListCredential`
   plus `statusListIndex`; the fetched `encodedList` is a GZIP-compressed
@@ -54,30 +53,30 @@ shapes are supported:
 - **A plain JSON status document** — `{"statuses": {"<credential id>":
 "valid" | "suspended" | "revoked"}}` served at the `statusList` URL.
 
-Fetched documents are cached for 60 seconds at the edge — a courtesy, never a
-correctness requirement. An unreachable, malformed, or out-of-range list
-returns `status-unavailable`: the honesty rule holds, and nothing silently
-passes. The verify `summary` now carries `suspended` and `revoked` counters
-beside `verified`.
+We cache fetched documents for 60 seconds at the edge — a courtesy, never a
+correctness requirement. If a list is unreachable or malformed, or the index is
+out of range, verify returns `status-unavailable`: the honesty rule holds, and
+nothing silently passes. The `summary` you get back now carries `suspended` and
+`revoked` counters beside `verified`.
 
-The distinction matters because a verifiable credential that parses only
-proves that it was signed well, not that it is still in force. A credential
-can be revoked by its issuer after it was recorded, and a register that
-verifies only the signature would keep reporting it as valid forever.
-Resolving the issuer's status list at verify time closes that gap, and
-reporting `status-unavailable` keeps the register from overclaiming when
-the issuer's list cannot be reached. The counters in the `summary` make the
-outcome countable: `verified`, `suspended` and `revoked` are separate
-columns, and an unavailable status is neither a pass nor a revocation.
+Why does this matter for your verifier? A verifiable credential that parses only
+proves that it was signed well, not that it is still in force. An issuer can
+revoke a credential after it was recorded, and a register that verifies only the
+signature would keep reporting it as valid forever. Resolving the issuer's
+status list at verify time closes that gap, and reporting `status-unavailable`
+keeps the register from overclaiming when the issuer's list cannot be reached.
+The counters in the `summary` make the outcome countable: `verified`, `suspended`
+and `revoked` are separate columns, and an unavailable status is neither a pass
+nor a revocation.
 
 ## Responses checked against the SHACL shapes
 
-The golden suite now validates API output against the vendored shapes: the
+We now validate API output against the vendored shapes in the golden suite: the
 `export-turtle-shacl` case fetches
 `/v1/registers/vim-2012/exports/turtle` and runs the full SHACL shapes graph
 over it (`shacl-conforms`). The ingest runs the same gate over the
-recognized-entity data (`entities.jsonld` × `re-shacl.ttl`) before a build is
-switched live. The suite carries **58 cases** and runs on every deploy.
+recognized-entity data (`entities.jsonld` × `re-shacl.ttl`) before we switch a
+build live. The suite carries **58 cases** and runs on every deploy.
 
 The recognized-entity ontology module is served alongside the GLOSS artifacts:
 `/ontologies/re` and `/ontologies/re-shacl` (see the
@@ -88,40 +87,39 @@ SHACL shapes the concept model publishes, so a response that conforms to them
 is a response that a semantic-web consumer can load without repair. And the
 gate runs on every deploy, over both a real export (`exports/turtle` for the
 `vim-2012` register) and the recognized-entity data that a build switches
-live — which means a serialization regression is caught before it reaches
-the serving tier, not after a consumer reports it.
+live — so a serialization regression is caught before it reaches the serving
+tier, not after you report it.
 
 ## Ordered by clause, not by character
 
-Paged concept and item listings sort by the **clause-aware natural key** of
+Paged concept and item listings now sort by the **clause-aware natural key** of
 the identifier: `1.1 … 1.9, 1.10, 1.11` instead of the lexicographic
 `1.1, 1.10, 1.11, 1.2`. The opaque cursor remains the last row's `uuid`.
 The ingest writes the sort key; a backfill migration filled 11,350 concepts
 and 11,356 items on production with zero NULLs.
 
-The change is small to read and large to use. A lexicographic sort puts
-`1.10` before `1.2`, which is wrong for any identifier scheme built from
-clause numbers, and it made paged listings look shuffled to anyone reading
-them in order. Sorting on the clause-aware natural key gives the order the
-standard itself uses, while keeping `uuid` as the cursor means paging stays
-stable even when the visible order changes.
+If you've ever paged through a clause-numbered register, you've seen the
+problem: a lexicographic sort puts `1.10` before `1.2`, which is wrong for any
+identifier scheme built from clause numbers, and it makes the listing look
+shuffled to anyone reading it in order. Sorting on the clause-aware natural key
+gives you the order the standard itself uses, while keeping `uuid` as the cursor
+means your paging stays stable even when the visible order changes.
 
 ## API descriptions that are actually valid
 
-Both machine descriptions are validated in CI: the OpenAPI 3.1 document with
+We validate both machine descriptions in CI: the OpenAPI 3.1 document with
 `@apidevtools/swagger-parser` and the AsyncAPI 3.0 document with
-`@asyncapi/parser`. Turning the validators on found — and this release fixed —
-three defect classes: nested `notFound` response maps, nested `200` response
-maps, and a missing SPDX `license.identifier`. `/openapi.json` and
+`@asyncapi/parser`. Turning the validators on found three defect classes, and
+this release fixes all three: nested `notFound` response maps, nested `200`
+response maps, and a missing SPDX `license.identifier`. `/openapi.json` and
 `/asyncapi.json` are now structurally valid, not just parseable.
 
-The distinction between parseable and valid is the one that matters for
-consumers. A document can parse as JSON and still describe responses no
-client generator can use; nested response maps and a missing SPDX identifier
-are exactly the kind of defect that survives a "does it load?" check and
-fails a real toolchain. Validating both descriptions in CI means the
-artifacts a client generates from are checked the same way the rest of the
-build is.
+That distinction matters when you generate a client. A document can parse as
+JSON and still describe responses no client generator can use; nested response
+maps and a missing SPDX identifier are exactly the kind of defect that survives
+a "does it load?" check and then breaks your toolchain. Validating both
+descriptions in CI means the artifacts you generate from are checked the same way
+the rest of the build is.
 
 ## Operability: traces, webhooks, and a redirect
 
@@ -137,21 +135,21 @@ build is.
   now answers `301` with the query string preserved; the rest of
   `www.oimlsmart.org` is untouched.
 
-Taken together these are the properties that tell an operator whether the
-service is working rather than whether it is up. A traced `500` carries the
-transaction name that failed. A webhook receiver that authenticates in
-constant time, de-duplicates by body hash and refuses a replay with `409` is
-safe to leave open to a notifier; answering `503 webhook_unconfigured`
-without the secret is the same honesty rule the status lists follow. And a
-`301` that preserves the query string keeps an old bookmark working instead
-of dropping its parameters at the door.
+Taken together these are the properties that tell you, as an operator, whether
+the service is working rather than whether it is up. A traced `500` carries the
+transaction name that failed. A webhook receiver that authenticates in constant
+time, de-duplicates by body hash and refuses a replay with `409` is safe to
+leave open to a notifier; answering `503 webhook_unconfigured` without the
+secret is the same honesty rule the status lists follow. And a `301` that
+preserves the query string keeps your old bookmark working instead of dropping
+its parameters at the door.
 
 ## What to adopt
 
 - **Build against `/v1`, and read `GET /changelog`.** The policy is served in
   the API itself: additive changes are non-breaking, breaking changes get a
   `/v2` with an overlap window, field names are never reused, and
-  deprecations carry a sunset date.
+  deprecations carry a sunset date. Check it before you plan a migration.
 - **Verify credentials, do not just parse them.** `POST /v1/registers/{id}/verify`
   resolves the issuer's status list; expect `verified`, `suspended` and
   `revoked` in the `summary`, and treat `status-unavailable` as an honest
@@ -166,9 +164,9 @@ of dropping its parameters at the door.
   `/asyncapi.json` (AsyncAPI 3.0) are validated in CI as structurally valid
   documents, not merely parseable ones.
 - **Consume the served ontologies.** `/ontologies/re` and
-  `/ontologies/re-shacl` are served beside the GLOSS artifacts, so a client
-  can fetch the recognized-entity module and its shapes from the same
-  deployment it queries.
+  `/ontologies/re-shacl` are served beside the GLOSS artifacts, so you can
+  fetch the recognized-entity module and its shapes from the same deployment
+  you query.
 
 ## Read it live
 
